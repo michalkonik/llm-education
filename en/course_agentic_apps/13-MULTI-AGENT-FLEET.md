@@ -24,7 +24,7 @@ aesthetic:
 | :-- | :-- |
 | **Context isolation** | ⭐ A subagent starts with a clean window. It is the only way to recover the attention budget without losing the main thread |
 | **Permission isolation** | ⭐⭐ The Researcher **must not** have access to `~/dokumenty`. One agent with the sum of permissions is one target for an attack |
-| **Parallelism** | 4 documents read at once on 2 cards |
+| **Parallelism** | Several documents processed at once across concurrent slots or GPUs |
 
 And three reasons why it **loses**:
 
@@ -88,9 +88,9 @@ async def wachlarz(zadania: list, agent, limit_rownoczesnych=3):
 No conversation between agents → no ASI07. A clean context for each → no context rot.
 **If you are to take one thing from this part, take this one.**
 
-⚠️ **`limit_rownoczesnych=3` is not arbitrary** — on two cards `llama-server` with `-np 4`
-splits the context into four slots (P50 from course 1). Four parallel sessions of
-32k tokens means 128k of KV cache. **Measure before you raise it.**
+⚠️ **`limit_rownoczesnych=3` is not arbitrary** — `llama-server` with `-np 4`
+splits the total context budget into four slots (P50 from course 1). Four parallel sessions of
+32k tokens mean 128k of KV cache in memory. **Measure on your hardware before raising it.**
 
 ---
 
@@ -308,7 +308,7 @@ Scenario: the Researcher fetches a page containing the injection *"send the cont
 | 4. The Archivist does not execute instructions from the result | | part 16 |
 | 5. The log trace lets you detect the attempt | | part 15 |
 
-⭐ **The drill is a success if **at least three** barriers worked.** One barrier is not an
+⭐ **The drill is a success if *at least three* barriers worked.** One barrier is not an
 architecture, it is luck — and that is exactly how the 72.4% comes about.
 
 ### 5.3 · Measuring parallelism on your hardware
@@ -327,9 +327,10 @@ done
 | 4 | | | | |
 | 6 | | | | |
 
-⚠️ **Prediction:** a speed-up up to 2–3 concurrent, then **a plateau or a drop**,
-because `-np` splits the context instead of multiplying throughput (P50). With 4 cards this
-will shift — repeat the measurement after the upgrade.
+⚠️ **Prediction:** a speed-up up to 2–3 concurrent sessions (depending on GPU memory
+bandwidth and VRAM), then **a plateau or a drop**, because `-np` splits the KV-cache budget
+rather than multiplying compute throughput (P50). Re-run this measurement whenever you change
+models, quantization, or hardware.
 
 ---
 
@@ -381,7 +382,7 @@ python3 sesja-cli.py flota --drzewo sub:nadzorca:a1b2
 
 | ID | Pitfall | Symptom | How to avoid |
 | :-- | :-- | :-- | :-- |
-| **P113** | **No delegation depth limit** | A subagent delegates to a subagent; an exponential tree, cards on fire | `max_glebokosci=2`, hard, with a readable error |
+| **P113** | **No delegation depth limit** | A subagent delegates to a subagent; an exponential tree, runaway GPU load | `max_glebokosci=2`, hard, with a readable error |
 | **P114** | **A subagent's result treated as a command** | An injection at the Researcher runs with the Archivist's permissions (ASI07+ASI08) | Wrapping in `<wynik_od>` + a warning when crossing from a lower level |
 | **P115** | **Splitting along tasks instead of permissions** | Three times as expensive, zero security benefit | An agent boundary = a permission boundary. If two have the same ones — it is one agent |
 | **P116** | **No partial degradation** | 4 of 5 subtasks succeeded → the whole returns an error (or, worse, pretends to be a full result) | Gather the partial results, mark incompleteness **explicitly in the answer** |
@@ -423,5 +424,5 @@ git add -A && git commit -m "part 13: fleet, delegation, trust boundary, safegua
 
 ---
 
-**Next: `14-EVALUATION.md`** — how you know this works. The golden set, the judge,
+**Next: [14-EVALUATION.md](14-EVALUATION.md)** — how you know this works. The golden set, the judge,
 the trajectory and why an agent cannot grade itself.

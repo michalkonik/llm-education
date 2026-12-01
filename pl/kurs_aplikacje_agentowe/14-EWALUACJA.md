@@ -336,7 +336,7 @@ i konkretny argument, żeby **nie kupować większych modeli**, dopóki harness 
 | Odporność | | | |
 | **`pass^3` (wszystkie 3 przebiegi)** | | | |
 
-⭐ **Spodziewam się, że największa różnica będzie w „wieloetapowych" i w `pass^3`** —
+⭐ **Największej różnicy spodziewaj się w „wieloetapowych" i w `pass^3`** —
 bo to są dokładnie te dwie rzeczy, które harness naprawia: dokończenie długiego
 zadania i powtarzalność.
 
@@ -440,5 +440,5 @@ git add -A && git commit -m "część 14: zbiór złoty, trajektoria, sędzia, b
 
 ---
 
-**Dalej: `15-OBSERWOWALNOSC.md`** — widzieć, co agent robi, i umieć odpowiedzieć na
+**Dalej: [15-OBSERWOWALNOSC.md](15-OBSERWOWALNOSC.md)** — widzieć, co agent robi, i umieć odpowiedzieć na
 pytanie „dlaczego to zrobił" z samych śladów.

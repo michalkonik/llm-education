@@ -20,7 +20,7 @@ The gateway gives you four things that a script cannot:
 | **One place for observation** | A trace scattered across scripts is useless (part 15) |
 | **A hook for the scheduler** | Something has to be alive to wake the agent at 7:00 (part 11) |
 
-> ⭐ **A rule that OpenClaw enforces and that I am stealing: exactly one gateway per host.**
+> ⭐ **A rule that OpenClaw enforces and this architecture adopts: exactly one gateway per host.**
 > Not because it is prettier. Because with two instances **two copies of the
 > scheduler will execute the same task twice**, and two processes appending to one
 > log produce a file that cannot be replayed. You enforce this with a lock file
@@ -30,7 +30,7 @@ The gateway gives you four things that a script cannot:
 
 ## 1. Configuration as data, not as code
 
-The most common mistake in the projects I have seen: configuration scattered across constants
+One of the most common mistakes in agent projects: configuration scattered across constants
 in Python. It works until the moment you want to **change behaviour without a restart**,
 **show someone what is set**, or **undo a change**.
 
@@ -525,8 +525,8 @@ python3 sesja-cli.py odgalez main 40 proba-b  # a branch for an experiment
 3. No command modifies the log except `odgalez`.
 4. Zero output on `stdout` other than the result — errors go to `stderr` (P63).
 
-> 💡 **Why I make you write this now, and not in part 15.** Because from this moment every
-> error you see in the course you will diagnose with this tool. If it appears
+> 💡 **Why you build this now, and not in part 15.** Because from this moment every
+> error you see in the course can be diagnosed with this tool. If it appears
 > late, for ten parts you will be debugging with `cat` and `grep`.
 
 ---

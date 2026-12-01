@@ -41,7 +41,7 @@ traces get lost — you rebuild them from the log in a single pass.
 
 ## 2. OTel GenAI semantic conventions
 
-In 2026 a standard exists and it is worth using **even if you never leave your own
+An open standard exists and is worth using **even if you never leave your own
 machine** — because it gives you ready-made naming and opens the way to any tool.
 
 The spec (v1.41) defines **agent, workflow, tool and model** spans, plus the required
@@ -162,7 +162,7 @@ def podsumuj(slady: list, okres="dzis") -> dict:
     return {
         # 1 · how much work
         "zadan": len(agenci),
-        # 2 · what it cost (for you: card time, not money)
+        # 2 · what it cost (locally: GPU/compute time, not API fees)
         "tokenow_we": sum(at(s, "tokeny_we") for s in model),
         "tokenow_wy": sum(at(s, "tokeny_wy") for s in model),
         "sekund_modelu": round(sum(s["ms"] for s in model) / 1000, 1),
@@ -255,7 +255,7 @@ python3 sesja-cli.py sledztwo --trace <id_z_kaskady>
 | 7 | Has this happened before? | `--podobne-slady X` |
 
 ```
-═══ INVESTIGATION · trace a7f3…  2026-09-23 14:02  duration 47 s  status: ERROR ═══
+═══ INVESTIGATION · trace a7f3…  2026-04-15 14:02  duration 47 s  status: ERROR ═══
 
 gen_ai.agent nadzorca                                  47,000 ms  ✗
 ├─ gen_ai.workflow "find expiring contracts"           12,100 ms  ✓
@@ -287,18 +287,18 @@ look like "the agent did not work".
 
 ## 7. Cost and a note on privacy
 
-For you "cost" is card time and electricity, not dollars — but it is worth seeing:
+For a local setup, "cost" is GPU time and electricity rather than API bills — still worth tracking:
 
 ```bash
 python3 sesja-cli.py koszt --okres 30d --per agent
 # agent        tasks   tok.in     tok.out   model s   kWh*   avg/task
-# archiwista     412  1,840,000   96,000     2,140     0.43      5.2 s
-# gospodarz      890    210,000   31,000       610     0.12      0.7 s
-# badacz          34    680,000   18,000       980     0.20     28.8 s   ⚠️
-# * estimate: 720 W × model time
+# archiwista     412  1,840,000   96,000     2,140     0.18      5.2 s
+# gospodarz      890    210,000   31,000       610     0.05      0.7 s
+# badacz          34    680,000   18,000       980     0.08     28.8 s   ⚠️
+# * estimate: measured load power × model time (example: 300 W; adjust to your hardware)
 ```
 
-⚠️ **The Researcher costs 41× more per task than Gospodarz** — and this is exactly the kind
+⚠️ **The Researcher costs 41× more per task than the Host** — and this is exactly the kind
 of conclusion metrics are built for. The conclusion is not "switch off the Researcher", but
 **"route to the Researcher only what really needs the network"** (part 17).
 
@@ -309,7 +309,7 @@ of conclusion metrics are built for. The conclusion is not "switch off the Resea
 
 ```python
 def sanityzuj(span: dict, zachowaj_tresc_przy_bledzie=True) -> dict:
-    if span["status"] == "ok" and not zachowaj_tresc_przy_bledzie:
+    if span["status"] == "ok" or not zachowaj_tresc_przy_bledzie:
         for k in ("prompt", "odpowiedz", "wynik"):
             if k in span["atrybuty"]:
                 t = span["atrybuty"].pop(k)
@@ -439,5 +439,5 @@ git add -A && git commit -m "part 15: OTel traces, metrics, replay, investigatio
 
 ---
 
-**Next: `16-SECURITY-OWASP-ASI.md`** — the full ASI01–ASI10 map laid over what you have
+**Next: [16-SECURITY-OWASP-ASI.md](16-SECURITY-OWASP-ASI.md)** — the full ASI01–ASI10 map laid over what you have
 built, and a set of attacks against your own fleet.

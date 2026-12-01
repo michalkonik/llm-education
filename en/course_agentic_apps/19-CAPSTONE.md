@@ -165,7 +165,7 @@ of believing** — and that is the one habit from this course that really has to
 | **Use it daily for a month** | tasks from real use are the best golden set | pt. 14 |
 | **3 questions a month from failures** | the set grows with your experience | pt. 18 |
 | **A fourth agent** | now it is an evening's work, not a project | pt. 6, 13 |
-| **After adding cards 3–4** | ⚠️ repeat the parallelism and routing measurements | pt. 13 §5.3, 17 |
+| **When scaling to additional GPUs** | ⚠️ repeat the parallelism and routing measurements | pt. 13 §5.3, 17 |
 
 ### 5.2 · Directions for growth — in order of return
 
@@ -193,11 +193,10 @@ Three things you do **always**. The rest is optional.
 3. ⭐ **Three new questions a month from real failures.**
 
 > 💡 **One closing observation about how this system ages.** The code will work for
-> years. **The numbers will age** — context thresholds, router levels, the limit of
-> concurrent sessions. All of them come from measurements on two cards, on specific
-> models, in September 2026. After every hardware or model change **repeat experiments
-> 4, 7, 8, 13 and 17** — it is half a day's work and the only way to keep the system
-> from living in the past.
+> years. **The numbers will age** — context thresholds, router levels, and the limit of
+> concurrent sessions all reflect the specific GPUs and models you measured them on.
+> After every hardware or model change, **repeat experiments 4, 7, 8, 13 and 17** —
+> it is half a day's work and the only way to keep the system from living in the past.
 
 ---
 

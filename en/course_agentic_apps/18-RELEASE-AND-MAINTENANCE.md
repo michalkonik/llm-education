@@ -270,7 +270,7 @@ If you do not know what to do — `bash $OSA/STOP.sh`. You lose nothing.
 5. Resume only after you understand
 
 ## The machine is crashing / the cards are on fire
-1. `rocm-smi` — temperatures, power
+1. `nvidia-smi` / `rocm-smi` (or Activity Monitor on macOS) — GPU temperatures, VRAM, power
 2. `python3 sesja-cli.py flota --aktywne` — how many parallel sessions
 3. Limit: `limit_rownoczesnych` in the configuration (part 13 §5.3)
 4. In an emergency: `systemctl --user stop osa-planista` (leaves the gateway reactive)

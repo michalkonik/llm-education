@@ -161,7 +161,7 @@ bo pracuje na treści publicznej, którą i tak przed chwilą pobrał z internet
 
 ## 4. Klient Claude — minimum, które działa
 
-Utrzymuję to krótko, bo chmura jest u Ciebie wyjątkiem. Ale ma działać poprawnie.
+Ta sekcja jest krótka, bo w architekturze local-first chmura jest wyjątkiem — ale wciąż musi działać poprawnie.
 
 ```python
 # $OSA/router/klient_claude.py
@@ -381,8 +381,9 @@ grep -rn "anthropic\|api.anthropic\|requests.post\|urlopen" $OSA --include=*.py 
 ```bash
 cd $OSA
 python3 - <<'EOF'
+import os
 from router.granica import sprawdz, Odmowa, anonimizuj, przywroc
-try: sprawdz("cokolwiek", "/home/u/dokumenty/umowa.txt"); print("✗ P133")
+try: sprawdz("cokolwiek", os.path.expanduser("~/dokumenty/umowa.txt")); print("✗ P133")
 except Odmowa: print("✓ katalog zakazany")
 try: sprawdz("NIP 1234567890", "/tmp/x"); print("✗ wzorzec")
 except Odmowa: print("✓ wzorzec")

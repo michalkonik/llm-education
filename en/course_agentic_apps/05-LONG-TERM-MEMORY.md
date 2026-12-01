@@ -163,7 +163,7 @@ CREATE TABLE IF NOT EXISTS fakty (
   zapisany     TEXT NOT NULL,
   uniewazniony TEXT,                   -- NULL = still in force
   -- provenance
-  zrodlo       TEXT NOT NULL,          -- P79: where I know it from
+  zrodlo       TEXT NOT NULL,          -- P79: where this fact comes from
   sesja        TEXT,
   pewnosc      REAL DEFAULT 1.0,
   cytat        TEXT                    -- verbatim excerpt of the source
@@ -202,7 +202,7 @@ class Magazyn:
         for s in stare:
             if s["obiekt"] == obiekt:
                 return {"akcja": "bez_zmian", "id": s["id"]}     # the same fact
-            # ⭐ contradiction: we close the old fact on BOTH time axes
+            # ⭐ contradiction: close the old fact on BOTH time axes
             self.db.execute(
                 "UPDATE fakty SET wazny_do=?, uniewazniony=? WHERE id=?",
                 (wazny_od, TERAZ(), s["id"]))
@@ -222,7 +222,7 @@ class Magazyn:
 ```
 
 ⭐ **Note: there is no `DELETE` anywhere.** A contradictory fact gets `wazny_do`
-(it stopped being true then) and `uniewazniony` (we learned about it now).
+(it stopped being true then) and `uniewazniony` (the system learned about the change now).
 The history is complete and **cannot be lost by accident**.
 
 ### 3.3 · Reading — a bi-temporal query
@@ -370,7 +370,7 @@ def szukaj_hybrydowo(self, zakres, zapytanie, embed, limit=10, k=60):
 ## 6. Loading memory into the context
 
 Memory is worthless if it does not reach the prompt at the right moment.
-You apply the principle from part 3: **just-in-time loading, with a hard budget**.
+You apply the principle from part 4: **just-in-time loading, with a hard budget**.
 
 ```python
 def doladuj(magazyn, zakres, pytanie, embed, budzet_tokenow=600) -> str:
@@ -410,14 +410,14 @@ agents with memory.
 | Scale | ~10⁵ facts | 10⁶+ | 10⁶+ | 10⁵ |
 | LongMemEval | measure (§8) | 49 % | 71.2 % | — |
 
-**Recommendation:** stay with your own. The reason is concrete: **you already have bi-temporality,
-and offline and no dependencies are a hard requirement for you**, not a preference. A relation
-graph (what you lack) will only become useful when you start asking "who is connected
-to whom" — and for a personal agent that is rare.
+**Recommendation:** start with your own store. The reason is concrete: **it already provides bi-temporality,
+while running fully offline with zero external dependencies**. A relation
+graph (the one thing it lacks) only becomes useful when you start asking "who is connected
+to whom" — which is rare for a personal agent.
 
-> ⚠️ **Check for yourself before you believe 71.2 %.** That number comes from LongMemEval on
-> conversational tasks in English. **Your case is Polish personal facts**,
-> where extraction works differently. Hence §8.
+> ⚠️ **Measure on your own data before trusting 71.2 %.** That number comes from LongMemEval on
+> conversational tasks in English. **Real-world personal facts — especially in non-English languages
+> or domain-specific phrasing** — extract differently. Hence §8.
 
 ---
 
@@ -479,7 +479,7 @@ python3 zmierz.py --wariant bitemp    # Your store
 | Tokens per question | | | |
 | Time per question | | | |
 
-⚠️ **Prediction to verify:**
+⚠️ **Expected baseline:**
 
 - **A** — all three close to the maximum. Here bi-temporal memory **gives nothing**.
 - **B and C** — `MEMORY.md` and flat close to zero (they do not have that information),
@@ -568,5 +568,5 @@ git add -A && git commit -m "part 5: bi-temporal memory, fact extraction, quaran
 
 ---
 
-**Next: `06-IDENTITY-WORKING-FILES.md`** — `SOUL.md`, `AGENTS.md`, `HEARTBEAT.md`:
+**Next: [06-IDENTITY-WORKING-FILES.md](06-IDENTITY-WORKING-FILES.md)** — `SOUL.md`, `AGENTS.md`, `HEARTBEAT.md`:
 why a readable text file beats fine-tuning a model.

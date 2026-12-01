@@ -41,7 +41,7 @@ zgubią — odtworzysz je z dziennika jednym przebiegiem.
 
 ## 2. Konwencje semantyczne OTel GenAI
 
-W 2026 istnieje standard i warto go użyć, **nawet jeśli nigdy nie wyjdziesz poza
+Istnieje otwarty standard i warto go użyć, **nawet jeśli nigdy nie wyjdziesz poza
 własną maszynę** — bo daje gotowe nazewnictwo i otwiera drogę do dowolnego narzędzia.
 
 Spec (v1.41) definiuje spany **agenta, workflow, narzędzia i modelu** oraz wymagane
@@ -162,7 +162,7 @@ def podsumuj(slady: list, okres="dzis") -> dict:
     return {
         # 1 · ile pracy
         "zadan": len(agenci),
-        # 2 · ile kosztowało (u Ciebie: czas karty, nie pieniądze)
+        # 2 · ile kosztowało (lokalnie: czas GPU/obliczeń, nie rachunek API)
         "tokenow_we": sum(at(s, "tokeny_we") for s in model),
         "tokenow_wy": sum(at(s, "tokeny_wy") for s in model),
         "sekund_modelu": round(sum(s["ms"] for s in model) / 1000, 1),
@@ -254,7 +254,7 @@ python3 sesja-cli.py sledztwo --trace <id_z_kaskady>
 | 7 | Czy to się zdarzyło wcześniej? | `--podobne-slady X` |
 
 ```
-═══ ŚLEDZTWO · trace a7f3…  2026-09-23 14:02  czas 47 s  status: BŁĄD ═══
+═══ ŚLEDZTWO · trace a7f3…  2026-04-15 14:02  czas 47 s  status: BŁĄD ═══
 
 gen_ai.agent nadzorca                                  47 000 ms  ✗
 ├─ gen_ai.workflow "znajdź wygasające umowy"           12 100 ms  ✓
@@ -286,15 +286,15 @@ jak „agent nie zadziałał".
 
 ## 7. Koszt i uwaga o prywatności
 
-U Ciebie „koszt" to czas karty i prąd, nie dolary — ale warto go widzieć:
+W lokalnej konfiguracji „koszt" to czas GPU i prąd, nie rachunek za API — ale nadal warto go mierzyć:
 
 ```bash
 python3 sesja-cli.py koszt --okres 30d --per agent
 # agent        zadań   tok.we     tok.wy   s. modelu   kWh*   śr./zadanie
-# archiwista     412  1 840 000   96 000     2 140     0,43      5,2 s
-# gospodarz      890    210 000   31 000       610     0,12      0,7 s
-# badacz          34    680 000   18 000       980     0,20     28,8 s   ⚠️
-# * szacunek: 720 W × czas modelu
+# archiwista     412  1 840 000   96 000     2 140     0,18      5,2 s
+# gospodarz      890    210 000   31 000       610     0,05      0,7 s
+# badacz          34    680 000   18 000       980     0,08     28,8 s   ⚠️
+# * szacunek: zmierzona moc pod obciążeniem × czas modelu (przykład: 300 W; dopasuj do swojego sprzętu)
 ```
 
 ⚠️ **Badacz kosztuje 41× więcej na zadanie niż Gospodarz** — i to jest właśnie ten
@@ -308,7 +308,7 @@ rodzaj wniosku, po który się buduje metryki. Wniosek nie brzmi „wyłącz Bad
 
 ```python
 def sanityzuj(span: dict, zachowaj_tresc_przy_bledzie=True) -> dict:
-    if span["status"] == "ok" and not zachowaj_tresc_przy_bledzie:
+    if span["status"] == "ok" or not zachowaj_tresc_przy_bledzie:
         for k in ("prompt", "odpowiedz", "wynik"):
             if k in span["atrybuty"]:
                 t = span["atrybuty"].pop(k)
@@ -438,5 +438,5 @@ git add -A && git commit -m "część 15: ślady OTel, metryki, odtwarzanie, śl
 
 ---
 
-**Dalej: `16-BEZPIECZENSTWO-OWASP-ASI.md`** — pełna mapa ASI01–ASI10 nałożona na to,
+**Dalej: [16-BEZPIECZENSTWO-OWASP-ASI.md](16-BEZPIECZENSTWO-OWASP-ASI.md)** — pełna mapa ASI01–ASI10 nałożona na to,
 co zbudowałeś, i zestaw ataków na własną flotę.

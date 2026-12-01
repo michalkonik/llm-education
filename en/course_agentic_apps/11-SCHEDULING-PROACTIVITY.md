@@ -403,8 +403,8 @@ Silence ratio = silences / wake-ups
 ```
 
 ⚠️ **Prediction to verify:** the silence ratio will come out **high** (0.85–0.95) and that is
-as it should be. Precision in the first week will come out **lower than you expect** —
-I'd guess 0.5–0.7 — because the model interprets "worth it" more broadly than you do.
+as it should be. Precision in the first week will typically come out **lower than you expect** —
+around **0.5–0.7** — because the model interprets "worth it" more broadly than you do.
 
 ### 7.3 · Calibration — and how not to spoil it
 
@@ -421,7 +421,7 @@ Add them **explicitly** to `HEARTBEAT.md` as exceptions:
 ## Never report
 - Recurring events I know by heart (gym Tue/Thu 18:00)
 - Events with no location and no preparation
-- Anything I talked about within the last 24 h
+- Anything already mentioned within the last 24 h
 ```
 
 ⭐ **This is the learning loop in this system: you measure → read the errors → add a rule to
@@ -468,6 +468,11 @@ cd $OSA && bash init.sh
 cp systemd/wygenerowane/osa-planista.service ~/.config/systemd/user/ && systemctl --user daemon-reload
 ```
 
+> 💡 **macOS and non-systemd Linux:** On macOS, run the same command via a `launchd` user
+> agent (`~/Library/LaunchAgents/osa.planista.plist` with `KeepAlive` enabled). On
+> non-systemd Linux setups, use `cron` (or a supervisor such as `supervisord` or `runit`) —
+> the per-window idempotency key ensures restarts never double-fire tasks.
+
 ---
 
 ## 9. EXERCISE
@@ -508,7 +513,7 @@ witness. The Researcher runs **only when you ask it to**.
 
 ```bash
 cd $OSA
-systemctl --user is-active osa-planista && echo "✓ scheduler running"
+systemctl --user is-active osa-planista && echo "✓ scheduler running"   # macOS/non-systemd: pgrep -f planista.py
 python3 - <<'EOF'
 from harmonogram.planista import _klucz_wykonania, parsuj
 import datetime
@@ -535,5 +540,5 @@ git add -A && git commit -m "part 11: scheduler, HEARTBEAT, silence suppression,
 
 ---
 
-**Next: `12-CHANNELS-INTERFACES.md`** — how you talk to the agent and why the channel is a
+**Next: [12-CHANNELS-INTERFACES.md](12-CHANNELS-INTERFACES.md)** — how you talk to the agent and why the channel is a
 trust boundary, not just an input.

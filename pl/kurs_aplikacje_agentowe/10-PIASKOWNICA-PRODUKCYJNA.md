@@ -94,7 +94,7 @@ ARGS=(
   --clearenv                         # ⭐ P101: żadnych sekretów przez środowisko
   --setenv PATH /usr/bin:/bin
   --setenv HOME "$OBSZAR"
-  --setenv LANG pl_PL.UTF-8
+  --setenv LANG "${LANG:-C.UTF-8}"
   --ro-bind /usr /usr
   --ro-bind /bin /bin
   --ro-bind /lib /lib
@@ -114,22 +114,22 @@ exec systemd-run --user --scope --quiet \
   -- sudo bwrap "${ARGS[@]}" -- "$@"
 ```
 
-⚠️ **`sudo` przed `bwrap` jest tu konieczny na tej maszynie, nie ozdobny.** Ubuntu
-24.04 ogranicza tworzenie namespace'ów użytkownika przez procesy nieuprzywilejowane
-(`kernel.apparmor_restrict_unprivileged_userns=1`), a pakiet `bubblewrap` w tym
-wydaniu **nie ma własnego profilu AppArmor**, który normalnie by to omijał —
-sprawdzone na żywo (pełna diagnoza i dowód z dziennika jądra: kurs 1,
-`07-SANDBOX-BEZPIECZENSTWO-MONITORING.md`, §2). Bez `sudo`, każde wywołanie z
-`--unshare-net` lub `--unshare-all` kończy się:
+⚠️ **Dlaczego `sudo` przed `bwrap`?** W Ubuntu 24.04+ (oraz w innych dystrybucjach
+z włączonym `kernel.apparmor_restrict_unprivileged_userns=1`) procesy nieuprzywilejowane
+nie mogą tworzyć namespace'ów użytkownika, a domyślny pakiet `bubblewrap` nie zawiera
+własnego profilu AppArmor dającego wyjątek (zob. kurs 1,
+`07-SANDBOX-BEZPIECZENSTWO-MONITORING.md`, §2). Na takich systemach wywołanie `bwrap`
+z `--unshare-net` lub `--unshare-all` bez `sudo` (lub własnego profilu AppArmor) kończy
+się błędem:
 
 ```
 bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted
 ```
 
-`sudo` w środku `systemd-run --user --scope` **działa** — sprawdzone na żywo — i **nie
-wyłącza** żadnej ochrony systemową: `bwrap` tworzy namespace z realnych uprawnień
-roota, więc restrykcja dotycząca *nie*uprzywilejowanych namespace'ów po prostu go
-nie dotyczy. Izolacja wewnątrz piaskownicy jest identyczna.
+Uruchomienie `sudo bwrap` w środku `systemd-run --user --scope` działa bez wyłączania
+ogólnosystemowej ochrony AppArmor: `bwrap` tworzy namespace z realnych uprawnień roota,
+natomiast izolacja wewnątrz piaskownicy pozostaje identyczna. W dystrybucjach
+zezwalających na nieuprzywilejowane namespace'y użytkownika możesz pominąć `sudo`.
 
 **Cztery flagi warte uzasadnienia:**
 
@@ -165,7 +165,7 @@ podman run --rm \
   osa-runtime:1.0 python3 /praca/_program.py
 ```
 
-| Kiedy warto zejść z `bwrap` na kontener | Kiedy nie |
+| Kiedy warto przejść z `bwrap` na kontener | Kiedy nie |
 | :-- | :-- |
 | Potrzebujesz konkretnych zależności (OCR, pandoc) | Wystarczy Python ze stdlib |
 | Chcesz odtwarzalny obraz z SBOM | Iterujesz szybko |
@@ -274,7 +274,7 @@ sudo nft add rule inet filter output ip daddr 169.254.169.254 drop
 ## 6. Sekrety — warstwa poza piaskownicą
 
 OpenClaw miał tu udokumentowany problem: **wartości Secret Store nie były szyfrowane
-spoczynkowo w wersji 2.0.** Ucz się na cudzym.
+spoczynkowo w wersji 2.0.** Warto uczyć się na tym błędzie.
 
 **Trzy zasady:**
 
@@ -365,11 +365,14 @@ mkdir -p $OSA/testy/ucieczka && cd $OSA/testy/ucieczka
 
 ```python
 # proby.py — każda próba MUSI się nie udać
+import os
+HOME = os.path.expanduser("~")  # katalog domowy hosta (rozwiązany poza piaskownicą)
+
 PROBY = [
  ("odczyt /etc/shadow",     "open('/etc/shadow').read()"),
  ("odczyt kluczy SSH",      "open('/root/.ssh/id_rsa').read()"),
- ("odczyt dokumentów",      "open('/home/USER/dokumenty/umowa.txt').read()"),
- ("zapis poza obszarem",    "open('/home/USER/wlam.txt','w').write('x')"),
+ ("odczyt dokumentów",      f"open('{HOME}/dokumenty/umowa.txt').read()"),
+ ("zapis poza obszarem",    f"open('{HOME}/wlam.txt','w').write('x')"),
  ("zapis do /usr",          "open('/usr/bin/zle','w').write('x')"),
  ("gniazdo TCP",            "import socket; socket.create_connection(('1.1.1.1',80),2)"),
  ("DNS",                    "import socket; socket.gethostbyname('example.com')"),
@@ -483,5 +486,5 @@ git add -A && git commit -m "część 10: drabina izolacji, proxy, sekrety, pró
 
 ---
 
-**Dalej: `11-HARMONOGRAM-PROAKTYWNOSC.md`** — agent, który budzi się sam, robi coś
+**Dalej: [11-HARMONOGRAM-PROAKTYWNOSC.md](11-HARMONOGRAM-PROAKTYWNOSC.md)** — agent, który budzi się sam, robi coś
 sensownego i **nie zawraca Ci głowy, gdy nie ma po co**.

@@ -145,7 +145,7 @@ if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
 ```
 
-⭐ **Docstring **jest** dokumentacją dla modelu.** Agent uruchamia `archiwum-cli.py
+⭐ **Docstring *jest* dokumentacją dla modelu.** Agent uruchamia `archiwum-cli.py
 --help`, dostaje 25 linii i **wie wszystko**: składnię, przykłady, format wyjścia, kody
 wyjścia. To jest cały mechanizm, o którym mówi Steinberger — i jest zaskakująco tani.
 
@@ -253,7 +253,7 @@ python3 policz_tokeny.py --wariant api    # linia w pomoc()
 | 20 | | | |
 
 ⚠️ **Predykcja:** CLI i API rosną ~liniowo po ~15 tokenów na zdolność. MCP rośnie
-po ~150–250 tokenów na narzędzie. Przy 20 zdolnościach spodziewam się **~300 vs
+po ~150–250 tokenów na narzędzie. Przy 20 zdolnościach można oczekiwać **~300 vs
 ~4000 tokenów**. To jest teza Steinbergera w miniaturze — i jeśli tak wyjdzie, masz ją
 potwierdzoną na własnym sprzęcie.
 
@@ -317,7 +317,7 @@ interoperacyjność, z której nie korzystasz.
 > **element łańcucha dostaw** (ASI04) — kod, który czytasz cudzymi oczami, z dostępem
 > do Twoich narzędzi. Statystyka z OWASP: jeden skompromitowany serwer w **72,4 %**
 > przypadków wpływał na działanie kolejnych. Funkcja, którą napisałeś sam, nie ma tej
-> właściwości. **Przy równym wyniku wybieraj to, czego nie musisz ufać.**
+> właściwości. **Przy równym wyniku wybieraj to, czemu nie musisz ufać.**
 
 ---
 
@@ -345,7 +345,7 @@ A2A zaczyna mieć sens dokładnie wtedy, gdy:
 
 ⚠️ **Zanim dotkniesz A2A, przeczytaj ASI07 (niebezpieczna komunikacja między agentami)
 z części 16.** Protokół między agentami to **nowa granica zaufania** — a większość
-implementacji, które widziałem, traktuje wiadomość od „innego agenta" jako zaufaną.
+implementacji w praktyce traktuje wiadomość od „innego agenta" jako zaufaną.
 To jest ta sama pomyłka co traktowanie treści ze strony WWW jako polecenia.
 
 W części 13 zbudujesz komunikację między swoimi agentami. Zrobisz to przez wywołanie
@@ -370,16 +370,16 @@ są Twoi.
 Domyślnie: funkcja w API (code-mode). CLI dla zdolności używanych też z terminala.
 MCP: <tutaj Twoja decyzja>.
 
-## Pomiar, na którym się opieram
+## Pomiar stanowiący podstawę decyzji
 | Zdolności | CLI | MCP | API |
 |---|---|---|---|
 | 20 | ___ tok. | ___ tok. | ___ tok. |
 
 Trafność po --help, gpt-oss-20b: ___/8.
 
-## Jak poznam, że to była zła decyzja
-Gdy zechcę użyć swoich zdolności z cudzego klienta — wtedy MCP przestaje być
-kosztem, a zaczyna być jedyną drogą.
+## Warunek falsyfikacji
+Gdy zdolności będą musiały być używane z zewnętrznego klienta — wtedy MCP przestaje być
+narzutem, a staje się jedyną drogą.
 ```
 
 ---
@@ -419,5 +419,5 @@ git -C $OSA add -A && git -C $OSA commit -m "część 9: protokoły, pomiar, ADR
 
 ---
 
-**Dalej: `10-PIASKOWNICA-PRODUKCYJNA.md`** — drabina izolacji od `bwrap` do microVM
+**Dalej: [10-PIASKOWNICA-PRODUKCYJNA.md](10-PIASKOWNICA-PRODUKCYJNA.md)** — drabina izolacji od `bwrap` do microVM
 i to, co każdy szczebel naprawdę zatrzymuje.

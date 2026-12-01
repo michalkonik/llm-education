@@ -269,7 +269,7 @@ Jeśli nie wiesz, co robić — `bash $OSA/STOP.sh`. Nic nie tracisz.
 5. Dopiero po zrozumieniu — wznów
 
 ## Maszyna pada / karty w ogniu
-1. `rocm-smi` — temperatury, moc
+1. `nvidia-smi` / `rocm-smi` (lub Monitor aktywności na macOS) — temperatury GPU, VRAM, moc
 2. `python3 sesja-cli.py flota --aktywne` — ile równoległych sesji
 3. Limit: `limit_rownoczesnych` w konfiguracji (część 13 §5.3)
 4. Awaryjnie: `systemctl --user stop osa-planista` (zostawia bramę reaktywną)

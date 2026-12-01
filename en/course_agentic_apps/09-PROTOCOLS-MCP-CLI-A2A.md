@@ -254,7 +254,7 @@ python3 policz_tokeny.py --wariant api    # a line in pomoc()
 | 20 | | | |
 
 ⚠️ **Prediction:** the CLI and the API grow ~linearly at ~15 tokens per capability. MCP
-grows at ~150–250 tokens per tool. At 20 capabilities I expect **~300 vs ~4000 tokens**.
+grows at ~150–250 tokens per tool. At 20 capabilities, expect **~300 vs ~4000 tokens**.
 This is Steinberger's thesis in miniature, and if it comes out that way, you have it
 confirmed on your own hardware.
 
@@ -346,8 +346,8 @@ A2A starts to make sense exactly when:
 - they must **discover each other dynamically**.
 
 ⚠️ **Before you touch A2A, read ASI07 (insecure inter-agent communication) from part
-16.** A protocol between agents is a **new trust boundary**, and most of the
-implementations I have seen treat a message from "another agent" as trusted. This is
+16.** A protocol between agents is a **new trust boundary**, and most implementations
+in practice treat a message from "another agent" as trusted. This is
 the same mistake as treating content from a web page as a command.
 
 In part 13 you will build communication between your agents. You will do it through a
@@ -372,16 +372,16 @@ as all the agents are yours.
 By default: a function in the API (code-mode). A CLI for capabilities also used from the terminal.
 MCP: <your decision here>.
 
-## The measurement I rely on
+## Measurement basis
 | Capabilities | CLI | MCP | API |
 |---|---|---|---|
 | 20 | ___ tok. | ___ tok. | ___ tok. |
 
 Accuracy after --help, gpt-oss-20b: ___/8.
 
-## How I will know it was a bad decision
-When I want to use my capabilities from someone else's client: then MCP stops being
-a cost and becomes the only way.
+## Falsification condition
+When capabilities need to be used from an external client: then MCP stops being
+an overhead and becomes the only way.
 ```
 
 ---
@@ -421,5 +421,5 @@ git -C $OSA add -A && git -C $OSA commit -m "part 9: protocols, measurement, ADR
 
 ---
 
-**Next: `10-PRODUCTION-SANDBOX.md`**: the isolation ladder from `bwrap` to microVM, and
+**Next: [10-PRODUCTION-SANDBOX.md](10-PRODUCTION-SANDBOX.md)** — the isolation ladder from `bwrap` to microVM, and
 what each rung really stops.

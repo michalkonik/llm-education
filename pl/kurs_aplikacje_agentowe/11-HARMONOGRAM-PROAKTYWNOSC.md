@@ -98,7 +98,7 @@ def przetworz_przebudzenie(odpowiedz: str, dziennik) -> bool:
 ```
 
 ⚠️ **Warunek `len < 15` jest istotny.** Model czasem odpowie „OK", „Nic nowego", „Brak".
-To są **intencjonalne ciszy wyrażone inaczej** i bez tego warunku wyślesz człowiekowi
+To są **intencjonalne cisze wyrażone inaczej** i bez tego warunku wyślesz człowiekowi
 wiadomość o treści „OK" — czyli najgorszy możliwy rodzaj powiadomienia.
 
 ---
@@ -402,8 +402,8 @@ Stosunek ciszy = cisze / przebudzenia
 ```
 
 ⚠️ **Predykcja do sprawdzenia:** stosunek ciszy wyjdzie **wysoki** (0,85–0,95) i tak
-ma być. Precyzja w pierwszym tygodniu wyjdzie **niższa, niż się spodziewasz** —
-obstawiam 0,5–0,7 — bo model interpretuje „warto" szerzej niż Ty.
+ma być. Precyzja w pierwszym tygodniu wyjdzie zazwyczaj **niższa, niż się spodziewasz** —
+około **0,5–0,7** — bo model interpretuje „warto" szerzej niż Ty.
 
 ### 7.3 · Kalibracja — i jak jej nie zepsuć
 
@@ -420,7 +420,7 @@ większość. Dopisz je **wprost** do `HEARTBEAT.md` jako wyjątki:
 ## Nigdy nie zgłaszaj
 - Wydarzeń cyklicznych, które znam na pamięć (siłownia wt/czw 18:00)
 - Wydarzeń bez miejsca i bez przygotowania
-- Czegokolwiek, o czym mówiłeś w ciągu ostatnich 24 h
+- Czegokolwiek, o czym już była mowa w ciągu ostatnich 24 h
 ```
 
 ⭐ **To jest pętla uczenia się w tym systemie: mierzysz → czytasz błędy → dopisujesz
@@ -466,6 +466,12 @@ cd $OSA && bash init.sh
 cp systemd/wygenerowane/osa-planista.service ~/.config/systemd/user/ && systemctl --user daemon-reload
 ```
 
+> 💡 **macOS i Linux bez systemd:** Na macOS uruchom tę samą komendę jako agenta
+> użytkownika `launchd` (`~/Library/LaunchAgents/osa.planista.plist` z włączonym
+> `KeepAlive`). W systemach Linux bez systemd użyj `cron` (lub nadzorcy procesów, np.
+> `supervisord` albo `runit`) — klucz idempotencji per okno gwarantuje, że restart nie
+> wykona zadania dwukrotnie.
+
 ---
 
 ## 9. ĆWICZENIE
@@ -494,7 +500,7 @@ brak świadka. Badacz działa **tylko wtedy, gdy go poprosisz**.
 
 | ID | Pułapka | Objaw | Jak uniknąć |
 | :-- | :-- | :-- | :-- |
-| **P104** | **Dwie instancje planisty** | Zadanie poranne wykonane dwa razy, dwie wiadomości | Plik blokady z częścią 2 **plus** idempotencja per okno |
+| **P104** | **Dwie instancje planisty** | Zadanie poranne wykonane dwa razy, dwie wiadomości | Plik blokady z części 2 **plus** idempotencja per okno |
 | **P105** | **Brak idempotencji przy restarcie** | Restart o 7:05 uruchamia ponownie zadanie z 7:00 | Klucz z okna czasowego, nie z momentu uruchomienia |
 | **P106** | **Cisza rozpoznawana tylko po dokładnym ciągu** | Model pisze „OK", brama wysyła Ci wiadomość „OK" | Dopasowanie po prefiksie **i** minimalna długość treści |
 | **P107** | **Brak ciszy nocnej i limitu dziennego** | Agent budzi Cię o 3:00 z pilnością 2 | Cisza nocna, limit dzienny, minimalny odstęp — wszystkie trzy |
@@ -506,7 +512,7 @@ brak świadka. Badacz działa **tylko wtedy, gdy go poprosisz**.
 
 ```bash
 cd $OSA
-systemctl --user is-active osa-planista && echo "✓ planista działa"
+systemctl --user is-active osa-planista && echo "✓ planista działa"   # macOS/bez systemd: pgrep -f planista.py
 python3 - <<'EOF'
 from harmonogram.planista import _klucz_wykonania, parsuj
 import datetime
@@ -533,5 +539,5 @@ git add -A && git commit -m "część 11: planista, HEARTBEAT, tłumienie ciszy,
 
 ---
 
-**Dalej: `12-KANALY-INTERFEJSY.md`** — jak z agentem rozmawiasz i dlaczego kanał jest
+**Dalej: [12-KANALY-INTERFEJSY.md](12-KANALY-INTERFEJSY.md)** — jak z agentem rozmawiasz i dlaczego kanał jest
 granicą zaufania, a nie tylko wejściem.

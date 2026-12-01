@@ -22,8 +22,8 @@ Zmienna, nad którą masz **pełną kontrolę** — system wokół modelu — je
 zmienna, nad którą nie masz **żadnej** — wagi. Dlatego w tym kursie nie ma części
 o dostrajaniu modeli, a jest sześć części o pomiarze.
 
-⭐ **W części 14 zweryfikujesz tę tezę na własnym sprzęcie.** Jeśli się nie potwierdzi,
-kurs mówi Ci wprost: popraw kurs.
+⭐ **W części 14 zweryfikujesz tę tezę na własnym sprzęcie.** Jeśli Twoje pomiary jej
+przeczą, zaufaj własnym liczbom — opisują Twój sprzęt, nie podręcznikową średnią.
 
 ---
 
@@ -89,26 +89,26 @@ tego kursu.
 
 | # | Plik | Poziom | Czego się nauczysz | Czas |
 | :-- | :-- | :-- | :-- | :-- |
-| 01 | `01-ARCHITEKTURY-AGENTOWE.md` | ⭐⭐ | kiedy **nie** budować agenta, cztery topologie, **OpenClaw rozłożony**, loop engineering | ~5 h |
-| 02 | `02-SZKIELET-SESJE-KONFIGURACJA.md` | ⭐⭐⭐ | brama na pętli zwrotnej, konfiguracja jako dane, **dziennik zdarzeń z odtwarzaniem i gałęziami** | ~5 h |
-| 03 | `03-HARNESS-DLUGIE-ZADANIA.md` | ⭐⭐⭐⭐ | ⭐⭐ **najważniejsza część.** Rejestr zadań, plik postępu, git jako pamięć, pięć warunków stopu, drabina błędu | ~6 h |
-| 04 | `04-INZYNIERIA-KONTEKSTU.md` | ⭐⭐⭐⭐ | budżet uwagi, **zmierzona krzywa degradacji Twoich modeli**, kompakcja w czterech ruchach | ~5 h |
-| 05 | `05-PAMIEC-DLUGOTERMINOWA.md` | ⭐⭐⭐⭐ | trzy szkoły pamięci, ⭐ **graf bi-temporalny od zera**, wydobywanie faktów, kwarantanna | ~6 h |
-| 06 | `06-TOZSAMOSC-PLIKI-ROBOCZE.md` | ⭐⭐⭐ | `SOUL/AGENTS/GRANICE/MEMORY/SKILL`, doładowywane umiejętności, test regresji osobowości | ~4 h |
-| 07 | `07-NARZEDZIA-PROJEKT-I-ERGONOMIA.md` | ⭐⭐⭐⭐ | opisy, pobłażliwe wejście, **błąd jako prompt**, idempotencja, promień rażenia, ablacja liczby narzędzi | ~5 h |
-| 08 | `08-CODE-MODE.md` | ⭐⭐⭐⭐⭐ | ⭐⭐ agent pisze program zamiast wołać narzędzia. **Dlaczego to pomaga zwłaszcza małym modelom** | ~6 h |
-| 09 | `09-PROTOKOLY-MCP-CLI-A2A.md` | ⭐⭐⭐ | koszt stały vs koszt odkrycia, MCP 2026-07-28, **teza Steinbergera zmierzona** | ~4 h |
-| 10 | `10-PIASKOWNICA-PRODUKCYJNA.md` | ⭐⭐⭐⭐ | pięć szczebli izolacji, **co każdy zatrzymuje**, proxy, sekrety, 16 prób ucieczki | ~5 h |
-| 11 | `11-HARMONOGRAM-PROAKTYWNOSC.md` | ⭐⭐⭐⭐ | ⭐ `HEARTBEAT.md`, tłumienie ciszy, precyzja zaczepek, praca nocna, bezpiecznik | ~5 h |
-| 12 | `12-KANALY-INTERFEJSY.md` | ⭐⭐⭐ | kanał jako granica zaufania, parowanie, routing, strumieniowanie | ~4 h |
-| 13 | `13-FLOTA-WIELU-AGENTOW.md` | ⭐⭐⭐⭐⭐ | ⭐ nadzorca i wachlarz, **granica zaufania między agentami**, cztery bezpieczniki, kaskada | ~6 h |
-| 14 | `14-EWALUACJA.md` | ⭐⭐⭐⭐ | ⭐⭐ zbiór złoty, trajektoria, `pass^k`, **sędzia w izolowanym kontekście**, bramka regresji | ~5 h |
-| 15 | `15-OBSERWOWALNOSC.md` | ⭐⭐⭐⭐ | ślady OTel GenAI, sześć metryk, **odtwarzanie promptu z dowolnej tury**, śledztwo | ~4 h |
-| 16 | `16-BEZPIECZENSTWO-OWASP-ASI.md` | ⭐⭐⭐⭐⭐ | ⭐ ASI01–ASI10 na Twoim systemie, polityka sekwencji, **20 ataków na własną flotę** | ~5 h |
-| 17 | `17-HYBRYDA-I-ROUTER.md` | ⭐⭐⭐ | prywatność → zdolność → koszt, **granica w kodzie**, audyt wyjścia, test offline | ~4 h |
-| 18 | `18-WYDANIE-I-UTRZYMANIE.md` | ⭐⭐⭐⭐ | siedem składników wydania, wycofanie <5 min, migracja pamięci, **runbook** | ~4 h |
-| 19 | `19-CAPSTONE.md` | ⭐⭐⭐⭐⭐ | złożenie całości + ⭐ **powtórzony pomiar z części 1 — ocena kursu** | ~10 h |
-| — | `ZRODLA.md` | — | pełna bibliografia z adnotacjami: **co z czego weszło i gdzie** | — |
+| 01 | [`01-ARCHITEKTURY-AGENTOWE.md`](01-ARCHITEKTURY-AGENTOWE.md) | ⭐⭐ | kiedy **nie** budować agenta, cztery topologie, **OpenClaw rozłożony**, loop engineering | ~5 h |
+| 02 | [`02-SZKIELET-SESJE-KONFIGURACJA.md`](02-SZKIELET-SESJE-KONFIGURACJA.md) | ⭐⭐⭐ | brama na pętli zwrotnej, konfiguracja jako dane, **dziennik zdarzeń z odtwarzaniem i gałęziami** | ~5 h |
+| 03 | [`03-HARNESS-DLUGIE-ZADANIA.md`](03-HARNESS-DLUGIE-ZADANIA.md) | ⭐⭐⭐⭐ | ⭐⭐ **najważniejsza część.** Rejestr zadań, plik postępu, git jako pamięć, pięć warunków stopu, drabina błędu | ~6 h |
+| 04 | [`04-INZYNIERIA-KONTEKSTU.md`](04-INZYNIERIA-KONTEKSTU.md) | ⭐⭐⭐⭐ | budżet uwagi, **zmierzona krzywa degradacji Twoich modeli**, kompakcja w czterech ruchach | ~5 h |
+| 05 | [`05-PAMIEC-DLUGOTERMINOWA.md`](05-PAMIEC-DLUGOTERMINOWA.md) | ⭐⭐⭐⭐ | trzy szkoły pamięci, ⭐ **graf bi-temporalny od zera**, wydobywanie faktów, kwarantanna | ~6 h |
+| 06 | [`06-TOZSAMOSC-PLIKI-ROBOCZE.md`](06-TOZSAMOSC-PLIKI-ROBOCZE.md) | ⭐⭐⭐ | `SOUL/AGENTS/GRANICE/MEMORY/SKILL`, doładowywane umiejętności, test regresji osobowości | ~4 h |
+| 07 | [`07-NARZEDZIA-PROJEKT-I-ERGONOMIA.md`](07-NARZEDZIA-PROJEKT-I-ERGONOMIA.md) | ⭐⭐⭐⭐ | opisy, pobłażliwe wejście, **błąd jako prompt**, idempotencja, promień rażenia, ablacja liczby narzędzi | ~5 h |
+| 08 | [`08-CODE-MODE.md`](08-CODE-MODE.md) | ⭐⭐⭐⭐⭐ | ⭐⭐ agent pisze program zamiast wołać narzędzia. **Dlaczego to pomaga zwłaszcza małym modelom** | ~6 h |
+| 09 | [`09-PROTOKOLY-MCP-CLI-A2A.md`](09-PROTOKOLY-MCP-CLI-A2A.md) | ⭐⭐⭐ | koszt stały vs koszt odkrycia, MCP 2026-07-28, **teza Steinbergera zmierzona** | ~4 h |
+| 10 | [`10-PIASKOWNICA-PRODUKCYJNA.md`](10-PIASKOWNICA-PRODUKCYJNA.md) | ⭐⭐⭐⭐ | pięć szczebli izolacji, **co każdy zatrzymuje**, proxy, sekrety, 16 prób ucieczki | ~5 h |
+| 11 | [`11-HARMONOGRAM-PROAKTYWNOSC.md`](11-HARMONOGRAM-PROAKTYWNOSC.md) | ⭐⭐⭐⭐ | ⭐ `HEARTBEAT.md`, tłumienie ciszy, precyzja zaczepek, praca nocna, bezpiecznik | ~5 h |
+| 12 | [`12-KANALY-INTERFEJSY.md`](12-KANALY-INTERFEJSY.md) | ⭐⭐⭐ | kanał jako granica zaufania, parowanie, routing, strumieniowanie | ~4 h |
+| 13 | [`13-FLOTA-WIELU-AGENTOW.md`](13-FLOTA-WIELU-AGENTOW.md) | ⭐⭐⭐⭐⭐ | ⭐ nadzorca i wachlarz, **granica zaufania między agentami**, cztery bezpieczniki, kaskada | ~6 h |
+| 14 | [`14-EWALUACJA.md`](14-EWALUACJA.md) | ⭐⭐⭐⭐ | ⭐⭐ zbiór złoty, trajektoria, `pass^k`, **sędzia w izolowanym kontekście**, bramka regresji | ~5 h |
+| 15 | [`15-OBSERWOWALNOSC.md`](15-OBSERWOWALNOSC.md) | ⭐⭐⭐⭐ | ślady OTel GenAI, sześć metryk, **odtwarzanie promptu z dowolnej tury**, śledztwo | ~4 h |
+| 16 | [`16-BEZPIECZENSTWO-OWASP-ASI.md`](16-BEZPIECZENSTWO-OWASP-ASI.md) | ⭐⭐⭐⭐⭐ | ⭐ ASI01–ASI10 na Twoim systemie, polityka sekwencji, **20 ataków na własną flotę** | ~5 h |
+| 17 | [`17-HYBRYDA-I-ROUTER.md`](17-HYBRYDA-I-ROUTER.md) | ⭐⭐⭐ | prywatność → zdolność → koszt, **granica w kodzie**, audyt wyjścia, test offline | ~4 h |
+| 18 | [`18-WYDANIE-I-UTRZYMANIE.md`](18-WYDANIE-I-UTRZYMANIE.md) | ⭐⭐⭐⭐ | siedem składników wydania, wycofanie <5 min, migracja pamięci, **runbook** | ~4 h |
+| 19 | [`19-CAPSTONE.md`](19-CAPSTONE.md) | ⭐⭐⭐⭐⭐ | złożenie całości + ⭐ **powtórzony pomiar z części 1 — ocena kursu** | ~10 h |
+| — | [`ZRODLA.md`](ZRODLA.md) | — | pełna bibliografia z adnotacjami: **co z czego weszło i gdzie** | — |
 
 **Razem: ~102 godziny przy klawiaturze.** To nie jest kurs do przeczytania.
 
@@ -130,16 +130,16 @@ Pułapki — ponumerowane, z objawem i lekarstwem
 Checkpoint — skrypt, który MUSI przejść przed następną częścią
 ```
 
-⭐ **Sekcja EKSPERYMENT jest sednem tego kursu.** Każda ma **predykcję** — co
-spodziewam się zobaczyć — i **pustą tabelę** na Twój wynik. Gdy się rozjadą,
-**Twój pomiar wygrywa i popraw kurs.** Pliki są Twoje.
+⭐ **Sekcja EKSPERYMENT jest sednem tego kursu.** Każda ma **oczekiwany wynik bazowy**
+i **pustą tabelę** na Twoje pomiary. Gdy wynik na Twoim sprzęcie odbiega od bazowego,
+**Twój pomiar wygrywa** — dostrój progi systemu pod własne dane.
 
 ---
 
-## Zasady, których trzymam się w całym kursie
+## Główne zasady kursu
 
-1. **Mechanizm od zera, potem biblioteka.** Najpierw piszesz sam (~80 linii), potem
-   pokazuję gotowe: co dokłada, co kosztuje, kiedy warto się przełączyć.
+1. **Mechanizm od zera, potem biblioteka.** Najpierw piszesz mechanizm samodzielnie (~80 linii),
+   a potem poznajesz gotowe narzędzia: co dokładają, co kosztują i kiedy warto się przełączyć.
 2. **Nic bez pomiaru.** Każdy próg w Twoim systemie pochodzi z eksperymentu, nie
    z tego kursu. Cudze liczby są punktem wyjścia, nie wnioskiem.
 3. **Minimum trzy przebiegi.** Agenci są niedeterministyczni; jedno uruchomienie to
@@ -149,7 +149,7 @@ spodziewam się zobaczyć — i **pustą tabelę** na Twój wynik. Gdy się rozj
    nigdy pierwszą.
 6. **Każda decyzja dostaje ADR** z warunkiem falsyfikacji: *„jak poznam, że to była
    zła decyzja"*.
-7. **Pułapki numerowane dalej po kursie 1.** Sprzętowe P1–P18 (pułapki maszyny referencyjnej),
+7. **Pułapki kontynuują numerację z kursu 1.** Sprzętowe P1–P18 (kurs 1),
    programowe kurs 1: P20–P52, **kurs 2: P60–P139**.
 
 ---
@@ -158,8 +158,8 @@ spodziewam się zobaczyć — i **pustą tabelę** na Twój wynik. Gdy się rozj
 
 | Czego brak | Dlaczego |
 | :-- | :-- |
-| **Powtórek z kursu 1** | GBNF, RAG od zera, `bwrap`, dekodowanie spekulatywne, multimodalność — masz to. Kurs 2 odwołuje się i idzie wyżej |
-| **Przeglądu frameworków** | LangGraph/CrewAI pojawiają się jako **punkt odniesienia w tabelach**, nie jako wycieczka. Katalog jest w kursie 1, część 9 |
+| **Powtórek z kursu 1** | GBNF, RAG od zera, `bwrap`, dekodowanie spekulatywne, multimodalność — już omówione. Kurs 2 odwołuje się do nich i idzie poziom wyżej |
+| **Przeglądu frameworków** | LangGraph/CrewAI pojawiają się jako **punkt odniesienia w tabelach**, nie jako osobna wycieczka. Katalog jest w kursie 1, część 9 |
 | **Dostrajania modeli** | Inny kurs. Tu model jest dany, zmienną jest system — co potwierdza teza ze wstępu |
 | **A2A** | Omówione w części 9, ale **niepotrzebne, dopóki wszyscy agenci są Twoi** |
 
@@ -169,20 +169,22 @@ spodziewam się zobaczyć — i **pustą tabelę** na Twój wynik. Gdy się rozj
 
 ```bash
 cd ~/llm-education   # katalog repozytorium (u Ciebie może być inny)
-source rig-env.sh
-$LB/llama-cli --version                     # oczekuj: build z commita 987498f
-rocm-smi --showid                           # 2× R9700 + iGPU jako GPU[2]
-python3 --version                           # oczekuj ≥ 3.12
-which bwrap systemd-run sqlite3 git         # wszystkie cztery wymagane
-test -f $AGENT/agent.py && echo "✓ pętla z kursu 1 — punkt wyjścia"
+source rig-env.sh    # ustawia $LB, $AGENT, $OSA oraz ścieżki modeli
+$LB/llama-cli --version              # lokalna binarka inferencji (np. llama.cpp)
+python3 --version                    # oczekuj ≥ 3.12
+which sqlite3 git                    # wymagane na wszystkich platformach
+which bwrap systemd-run              # wymagane na Linuksie do piaskownicy i usług
+test -f "$AGENT/agent.py" && echo "✓ pętla z kursu 1 — punkt wyjścia"
 ```
 
-⚠️ **`HIP_VISIBLE_DEVICES=0,1` musi być ustawione** (P12/P32 z kursu 1) — inaczej małe
-modele lądują na iGPU z 2 GB.
+**Sprawdź akcelerator** (uruchom polecenie odpowiednie dla swojego sprzętu):
+- **NVIDIA:** `nvidia-smi`
+- **AMD (ROCm):** `amd-smi list` (albo `rocm-smi --showid`)
+- **Apple Silicon:** `system_profiler SPDisplaysDataType | grep -E "Chipset|VRAM|Total Number"` (albo sprawdź wsparcie Metal w `llama-cli --version`)
 
-⚠️ **Po dołożeniu kart 3 i 4 numeracja się zmieni (P13).** Przemapuj przez `amd-smi
-list`, zaktualizuj `rig-env.sh` i **powtórz eksperymenty 4, 7, 8, 13 i 17** — wszystkie
-progi pochodzą z pomiarów na dwóch kartach.
+> **Uwaga platformowa (Linux vs macOS / WSL2):** Części 1–9 i 11–19 działają na Linuksie, macOS i WSL2 z Pythonem ≥ 3.12, `sqlite3` i `git`. Izolacja na poziomie systemu operacyjnego i usługi (`bwrap`, `systemd-run`) z części 10, 11 i 18 wymagają Linuksa; na macOS lub WSL2 uruchom te laboratoria w maszynie wirtualnej z Linuksem albo bezrootowym kontenerze Dockera.
+>
+> **Uwaga dla AMD ROCm:** Na maszynach ze zintegrowaną grafiką obok kart dedykowanych wyklucz iGPU przez `HIP_VISIBLE_DEVICES` (lub `ROCR_VISIBLE_DEVICES`) w `rig-env.sh`, aby małe modele nie lądowały w pamięci iGPU (pułapki P12/P32 z kursu 1). Po dołożeniu lub zmianie kolejności kart sprawdź numery urządzeń przez `amd-smi list`, zaktualizuj `rig-env.sh` i powtórz eksperymenty z części 4, 7, 8, 13 i 17, aby progi odpowiadały nowej konfiguracji.
 
 ---
 
@@ -279,12 +281,12 @@ Osiemdziesiąt pułapek. Każda ma w swojej części objaw i lekarstwo.
 
 | Ścieżka | Rola |
 | :-- | :-- |
-| `00-INDEKS.md` | ten plik — mapa i rejestr pułapek |
-| `01`–`19` | części kursu, po kolei |
-| [`ZRODLA.md`](ZRODLA.md) | **bibliografia z adnotacjami** — co z czego wzięte i gdzie użyte |
+| [`00-INDEKS.md`](00-INDEKS.md) | ten plik — mapa i rejestr pułapek |
+| `01`–`19` | części kursu, po kolei (podlinkowane w tabeli Pliki powyżej) |
+| [`ZRODLA.md`](ZRODLA.md) | **bibliografia z adnotacjami** — skąd pochodzą wzorce i gdzie są stosowane |
 | [`szkielet/`](szkielet/) | startowy szkielet `$OSA/` do skopiowania |
 | [`../kurs_lokalne_modele/00-KURS-INDEKS.md`](../kurs_lokalne_modele/00-KURS-INDEKS.md) | ⬅️ **kurs 1** — model od środka |
-| `../../rig-env.sh` | ścieżki do modeli i binarek, widoczne karty |
+| [`../../rig-env.sh`](../../rig-env.sh) | ścieżki do modeli, binarek i ustawień GPU |
 
 **Co powstanie w trakcie:**
 
@@ -320,13 +322,13 @@ Nikt inny ich nie zna, bo pochodzą z Twojej maszyny:
 1. **Gdzie załamuje się synteza Twoich modeli** — realny limit kontekstu, nie
    deklarowany (część 4).
 2. **Ile narzędzi wytrzymują** — zanim wybór zacznie się psuć (część 7).
-3. **O ile harness bije model** — i czy warto kupować większy (część 14).
+3. **O ile harness bije model** — i czy rozbudowa modelu lub sprzętu w ogóle się opłaca (część 14).
 
 ⭐ **Trzecia jest najważniejsza.** Jeśli ją znasz, przestajesz zgadywać i zaczynasz
 inżynierię.
 
 ---
 
-**Start: `01-ARCHITEKTURY-AGENTOWE.md`.**
+**Start: [`01-ARCHITEKTURY-AGENTOWE.md`](01-ARCHITEKTURY-AGENTOWE.md).**
 Pierwszy eksperyment znajdzie pięć miejsc, w których pęka Twoja obecna pętla.
 **To jest program reszty kursu.**

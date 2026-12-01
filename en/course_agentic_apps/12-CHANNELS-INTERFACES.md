@@ -316,7 +316,7 @@ python3 sesja-cli.py kanaly
 
 ```bash
 cd $OSA
-stat -c '%a' ~/.local/run/osa.sock | grep -q 600 && echo "✓ socket 0600"
+stat -c '%a' ~/.local/run/osa.sock | grep -q 600 && echo "✓ socket 0600"   # macOS: stat -f '%Lp'
 python3 - <<'EOF'
 from kanaly.bazowy import Kanal
 from routing import rozstrzygnij
@@ -342,5 +342,5 @@ git add -A && git commit -m "part 12: channels, pairing, routing, streaming"
 
 ---
 
-**Next: `13-MULTI-AGENT-FLEET.md`** — three agents start cooperating, and you learn when
+**Next: [13-MULTI-AGENT-FLEET.md](13-MULTI-AGENT-FLEET.md)** — three agents start cooperating, and you learn when
 that is worse than one.

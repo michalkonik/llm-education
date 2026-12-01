@@ -35,8 +35,8 @@ elements** — and not the hardest one.
 ## 1. Before you build an agent — four questions that save a month
 
 In [Building Effective AI Agents](https://www.anthropic.com/engineering/building-effective-agents)
-Anthropic gives four criteria. I am rewriting them, because **three of the four answers sound
-different for you than for a company with a cloud**.
+Anthropic gives four criteria. They are worth reframing, because **three of the four answers sound
+different on local hardware than in a cloud-first company**.
 
 **1 · Complexity.** Is the task multi-step and hard to describe fully up front?
 
@@ -99,7 +99,7 @@ one: **who decides the next step — your code or the model?**
   easy tests      easy tests     easy tests     hard tests      very hard
 ```
 
-**The rule I keep throughout the course:** *move right only when the left
+**The guiding rule of this course:** *move right only when the left
 side has proven it is not enough.* Every step to the right buys flexibility at the price of
 predictability — and predictability is what lets you sleep.
 
@@ -127,7 +127,7 @@ One question separates them: **who supplies the harness, and who supplies the de
 - **3 is out** by definition — a managed agent means someone else's process, someone else's state and someone else's
   availability. The whole thesis of your project is the opposite.
 - **4 is out as a goal**, but **not as a point of reference**. The Claude Agent SDK is
-  superbly designed and in parts 3, 7 and 13 I compare your solutions with it.
+  superbly designed, so parts 3, 7 and 13 compare your custom components against it.
 
 What remains is **1 with elements of 2**: you write the loop yourself, but you do not reject libraries where
 they hide nothing. That is exactly what we established as the course's rule.
@@ -187,9 +187,9 @@ maximally prone to cascading failure.
 
 ## 5. OpenClaw taken apart
 
-You asked me to check it — and rightly so, because it is the best-documented working
-system of its class. We are not copying it. **We take it apart to see which decisions have to be
-made**, and some of them we will make differently.
+OpenClaw is one of the best-documented working systems of its class. Rather than copying it
+blindly, **this section takes it apart to see which architectural decisions have to be made** —
+and where a tighter local design should choose differently.
 
 ### 5.1 · Four blocks
 
@@ -219,7 +219,7 @@ This is the skeleton you will implement in part 2. It is worth knowing the times
 excuse to economise on access control** — it is free compared with
 what you are doing anyway.
 
-### 5.3 · Session resolution — an idea I am stealing whole
+### 5.3 · Session resolution — an idea worth adopting whole
 
 OpenClaw maps a message to a session with an **explicitly named trust level**:
 
@@ -252,7 +252,7 @@ choice.
 
 ### 5.5 · What OpenClaw teaches by counterexample
 
-I am not idealising it. Three documented problems (plus a fourth incident), each of which is material for
+Without idealising it, three documented issues (plus a fourth incident) provide direct design lessons for
 part 16:
 
 | Problem | What it teaches |
@@ -271,7 +271,7 @@ Peter Steinberger, the author of OpenClaw, wrote in June 2026:
 > "Here's your monthly reminder that you shouldn't be prompting coding agents anymore.
 > You should be designing loops that prompt your agents."
 
-**This is the most important sentence about agents that I found in the whole research**, and it is worth
+**This is one of the most important sentences in modern agentic engineering**, and it is worth
 unpacking, because it sounds like a slogan and is not one.
 
 **Prompting** = you optimise a single input to the model. You improve the wording,
@@ -283,22 +283,22 @@ hands the work to the next session. Who checks the result.
 The difference is like that between writing one good SQL query and designing a database
 schema. **The first scales linearly with your time. The second scales by itself.**
 
-### 6.1 · The rest of Steinberger's theses — and where I disagree with him
+### 6.1 · The rest of Steinberger's theses — and where local models diverge
 
-| His thesis | Rationale | My comment for you |
+| His thesis | Rationale | Local-model assessment |
 | :-- | :-- | :-- |
-| **MCP and RAG are context poison** | GitHub MCP ≈ 23k tokens. A CLI costs **zero**, because the model already knows it and will read `--help` | ⭐ A strong thesis, testable — **we measure it in part 9**. For you context is more expensive than for him (smaller models), so the argument is even stronger |
+| **MCP and RAG are context poison** | GitHub MCP ≈ 23k tokens. A CLI costs **zero**, because the model already knows it and will read `--help` | ⭐ A strong, testable thesis — **measured in part 9**. With smaller local models context is even scarcer, making the point sharper |
 | **Prompts of 1–2 sentences + a picture** | A good model will read the code itself | ⚠️ **This depends on the model.** He uses a frontier one. `gpt-oss-20b` needs more guidance. Do not copy this without a measurement |
-| **No planning mode** | Good models do not need the theatre | ⚠️ For your models **an explicit plan really helps** — it returns in part 3 as a feature list |
-| **No subagents** | "Working around a broken system" | ⚠️ I disagree for small models: a subagent's clean context is **the only way to recover the attention budget**. You settle it by measurement in part 13 |
+| **No planning mode** | Good models do not need the theatre | ⚠️ For smaller local models **an explicit plan really helps** — it returns in part 3 as a feature list |
+| **No subagents** | "Working around a broken system" | ⚠️ For small models, a subagent's clean context is often **the only way to recover the attention budget**. Settle it by measurement in part 13 |
 | **Blast radius** as a planning unit | How many files this change will touch | ⭐ **Unquestionably good.** It enters parts 7 and 16 as a tool design criterion |
-| **3–8 agents in parallel, atomic commits** | No branches, faster | ⭐ Good and feasible for you too — part 13 |
+| **3–8 agents in parallel, atomic commits** | No branches, faster | ⭐ Good and feasible locally too — part 13 |
 
 > 🎯 **How to use this.** Steinberger is right **in his context**: an experienced
 > engineer, a frontier model, programming tasks, full trust in the machine.
-> **Three of those four conditions do not hold for you.** That is why throughout the course I
-> put his theses next to a measurement and make you settle it yourself. **The ability
-> to settle it is worth more than choosing a side.**
+> **With local models and untrusted inputs, several of those conditions break down.**
+> Throughout this course, each thesis is paired with a measurement so you can settle it on your own data.
+> **The ability to measure and decide is worth more than choosing a side.**
 
 ---
 
@@ -440,7 +440,7 @@ Z1      | 1       | yes     | 2     |  1,840 | 4 s  | —
 | `BŁĄD` | it got an error and gave up instead of correcting | 3 |
 | `STAN` | it lost track of what it had already done | 2, 5 |
 
-**What I expect** (⚠️ to be checked on your own, this is a prediction, not a measurement):
+**Expected baseline** (⚠️ verify on your own setup — this is an expectation, not a measurement):
 
 ```
 Z1  ███████████████████████  100 %

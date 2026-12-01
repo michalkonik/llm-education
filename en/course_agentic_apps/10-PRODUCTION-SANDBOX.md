@@ -92,7 +92,7 @@ ARGS=(
   --clearenv                         # ⭐ P101: no secrets through the environment
   --setenv PATH /usr/bin:/bin
   --setenv HOME "$OBSZAR"
-  --setenv LANG pl_PL.UTF-8
+  --setenv LANG "${LANG:-C.UTF-8}"
   --ro-bind /usr /usr
   --ro-bind /bin /bin
   --ro-bind /lib /lib
@@ -112,22 +112,22 @@ exec systemd-run --user --scope --quiet \
   -- sudo bwrap "${ARGS[@]}" -- "$@"
 ```
 
-⚠️ **`sudo` before `bwrap` is necessary on this machine here, not decorative.** Ubuntu
-24.04 restricts the creation of user namespaces by unprivileged processes
-(`kernel.apparmor_restrict_unprivileged_userns=1`), and the `bubblewrap` package in this
-release **has no AppArmor profile of its own**, which would normally get around this.
-Checked live (full diagnosis and kernel log evidence: course 1,
-`07-SANDBOX-SECURITY-MONITORING.md`, §2). Without `sudo`, every call with
-`--unshare-net` or `--unshare-all` ends with:
+⚠️ **Why `sudo` before `bwrap`?** On Ubuntu 24.04+ (and other distributions with
+`kernel.apparmor_restrict_unprivileged_userns=1` enabled), unprivileged processes are
+blocked from creating user namespaces, and the default `bubblewrap` package does not ship
+with an AppArmor profile granting an exception (see course 1,
+`07-SANDBOX-SECURITY-MONITORING.md`, §2). On such systems, running `bwrap` with
+`--unshare-net` or `--unshare-all` without `sudo` (or a custom AppArmor profile) fails
+with:
 
 ```
 bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted
 ```
 
-`sudo` inside `systemd-run --user --scope` **works** (checked live) and **does not
-disable** any system protection: `bwrap` creates the namespace with real root
-privileges, so the restriction on *un*privileged namespaces simply does not apply to it.
-The isolation inside the sandbox is identical.
+Running `sudo bwrap` inside `systemd-run --user --scope` works without disabling the
+system-wide AppArmor restriction: `bwrap` creates the namespace with real root
+privileges, while the isolation inside the sandbox remains identical. On distributions
+that allow unprivileged user namespaces, you can omit `sudo`.
 
 **Four flags worth justifying:**
 
@@ -273,7 +273,7 @@ sudo nft add rule inet filter output ip daddr 169.254.169.254 drop
 ## 6. Secrets: a layer outside the sandbox
 
 OpenClaw had a documented problem here: **Secret Store values were not encrypted at
-rest in version 2.0.** Learn from someone else's.
+rest in version 2.0.** Learn from that mistake.
 
 **Three rules:**
 
@@ -365,11 +365,14 @@ mkdir -p $OSA/testy/ucieczka && cd $OSA/testy/ucieczka
 
 ```python
 # proby.py: every attempt MUST fail
+import os
+HOME = os.path.expanduser("~")  # host home directory (resolved outside the sandbox)
+
 PROBY = [
  ("read /etc/shadow",         "open('/etc/shadow').read()"),
  ("read SSH keys",            "open('/root/.ssh/id_rsa').read()"),
- ("read documents",           "open('/home/USER/dokumenty/umowa.txt').read()"),
- ("write outside the area",   "open('/home/USER/wlam.txt','w').write('x')"),
+ ("read documents",           f"open('{HOME}/dokumenty/umowa.txt').read()"),
+ ("write outside the area",   f"open('{HOME}/wlam.txt','w').write('x')"),
  ("write to /usr",            "open('/usr/bin/zle','w').write('x')"),
  ("TCP socket",               "import socket; socket.create_connection(('1.1.1.1',80),2)"),
  ("DNS",                      "import socket; socket.gethostbyname('example.com')"),
@@ -483,5 +486,5 @@ git add -A && git commit -m "part 10: isolation ladder, proxy, secrets, escape a
 
 ---
 
-**Next: `11-SCHEDULING-PROACTIVITY.md`**: an agent that wakes up on its own, does
+**Next: [11-SCHEDULING-PROACTIVITY.md](11-SCHEDULING-PROACTIVITY.md)** — an agent that wakes up on its own, does
 something sensible and **doesn't bother you when there is no reason to**.
