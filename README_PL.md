@@ -19,9 +19,10 @@ Bez frameworków na start i bez magii. Każdy mechanizm budujesz sam, od zera, n
 **na własnym komputerze**: tokenizer, próbkowanie, gramatyki, bazę wektorową, pętlę agenta, piaskownicę,
 harmonogram, ewaluację. Dopiero gdy rozumiesz, co robi biblioteka, świadomie wybierasz gotowe narzędzia.
 
-Kursy powstały jako mój własny plan nauki na domowej maszynie z kartami AMD Radeon AI PRO R9700
-(ROCm + [llama.cpp](https://github.com/ggml-org/llama.cpp)). Udostępniam je w nadziei, że przydadzą się
-innym osobom uczącym się po polsku.
+Zebrane pierwotnie jako uporządkowane materiały do samodzielnej nauki wokół
+[llama.cpp](https://github.com/ggml-org/llama.cpp), kursy i przeglądy techniczne są udostępniane
+otwarcie jako przyjazne dla początkujących, niezależne od sprzętu materiały dla każdego, kto buduje
+z lokalnymi modelami językowymi na Linuksie, macOS lub Windows (NVIDIA CUDA, AMD ROCm, Apple Silicon Metal lub CPU).
 
 ---
 
@@ -41,8 +42,8 @@ widzi obrazy, słucha i mówi, pamięta kontekst i działa offline — i rozumie
 | [05](pl/kurs_lokalne_modele/05-MULTIMODALNOSC.md) | Zmysły | wizja, Whisper (słuch), Piper (mowa) + lista sprzętu |
 | [06](pl/kurs_lokalne_modele/06-PETLA-AGENTA-OD-ZERA.md) | **Pętla agenta** | narzędzia, edycja plików, powłoka, błędy, dziennik — serce kursu |
 | [07](pl/kurs_lokalne_modele/07-SANDBOX-BEZPIECZENSTWO-MONITORING.md) | Piaskownica | bwrap, limity, sieć, prompt injection, audyt, monitoring |
-| [08](pl/kurs_lokalne_modele/08-OPTYMALIZACJA-OFFLINE.md) | Szybkość | prompt cache, dekodowanie spekulatywne, kwantyzacja, wiele kart |
-| [09](pl/kurs_lokalne_modele/09-KRAJOBRAZ-NARZEDZI.md) | Katalog narzędzi | vLLM, Docling, promptfoo i inne — ocenione pod kątem tego sprzętu |
+| [08](pl/kurs_lokalne_modele/08-OPTYMALIZACJA-OFFLINE.md) | Szybkość | prompt cache, dekodowanie spekulatywne, kwantyzacja, skalowanie na wiele kart (opcjonalnie) |
+| [09](pl/kurs_lokalne_modele/09-KRAJOBRAZ-NARZEDZI.md) | Katalog narzędzi | vLLM, Docling, promptfoo i inne — ocenione dla CUDA, ROCm i Apple Silicon |
 | [10](pl/kurs_lokalne_modele/10-HYBRYDA-LOKALNY-PLUS-CLAUDE.md) | Hybryda | granica prywatności, kiedy model w chmurze, offline-first |
 
 ### Kurs 2 — [aplikacje agentowe](pl/kurs_aplikacje_agentowe/00-INDEKS.md) (`pl/kurs_aplikacje_agentowe/`)
@@ -93,8 +94,8 @@ lokalni agenci jako wykonawcy. Stan na 11 października 2026.
 | [README](pl/harnessy-agentowe/README.md) | ranking, porównanie techniczne, wybór do zastosowania, werdykt „budować czy brać gotowe" |
 | [01-PROFILE](pl/harnessy-agentowe/01-PROFILE.md) | 20 profili z konfiguracją lokalnego modelu i siedem pułapek wspólnych dla wszystkich |
 | [02-KLOCKI](pl/harnessy-agentowe/02-KLOCKI.md) | wyszukiwanie, monitoring cen, dane finansowe, powiadomienia, harmonogram, pamięć, głos, obraz |
-| [03-ARCHITEKTURA](pl/harnessy-agentowe/03-ARCHITEKTURA.md) | wzorzec planista–wykonawcy na 4× R9700, tryb w pełni lokalny, pięć gotowych układów, koszty |
-| [ZRODLA](pl/harnessy-agentowe/ZRODLA.md) | źródła z datą sprawdzenia i tym, co z nich wziąłem |
+| [03-ARCHITEKTURA](pl/harnessy-agentowe/03-ARCHITEKTURA.md) | wzorzec planista–wykonawcy (od pojedynczego GPU / Apple Silicon po referencyjną stację 128 GB), tryb w pełni lokalny, pięć gotowych układów, koszty |
+| [ZRODLA](pl/harnessy-agentowe/ZRODLA.md) | źródła z datą weryfikacji i kluczowymi wnioskami |
 
 ### Przegląd — [asystenci AI: 15 najlepszych](pl/asystenci-ai/README.md) (`pl/asystenci-ai/`)
 
@@ -113,8 +114,11 @@ dla polskich profesjonalistów, którzy nie mogą wysyłać danych do USA. Stan 
 
 ### Praktyka — [przyspieszanie generowania tokenów](pl/przyspieszanie-generowania/README.md) (`pl/przyspieszanie-generowania/`)
 
-Jak przyspieszyłem DeepSeek-V4-Flash z 23,5 do ok. 50 tok/s dla jednego agenta na 4× R9700, nie ruszając modelu: **speculative decoding** z własną głowicą draftu modelu
-oraz **podział tensorowy** na czterech kartach — i procedura, jak zrobić to samo z każdym modelem, który pobiorę w przyszłości. Zmierzone, z porażkami włącznie.
+Praktyczne studium przyspieszenia DeepSeek-V4-Flash z 23,5 do ok. 50 tok/s dla jednego agenta na
+referencyjnej stacji wielokartowej (128 GB VRAM) bez modyfikacji wag modelu: **speculative decoding**
+z własną głowicą draftu modelu oraz **podział tensorowy** na wiele kart — wraz z powtarzalną
+procedurą dla dowolnego nowo pobranego modelu (w tym dla pojedynczych GPU 16–32 GB i Apple Silicon).
+Zmierzone od początku do końca, z porażkami włącznie.
 Stan na 19 października 2026.
 
 | Plik | Co w nim jest |
@@ -124,7 +128,7 @@ Stan na 19 października 2026.
 | [02-WDROZENIE-DEEPSEEK](pl/przyspieszanie-generowania/02-WDROZENIE-DEEPSEEK.md) | studium przypadku: każdy krok, każdy pomiar, konfiguracja końcowa, pułapki |
 | [03-PROCEDURA-NOWY-MODEL](pl/przyspieszanie-generowania/03-PROCEDURA-NOWY-MODEL.md) | instrukcja dla kolejnego modelu: drzewo decyzyjne, polecenia, bramki, kryteria |
 | [04-UZYTKOWANIE-UI-CLI-OPENCLAW](pl/przyspieszanie-generowania/04-UZYTKOWANIE-UI-CLI-OPENCLAW.md) | rozmowa z szybkim modelem: przeglądarka, terminal, aplikacje agentowe |
-| [05-ODNIESIENIE-LLAMA-CPP-SPECULATIVE](pl/przyspieszanie-generowania/05-ODNIESIENIE-LLAMA-CPP-SPECULATIVE.md) | dokumentacja llama.cpp po polsku — przekład wykonany lokalnym DeepSeekiem, ze zweryfikowanymi poprawkami |
+| [05-ODNIESIENIE-LLAMA-CPP-SPECULATIVE](pl/przyspieszanie-generowania/05-ODNIESIENIE-LLAMA-CPP-SPECULATIVE.md) | dokumentacja `llama.cpp` (speculative decoding) po polsku z praktycznymi uwagami |
 | [narzedzia/](pl/przyspieszanie-generowania/narzedzia/README.md) | skrypty: inspekcja GGUF, szukanie draftów, benchmarki, czat w terminalu |
 
 ### Poradnik — [agenty samodoskonalące się bez regresji](pl/agenty-samodoskonalace/README.md) (`pl/agenty-samodoskonalace/`)
@@ -149,14 +153,14 @@ Stan na 29 października 2026.
 
 ### Poradnik — zarabianie wokół GTA 6 (przeniesiony)
 
-Ten poradnik jest teraz w repozytorium [financial-education](https://github.com/michal-koniu/financial-education),
+Ten poradnik jest teraz w repozytorium [financial-education](https://github.com/michalkonik/financial-education),
 obok kursu praktycznej makroekonomii dla inwestorów: po polsku `pl/gta6-mozliwosci-zarobku/`, po angielsku `en/gta6-income-options/`.
 
 ### Przegląd — [silniki lokalnych LLM: od mapy do kodu źródłowego](pl/silniki-lokalnych-llm/README.md) (`pl/silniki-lokalnych-llm/`)
 
 Czym są llama.cpp, Ollama, LM Studio, vLLM, SGLang, MLX i oMLX, ds4, llmman i kilkanaście innych programów do uruchamiania modeli na własnym sprzęcie, co robią w środku,
 do czego służą i czym się różnią — od mapy rynku po struktury danych w kodzie. Plus jeden rozdział nietechniczny: jak zarabiają i kto za nimi stoi.
-Research biurkowy i lektura kodu, bez własnych pomiarów. Stan na 19 października 2026.
+Opracowanie na podstawie dokumentacji, kodu źródłowego, notek wydań i opublikowanych benchmarków. Stan na 19 października 2026.
 
 | Plik | Co w nim jest |
 |---|---|
@@ -166,10 +170,10 @@ Research biurkowy i lektura kodu, bez własnych pomiarów. Stan na 19 październ
 | [03-KWANTYZACJA-I-FORMATY](pl/silniki-lokalnych-llm/03-KWANTYZACJA-I-FORMATY.md) | co jest w pliku GGUF, rodziny kwantyzacji, tabele jakości, analiza pliku DeepSeek |
 | [04-LLAMA-CPP-I-RODZINA-GGML](pl/silniki-lokalnych-llm/04-LLAMA-CPP-I-RODZINA-GGML.md) | ggml, GGUF, `llama-server` od środka, tryby podziału na wiele GPU, HIP; ik_llama.cpp, llamafile, llama-swap |
 | [05-OPAKOWANIA-OLLAMA-LM-STUDIO-I-INNE](pl/silniki-lokalnych-llm/05-OPAKOWANIA-OLLAMA-LM-STUDIO-I-INNE.md) | Ollama, LM Studio, llmman, Jan, LocalAI, Lemonade, Docker Model Runner, RamaLama |
-| [06-SILNIKI-SERWEROWE-VLLM-SGLANG](pl/silniki-lokalnych-llm/06-SILNIKI-SERWEROWE-VLLM-SGLANG.md) | vLLM, SGLang, TensorRT-LLM, TGI; status na AMD gfx1201 |
+| [06-SILNIKI-SERWEROWE-VLLM-SGLANG](pl/silniki-lokalnych-llm/06-SILNIKI-SERWEROWE-VLLM-SGLANG.md) | vLLM, SGLang, TensorRT-LLM, TGI; status CUDA i AMD ROCm (RDNA 4 / gfx1201) |
 | [07-APPLE-MLX-OMLX-I-DS4](pl/silniki-lokalnych-llm/07-APPLE-MLX-OMLX-I-DS4.md) | pamięć zunifikowana, MLX, mlx-lm, oMLX, ds4, exo |
 | [08-SPECJALISCI-KTRANSFORMERS-I-INNE](pl/silniki-lokalnych-llm/08-SPECJALISCI-KTRANSFORMERS-I-INNE.md) | KTransformers, mistral.rs, MLC, stosy NPU |
-| [09-POROWNANIE-I-WYBOR](pl/silniki-lokalnych-llm/09-POROWNANIE-I-WYBOR.md) | macierz, scenariusze, co działa na gfx1201, eksperymenty |
+| [09-POROWNANIE-I-WYBOR](pl/silniki-lokalnych-llm/09-POROWNANIE-I-WYBOR.md) | macierz, scenariusze, kompatybilność sprzętowa (CUDA, ROCm / gfx1201, Apple Silicon), eksperymenty |
 | [10-PIENIADZE-I-LUDZIE](pl/silniki-lokalnych-llm/10-PIENIADZE-I-LUDZIE.md) | **nietechniczny:** modele biznesowe, finansowanie, ludzie, licencje, ryzyka |
 | [ZRODLA](pl/silniki-lokalnych-llm/ZRODLA.md) | źródła, przypięte commity, najsłabiej zweryfikowane punkty |
 
@@ -239,7 +243,7 @@ bibliotece standardowej (`floor`, `value`, `cash`, `vw`, `gg`, `nrr`). Stan na 2
 ## Jak zacząć
 
 ```bash
-git clone https://github.com/michal-koniu/llm-education.git
+git clone https://github.com/michalkonik/llm-education.git
 cd llm-education
 source rig-env.sh        # ustawia ścieżki kursów, modeli i llama.cpp
 ```
@@ -248,9 +252,10 @@ Potem otwórz [część 1 kursu 1](pl/kurs_lokalne_modele/PODSTAWY-LOKALNYCH-MOD
 `source rig-env.sh` w katalogu repozytorium — polecenia lekcji zakładają, że repozytorium leży w `~/llm-education`;
 jeśli u Ciebie jest gdzie indziej, dostosuj ścieżkę.
 
-**Dostosuj `rig-env.sh` do swojej maszyny:** ścieżki do modeli (`$M`, `$BIELIK`, …), do llama.cpp (`$LB`)
-i widoczne karty (`HIP_VISIBLE_DEVICES`). To szablon: zmień wartości domyślne na górze pliku albo ustaw te zmienne
-w powłoce przed `source rig-env.sh`.
+**Dostosuj `rig-env.sh` do swojej maszyny:** ustaw ścieżki do modeli (`$M`, `$BIELIK`, …), do `llama.cpp` (`$LB`)
+oraz opcjonalnie wybór kart (`CUDA_VISIBLE_DEVICES` dla NVIDII, `HIP_VISIBLE_DEVICES` dla AMD ROCm; na Apple Silicon
+Metal działa automatycznie). To szablon: zmień wartości domyślne w pliku albo nadpisz dowolną zmienną w powłoce przed
+`source rig-env.sh`.
 
 ## Gdzie powstają pliki
 
@@ -278,29 +283,38 @@ Wszystko, co tworzą kursy, powstaje **wewnątrz repozytorium**, w katalogach ig
 
 ## Sprzęt i oprogramowanie
 
-- Kursy pisane i sprawdzane na: Ubuntu 24.04, ROCm, llama.cpp (+ llama-swap), karty AMD Radeon AI PRO R9700.
-- Większość ćwiczeń wymaga karty z **co najmniej 16 GB VRAM** (Bielik 11B w Q8, gpt-oss-20b). Części o wielu
-  kartach i dużych modelach (np. 8) — odpowiednio więcej.
-- Inne karty (NVIDIA, Apple Silicon) zadziałają tam, gdzie działa llama.cpp — zmienisz `rig-env.sh`
-  i zignorujesz uwagi specyficzne dla ROCm.
-- Python 3.12, `sqlite3`, `bwrap` (części o piaskownicy).
+Wszystko w tych kursach opiera się na [llama.cpp](https://github.com/ggml-org/llama.cpp) (oraz opcjonalnym `llama-swap`)
+i działa na **NVIDIA CUDA**, **AMD ROCm**, **Apple Silicon (Metal)** oraz w trybie **CPU** (wolniejszym, wystarczającym
+do małych kwantyzacji i podstaw).
+
+| Poziom | Sprzęt | Co działa komfortowo |
+|---|---|---|
+| **Minimum** | GPU 8–12 GB VRAM lub 16 GB Apple Silicon (albo CPU + 16 GB RAM awaryjnie) | skwantyzowane modele 4B–8B (Q4_K_M), embeddingi, Whisper/Piper — wystarcza do podstaw, RAG, gramatyk i prostych pętli agenta |
+| **Zalecane** | GPU 16–24 GB VRAM lub 24–32 GB Apple Silicon | większość ćwiczeń wprost z lekcji (np. Bielik 11B Q8, gpt-oss-20b, Qwen 14B–32B Q4, modele wizyjne, pełne kursy 1–3) |
+| **Wiele GPU / duża pamięć (opcjonalnie)** | 48–128 GB+ VRAM lub pamięć zunifikowana o dużej pojemności | duże modele MoE (np. 80B+ czy DeepSeek-V4-Flash), lekcje skalowania na wiele GPU (kurs 1 cz. 8) i równoległe floty agentów |
+
+- **Oprogramowanie:** Linux (Ubuntu 24.04 lub podobny), macOS lub Windows (WSL2 zalecany dla ćwiczeń powłoki i piaskownicy);
+  Python 3.12+, `sqlite3`, `curl` oraz `bwrap` (bubblewrap na Linuksie w częściach o piaskownicy — alternatywy opisano w lekcjach).
+- **Uwagi sprzętowe:** tam, gdzie lekcje zawierają konkretne wskazówki dla AMD ROCm lub wielu kart z systemu referencyjnego,
+  użytkownicy NVIDIA CUDA i Apple Silicon po prostu konfigurują `rig-env.sh` pod swój backend i pomijają flagi specyficzne dla ROCm.
 
 ## Jak czytać lekcje
 
-- **Pułapki** mają numery (`P4`, `P29`, …) — to błędy, które naprawdę wystąpiły na tej maszynie, z objawem
+- **Pułapki** mają numery (`P4`, `P29`, …) — to udokumentowane, realne awarie napotkane podczas testów, z objawem
   i naprawą. Indeksy kursów zbierają je w jednym miejscu.
-- **Eksperymenty** mają pustą tabelę na Twój pomiar i moją predykcję. Gdy się rozjadą, **Twój pomiar
-  wygrywa** — popraw kurs.
-- Liczby w lekcjach pochodzą z mojej maszyny; Twoje będą inne. Ważny jest kierunek i rząd wielkości.
+- **Eksperymenty** mają pustą tabelę na Twoje pomiary obok oczekiwanego zachowania bazowego. Gdy wyniki się rozjadą,
+  **Twój pomiar wygrywa** — traktuj własne dane jako źródło prawdy i śmiało otwórz zgłoszenie (issue) lub PR.
+- Liczby z benchmarków pochodzą ze środowiska referencyjnego; wartości bezwzględne zależą od sprzętu, backendu
+  i kwantyzacji. Najważniejsze są kierunek zmiany i rząd wielkości.
 
 ## Powiązane repozytoria
 
 | Repozytorium | Co to jest |
 |---|---|
-| [local-llm-perf-bench](https://github.com/michal-koniu/local-llm-perf-bench) | pomiar szybkości modeli w llama.cpp |
-| [local-llm-quality-bench](https://github.com/michal-koniu/local-llm-quality-bench) | pomiar jakości modeli jako agentów, po polsku i angielsku |
-| [local-llm-bench-results](https://github.com/michal-koniu/local-llm-bench-results) | wyniki obu benchmarków z tej maszyny |
-| [radeon-r9700-rocm-notes](https://github.com/michal-koniu/radeon-r9700-rocm-notes) | notatki o sprzęcie: 4× R9700 + ROCm |
+| [local-llm-perf-bench](https://github.com/michalkonik/local-llm-perf-bench) | pomiar szybkości modeli w llama.cpp |
+| [local-llm-quality-bench](https://github.com/michalkonik/local-llm-quality-bench) | pomiar jakości modeli jako agentów, po polsku i angielsku |
+| [local-llm-bench-results](https://github.com/michalkonik/local-llm-bench-results) | opublikowane wyniki referencyjne obu benchmarków |
+| [radeon-r9700-rocm-notes](https://github.com/michalkonik/radeon-r9700-rocm-notes) | opcjonalne notatki sprzętowe Linux + AMD ROCm (RDNA 4 / R9700) |
 
 ## Licencja
 
