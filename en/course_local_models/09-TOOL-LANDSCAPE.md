@@ -7,27 +7,26 @@
 > what they do under the hood and what they hide.
 >
 > This chapter is a **catalogue with assessments**, not a list of links. For every tool: what it does,
-> when to take it, when not to — and **whether it will work on your RDNA4**, because that is the real sieve
-> that filters out half of the ecosystem.
+> when to take it, when not to — and **how well it runs across platforms** (NVIDIA CUDA, AMD ROCm,
+> Apple Silicon, and CPU), because hardware compatibility filters out a surprising share of the ecosystem.
 
 ---
 
-## ⚠️ Before you start: your hardware is a sieve
+## ⚠️ Before you start: hardware compatibility is a sieve
 
-You have a **Radeon AI PRO R9700, `gfx1201`, RDNA4, ROCm 7.2.4.** This is a **new
-and niche** architecture. A large part of the AI ecosystem assumes NVIDIA/CUDA.
+A large part of the open-source AI ecosystem still assumes **NVIDIA / CUDA** first. On **AMD ROCm**
+(especially newer RDNA4 / `gfx1201` GPUs) or **Apple Silicon**, some tools work out of the box while
+others require extra setup or do not run at all.
 
-**The three support levels I use to rate every tool:**
+**Compatibility legend used in the tables below (CUDA works for almost everything; the column highlights cross-platform / AMD ROCm readiness):**
 
 | Marking | Meaning |
 | :-- | :-- |
-| ✅ **works** | you can build it and run it without heroics |
-| ⚠️ **with effort** | works after patches / an unofficial image / compiling from source |
-| ❌ **not on RDNA4** | requires CUDA or has no gfx1201 support |
+| ✅ **portable** | works cleanly across CUDA, AMD ROCm, CPU, or Apple Silicon without heroics |
+| ⚠️ **CUDA-first / effort on ROCm** | smooth on NVIDIA; may need patches, community images, or source builds on AMD ROCm / macOS |
+| ❌ **CUDA only** | requires NVIDIA CUDA; unavailable on AMD ROCm or Apple Silicon |
 
-⚠️ **This is not a flaw in your hardware choice.** You have 65 GB of VRAM for a fraction of the price
-of the NVIDIA equivalent. You pay for it with integration time. **Know that when choosing
-a tool.**
+💡 **Rule of thumb:** check hardware support *before* investing a weekend into integrating a tool.
 
 ---
 
@@ -55,19 +54,19 @@ a tool.**
 
 ## 1. Inference engines
 
-This is the category you asked about directly. `llama.cpp` is your starting point — here is the rest.
+`llama.cpp` is the starting point for this course — here is the rest of the serving landscape.
 
 ### 1.1 Comparison
 
-| Engine | Format | RDNA4 | Strength | Weakness |
+| Engine | Format | Portability / ROCm | Strength | Weakness |
 | :-- | :-- | :-- | :-- | :-- |
-| **llama.cpp** | GGUF | ✅ | ⭐ works everywhere, all quantizations, grammars, speculation | lower throughput with many users |
-| **vLLM** | safetensors, AWQ, GPTQ | ⚠️ | ⭐ **~2× throughput**, PagedAttention, continuous batching | heavy, difficult on gfx1201 |
+| **llama.cpp** | GGUF | ✅ | ⭐ works everywhere (CUDA, ROCm, Metal, CPU), all quantizations, grammars, speculation | lower throughput with many concurrent users |
+| **vLLM** | safetensors, AWQ, GPTQ | ⚠️ | ⭐ **~2× throughput**, PagedAttention, continuous batching | heavy; newer AMD ROCm GPUs can need patched images |
 | **SGLang** | safetensors | ⚠️ | RadixAttention (great prefix cache), complex workflows | younger, less documentation |
-| **ExLlamaV2 / V3** | EXL2, EXL3 | ❌ | fastest on a single GPU, great quantizations | **CUDA only** |
+| **ExLlamaV2 / V3** | EXL2, EXL3 | ❌ | fastest on a single NVIDIA GPU, great quantizations | **CUDA only** |
 | **TGI** (HuggingFace) | safetensors | ⚠️ | production-grade, good ecosystem | heavy, Rust + Python |
 | **MLC-LLM** | own | ⚠️ | compiles for specific hardware, also runs on phones | exotic build chain |
-| **Ollama** | GGUF | ✅ | ⭐ easiest start, model library | **its own llama.cpp** — see the warning |
+| **Ollama** | GGUF | ✅ | ⭐ easiest start, model library | **bundles its own llama.cpp** — see the warning |
 | **KoboldCpp** | GGUF | ✅ | single file, many samplers, UI included | geared towards creative writing |
 | **TabbyAPI** | EXL2 | ❌ | lightweight OpenAI server for ExLlama | CUDA only |
 | **Aphrodite** | many | ⚠️ | vLLM fork with a ton of samplers | same as vLLM |
@@ -85,19 +84,18 @@ This is the category you asked about directly. `llama.cpp` is your starting poin
 ⭐ **When vLLM wins: MANY CONCURRENT USERS.** For a single agent
 llama.cpp is perfectly sufficient and **much simpler**.
 
-⚠️ **The reality on gfx1201** — this is knowledge you already have written down in the project:
+⚠️ **AMD ROCm / RDNA4 (`gfx1201`) caveats:** on NVIDIA CUDA vLLM installs cleanly via `pip`/Docker, while newer AMD RDNA4 GPUs require extra care:
 
-| Problem | Workaround |
+| Problem (AMD RDNA4 / gfx1201) | Workaround |
 | :-- | :-- |
-| no official gfx1201 support | the `kyuz0/vllm-therock-gfx1201` image with ready patches |
-| **TP ≥ 2 deadlocks** | **`NCCL_PROTO=Simple` is mandatory** (RCCL LL has no RDNA4 fixes) |
-| **FP8 silently falls back to FP32** | the AITER architecture table skipped gfx1201 — check `arch_info.py` **in the container** |
-| **P2P hangs the host with 4 cards** | `NCCL_P2P_DISABLE=1` (trap **P4**) |
+| no official gfx1201 support yet | community images with patches (e.g. `kyuz0/vllm-therock-gfx1201`) |
+| **TP ≥ 2 deadlocks** | **`NCCL_PROTO=Simple` is mandatory** (RCCL LL lacks RDNA4 fixes) |
+| **FP8 silently falls back to FP32** | verify GPU arch entry in `arch_info.py` **inside the container** |
+| **P2P hangs multi-GPU hosts** | `NCCL_P2P_DISABLE=1` |
 | pipeline-parallel unstable | **use TP, not PP** — the opposite of the usual advice |
 
 ```bash
-# Launch sketch (requires Docker - which you do NOT have, see part 7 §2)
-# sudo apt install -y docker.io
+# Example Docker launch sketch (AMD ROCm; on NVIDIA swap --device flags for --gpus all and use vllm/vllm-openai)
 # docker run --rm -it --device=/dev/kfd --device=/dev/dri \
 #   --group-add video --ipc=host --shm-size 16G \
 #   -e NCCL_P2P_DISABLE=1 -e NCCL_PROTO=Simple \
@@ -109,26 +107,27 @@ llama.cpp is perfectly sufficient and **much simpler**.
 many clients at once, or (b) llama.cpp turns out to be a bottleneck that you have **measured**, not
 merely suspected.
 
-### 1.3 ⛔ Ollama and LM Studio — why not for you
+### 1.3 ⛔ Ollama and LM Studio — why not during this course
 
-Both are convenient. Both **carry their own built-in engine**.
+Both are convenient. Both **carry their own built-in engine and default settings**.
 
-⚠️ **This wrecks your measurement methodology.** All your discipline records the **exact
-llama.cpp commit and build flags** (`GGML_HIP=ON`, `GPU_TARGETS=gfx1201`). A second engine
-with an unknown configuration means **the measurement no longer describes what you actually serve.**
-On a fresh gfx1201 this is not a theoretical risk.
+⚠️ **Hidden defaults undermine reproducible measurements.** When you benchmark quantizations,
+grammars, and flags directly with `llama.cpp`, you know the exact build and options in use.
+Introducing a second wrapped engine with hidden defaults means **your measurements no longer
+describe what you actually configured.**
 
-💡 **That does not mean they are bad.** For someone who wants to chat with a model — Ollama is
-great. For someone who is **selling performance numbers to a client** — it is not.
+💡 **That does not mean they are bad.** If you just want to chat with a local model quickly,
+Ollama and LM Studio are great. If you want to learn how the stack works and benchmark changes
+reproducibly — stay with `llama.cpp` directly.
 
 ---
 
 ## 2. Gateways and orchestration
 
-| Tool | What it does | RDNA4 | Verdict |
+| Tool | What it does | Portability / ROCm | Verdict |
 | :-- | :-- | :-- | :-- |
-| **llama-swap** | switches models behind a single address | ✅ | ⭐ **you have it, use it** |
-| **LiteLLM** | one API for 100+ providers (local and cloud) | ✅ | ⭐ **take it for the hybrid** (part 10) |
+| **llama-swap** | switches models behind a single address | ✅ | ⭐ **covered in Part 1, solid default** |
+| **LiteLLM** | one API for 100+ providers (local and cloud) | ✅ | ⭐ **useful for hybrid setups** (part 10) |
 | **OpenRouter** | cloud gateway | n/a | not for offline |
 | **RouteLLM** | learns to route cheap/expensive | ✅ | interesting after part 8 §4 |
 
@@ -162,7 +161,7 @@ Changing the model = changing one string. It also has built-in cost tracking and
 
 ## 3. User interfaces
 
-| Tool | Description | RDNA4 | Verdict |
+| Tool | Description | Portability / ROCm | Verdict |
 | :-- | :-- | :-- | :-- |
 | **Open WebUI** | ⭐ the most popular; chat, RAG, multi-user, plugins | ✅ | ⭐ **take it when you want a UI** |
 | **LibreChat** | similar, stronger in user management | ✅ | good alternative |
@@ -179,9 +178,9 @@ OPENAI_API_BASE_URL=http://127.0.0.1:8080/v1 \
   $VENVS/webui/bin/open-webui serve --port 3000
 ```
 
-💡 **For an accounting product AnythingLLM is worth a look** — it has ready document
-upload, "workspace" isolation per client and citations. **Before you take it, understand
-that it does the same as your part 4 — only without your control over chunking.**
+💡 **For document-heavy teams, AnythingLLM is worth a look** — it offers ready document
+upload, workspace isolation, and citations. **Before adopting it, remember
+that it performs the same pipeline as Part 4 — just with less control over chunking.**
 
 ---
 
@@ -189,7 +188,7 @@ that it does the same as your part 4 — only without your control over chunking
 
 Part 3 did this with GBNF grammars. Alternatives:
 
-| Tool | Approach | RDNA4 | When |
+| Tool | Approach | Portability / ROCm | When |
 | :-- | :-- | :-- | :-- |
 | **GBNF in llama.cpp** | grammar in the engine | ✅ | ⭐ **you have it, it is enough** |
 | **XGrammar** | fast grammars, used by vLLM/SGLang | ⚠️ | when you move to vLLM |
@@ -206,7 +205,7 @@ For a local 20B model this difference is critical (part 3 §2.1).
 
 ## 5. Vector databases
 
-| Tool | Type | RDNA4 | When |
+| Tool | Type | Portability / ROCm | When |
 | :-- | :-- | :-- | :-- |
 | **sqlite + Python** (part 4) | file | ✅ | ⭐ **up to 100k chunks — you have it** |
 | **sqlite-vec** | sqlite extension | ✅ | ⭐ when the linear scan slows down |
@@ -276,10 +275,10 @@ If the reranking from part 4 is a bottleneck for you — this is the right repla
 
 ## 7. Document processing and OCR
 
-⭐ **This is the category that means the most to you** — you work with invoices,
-contracts and scans.
+⭐ **One of the highest-impact categories for real-world document workflows** (invoices,
+contracts, PDFs, and scans).
 
-| Tool | What it does | RDNA4 | Verdict |
+| Tool | What it does | Portability / ROCm | Verdict |
 | :-- | :-- | :-- | :-- |
 | **Docling** (IBM) | ⭐ PDF/DOCX/PPTX → structured Markdown; **understands tables and layout** | ✅ | ⭐⭐ **start with this** |
 | **Marker** | PDF → Markdown, very good quality | ⚠️ (torch) | great for long documents |
@@ -343,7 +342,7 @@ huge difference compared with flat OCR — the model gets structure, not chaff.
 
 ### 8.1 Speech recognition (STT)
 
-| Tool | Description | RDNA4 | Verdict |
+| Tool | Description | Portability / ROCm | Verdict |
 | :-- | :-- | :-- | :-- |
 | **whisper.cpp** | ⭐ C++, GGUF, HIP | ✅ | ⭐ **part 5, you have it** |
 | **faster-whisper** | CTranslate2, faster | ⚠️ (CUDA-centric) | great on NVIDIA |
@@ -353,7 +352,7 @@ huge difference compared with flat OCR — the model gets structure, not chaff.
 
 ### 8.2 Speech synthesis (TTS)
 
-| Tool | Polish | RDNA4 | Verdict |
+| Tool | Polish | Portability / ROCm | Verdict |
 | :-- | :-- | :-- | :-- |
 | **Piper** | ⭐ **several PL voices** | ✅ (CPU) | ⭐⭐ **part 5, recommended** |
 | **Kokoro** | ⚠️ limited | ✅ | very good EN quality, small |
@@ -484,25 +483,25 @@ EOF
 cd $KURS && promptfoo eval && promptfoo view
 ```
 
-⭐ **`promptfoo view` gives a comparison table in the browser.** It is the same as your
-harness from part 3, but with a UI and convenient comparison of many models at once. **Worth it —
-especially when you will be showing results to a client.**
+⭐ **`promptfoo view` gives a comparison table in the browser.** It extends the
+harness from part 3 with a UI and convenient side-by-side comparison of many models at once.
 
 ---
 
 ## 13. Fine-tuning
 
-| Tool | Description | RDNA4 | Verdict |
+| Tool | Description | Portability / ROCm | Verdict |
 | :-- | :-- | :-- | :-- |
-| **llama-finetune** | ⭐ you have it, LoRA in llama.cpp | ✅ | for learning the mechanism (part 8 §6) |
+| **llama-finetune** | ⭐ LoRA directly in llama.cpp | ✅ | for learning the mechanism (part 8 §6) |
 | **Unsloth** | 2× faster, 70% less memory | ⚠️ (CUDA-first, ROCm experimental) | best on NVIDIA |
 | **Axolotl** | YAML configuration, many methods | ⚠️ ROCm possible | mature |
-| **torchtune** (PyTorch) | official, clean | ⚠️ ROCm via PyTorch-ROCm | ⭐ **the surest path on ROCm** |
+| **torchtune** (PyTorch) | official, clean | ⚠️ ROCm via PyTorch-ROCm | ⭐ **reliable path on ROCm** |
 | **LLaMA-Factory** | UI + CLI, many methods | ⚠️ | convenient |
 | **PEFT** (HF) | base LoRA/QLoRA library | ⚠️ | foundation of the others |
 
-⚠️ **The reality of fine-tuning on RDNA4:** PyTorch-ROCm supports gfx1201, but the ecosystem
-(bitsandbytes, flash-attention, xformers) **is uneven**. Expect effort.
+⚠️ **Platform note on fine-tuning:** NVIDIA CUDA has the broadest plug-and-play support; on AMD ROCm
+(especially RDNA4), PyTorch-ROCm works well, while peripheral libraries (`bitsandbytes`, `flash-attention`,
+`xformers`) can still require extra setup. On Apple Silicon, consider `mlx-lm` LoRA.
 
 💡 **Before you start fine-tuning, re-read part 8 §6.1.** In 80% of cases
 the answer is RAG (part 4) or a grammar (part 3), not LoRA.
@@ -511,17 +510,17 @@ the answer is RAG (part 4) or a grammar (part 3), not LoRA.
 
 ## 14. Quantization
 
-| Tool | Formats | RDNA4 | Verdict |
+| Tool | Formats | Portability / ROCm | Verdict |
 | :-- | :-- | :-- | :-- |
-| **llama-quantize** | GGUF: Q2–Q8, K, IQ | ✅ | ⭐ **you have it** (part 8 §5) |
-| **llama-imatrix** | importance matrix | ✅ | ⭐ **you have it** |
+| **llama-quantize** | GGUF: Q2–Q8, K, IQ | ✅ | ⭐ **covered in Part 8 §5** |
+| **llama-imatrix** | importance matrix | ✅ | ⭐ **built into llama.cpp** |
 | **AutoAWQ** | AWQ (4-bit, for vLLM) | ⚠️ | when you move to vLLM |
 | **GPTQModel** | GPTQ | ⚠️ | same as above |
-| **ExLlamaV3 (EXL3)** | best quantizations | ❌ CUDA | unavailable |
+| **ExLlamaV3 (EXL3)** | top-tier quantizations | ❌ CUDA | NVIDIA only |
 | **llm-compressor** | quantization for vLLM | ⚠️ | vLLM ecosystem |
 
-💡 **Stay with GGUF.** It is best supported on ROCm, you have all the tools for it
-and your whole measurement methodology is built on it.
+💡 **Stay with GGUF to start.** It works cleanly across CUDA, ROCm, Apple Silicon, and CPU,
+and every tool in this course already speaks it.
 
 ---
 
@@ -531,16 +530,16 @@ and your whole measurement methodology is built on it.
 
 | # | Tool | Why now |
 | --: | :-- | :-- |
-| **1** | **Docling** | invoices and contracts → structured Markdown; **the biggest gain for your domain** |
+| **1** | **Docling** | PDFs, invoices, and contracts → structured Markdown; **huge gain for document workflows** |
 | **2** | **promptfoo** | comparing models and prompts with a UI; extends part 3 §6 |
-| **3** | **Piper** | Polish TTS (part 5 §5.2) — if you do not have it yet |
+| **3** | **Piper** | fast local CPU TTS (part 5 §5.2) |
 
 ### 15.2 To test second
 
 | Tool | What for |
 | :-- | :-- |
-| **Aider** | see how others solved your part 6 |
-| **mmlw** (PL embeddings) | may beat `bge-m3` on Polish |
+| **Aider** | see how others solved part 6 |
+| **mmlw** (PL embeddings) | strong option for Polish text vs `bge-m3` |
 | **bge-reranker-v2-m3** | faster reranking than LLM-as-a-judge |
 | **LanceDB** | the next step after sqlite from part 4 |
 | **DSPy** | automatic prompt optimization for your metrics |
@@ -549,11 +548,11 @@ and your whole measurement methodology is built on it.
 
 | Tool | Why not now |
 | :-- | :-- |
-| **vLLM** | a lot of effort on gfx1201; come back when you have measured that llama.cpp is a bottleneck |
+| **vLLM** | heavier setup (especially on AMD ROCm); revisit once you measure that `llama.cpp` is a bottleneck |
 | **LangChain** | heavy abstractions over what you can already write |
-| **Ollama / LM Studio** | they wreck the measurement methodology |
+| **Ollama / LM Studio** | bundled hidden defaults interfere with reproducible experiments |
 | **Qdrant / Milvus** | overkill below a million vectors |
-| **Unsloth** | CUDA-first |
+| **Unsloth** | CUDA-first; wait until RAG and grammars are not enough |
 
 ### 15.4 ⭐ A rule worth remembering
 
@@ -582,5 +581,5 @@ you are buying** when you take someone else's.
 
 ---
 
-**Next part: `10-HYBRID-LOCAL-PLUS-CLAUDE.md`** — a short chapter: when and how to
-add the Claude API to the local stack without losing control over privacy.
+**Next part: [10-HYBRID-LOCAL-PLUS-CLAUDE.md](10-HYBRID-LOCAL-PLUS-CLAUDE.md)** — a short chapter: when and how to
+add a cloud frontier API to the local stack without losing control over privacy.

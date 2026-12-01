@@ -3,12 +3,12 @@
 **Level: ⭐⭐⭐⭐** · Requires: part 6 · Time: ~5 h
 
 > **Why this chapter.** In part 6 you built an agent that runs commands
-> and edits files. I myself showed that `cat /etc/passwd` gets through the allowlist
-> (pitfall **P39**). Now we close that properly.
+> and edits files. As demonstrated in part 6, `cat /etc/passwd` slips through a command
+> allowlist (pitfall **P39**). This chapter closes that gap properly.
 >
 > **Three layers:** isolation (the agent cannot do harm), network control (the agent cannot
-> exfiltrate data), monitoring (you see what it does). All with tools you **already have
-> on the machine** — no Docker.
+> exfiltrate data), and monitoring (you see what it does). Everything uses lightweight,
+> standard Linux tools — no Docker required.
 
 ```bash
 cd ~/llm-education   # repository directory (yours may differ)
@@ -22,13 +22,13 @@ source rig-env.sh
 | § | Topic | Tool |
 | :-- | :-- | :-- |
 | [1](#1-threat-model--what-you-are-defending-against) | **Threat model** | ⭐ start here, not with tools |
-| [2](#2-what-you-have-on-the-machine) | **Inventory** | `bwrap`, `unshare`, `systemd-run` |
+| [2](#2-sandbox-and-isolation-toolkit) | **Toolkit** | `bwrap`, `unshare`, `systemd-run` |
 | [3](#3-bubblewrap--a-sandbox-in-practice) | **`bwrap`** | ⭐ the main isolation tool |
 | [4](#4-systemd-run--resource-limits) | **`systemd-run`** | CPU, RAM, lifetime |
 | [5](#5-network-control) | **Network** | network namespace + `nft` |
 | [6](#6-prompt-injection--a-threat-specific-to-agents) | **Prompt injection** | ⭐ the most dangerous and least known |
 | [7](#7-audit-log) | **Audit** | a non-repudiable record |
-| [8](#8-monitoring--watching-the-agent-live) | **Monitoring** | netdata + custom metrics |
+| [8](#8-monitoring--watching-the-agent-live) | **Monitoring** | GPU/system stats + custom metrics |
 | [9](#9-putting-it-together--the-agent-in-a-cage) | **Assembly** | a safe shell tool |
 
 ---
@@ -90,41 +90,47 @@ a threat model is security theatre.
 
 ---
 
-## 2. What you have on the machine
+## 2. Sandbox and isolation toolkit
 
-Checked on 22 September 2026:
+This chapter uses standard Linux kernel primitives (namespaces, cgroups v2, netfilter). You do not need Docker or Podman.
 
-| Tool | State | Used for |
+| Tool | Typical location / package | Used for |
 | :-- | :-- | :-- |
-| **`bwrap`** (bubblewrap) | ✅ `/usr/bin/bwrap` | ⭐ **the main sandbox** |
-| **`unshare`** | ✅ `/usr/bin/unshare` | namespaces by hand |
-| **`systemd-run`** | ✅ systemd 255 | CPU/RAM/time limits |
-| `setpriv` | ✅ | dropping capabilities |
-| **`nft`** | ✅ `/usr/sbin/nft` | traffic filtering |
-| `iptables`, `ufw` | ✅ (ufw **inactive**) | alternative |
-| **AppArmor** | ✅ **enabled** | MAC profiles |
-| Docker / Podman | ❌ absent | **you do not need it** |
-| firejail / nsjail | ❌ absent | `bwrap` is enough |
+| **`bwrap`** (bubblewrap) | `/usr/bin/bwrap` (`bubblewrap` package) | ⭐ **the main sandbox** |
+| **`unshare`** | `/usr/bin/unshare` (`util-linux`) | namespaces by hand |
+| **`systemd-run`** | `/usr/bin/systemd-run` (`systemd`) | CPU/RAM/time limits |
+| `setpriv` | `/usr/bin/setpriv` (`util-linux`) | dropping capabilities |
+| **`nft`** | `/usr/sbin/nft` (`nftables`) | traffic filtering |
+| **AppArmor / SELinux** | kernel LSM | MAC profiles |
+| Docker / Podman | optional | **not required here** |
 
-⚠️ **One thing to check:**
+Check what is installed on your Linux system:
+
+```bash
+which bwrap unshare systemd-run setpriv nft
+# On Debian/Ubuntu, if bwrap is missing:
+# sudo apt install bubblewrap nftables
+```
+
+> **macOS / Windows note:** `bwrap`, `systemd-run`, and `nft` are Linux-specific tools. On Apple Silicon or Windows, run these sandboxing exercises inside a lightweight Linux VM (for example Lima, OrbStack, or WSL2 with systemd enabled). The threat model (§1), prompt injection defences (§6), audit log (§7), and metrics (§8) work identically on every OS.
+
+⚠️ **One Linux kernel setting to check (especially on Ubuntu 24.04+):**
 
 ```bash
 sysctl kernel.unprivileged_userns_clone
 sysctl kernel.apparmor_restrict_unprivileged_userns
 ```
 
-On your machine: `unprivileged_userns_clone = 1` (good) and
-`apparmor_restrict_unprivileged_userns = 1`.
+If `unprivileged_userns_clone = 1` (good) and `apparmor_restrict_unprivileged_userns = 1`, check whether `bwrap` can create isolated network namespaces without `sudo`:
 
-💡 **What the second one means — and why on THIS machine it is not so rosy.** Ubuntu 24.04
-restricts the creation of user namespaces by unprivileged programs. In theory
-`bwrap` has **its own AppArmor profile** that allows it to do so despite the restriction.
+```bash
+bwrap --ro-bind /usr /usr --ro-bind /lib /lib \
+      $( [ -d /lib64 ] && echo "--ro-bind /lib64 /lib64" ) \
+      --proc /proc --dev /dev --unshare-all \
+      /usr/bin/echo "sandbox works"
+```
 
-⚠️ **Verified live on 27 September 2026: on this particular installation that profile is NOT
-installed.** `bubblewrap 0.9.0-1ubuntu0.24.04.3` from the Ubuntu archive **does not
-contain the profile file** (`dpkg -L bubblewrap | grep apparmor` → empty, `aa-status |
-grep bwrap` → empty). Consequence: `bwrap --unshare-net` (and every command with
-`--unshare-all`, i.e. **every example in this chapter**) ends with:
+💡 **Ubuntu 24.04 AppArmor troubleshooting note.** Ubuntu 24.04 restricts unprivileged user namespace creation via AppArmor. Some distribution packages of `bubblewrap` (for example `0.9.0-1ubuntu0.24.04.3`) ship **without** a dedicated AppArmor profile (`dpkg -L bubblewrap | grep apparmor` and `aa-status | grep bwrap` both return empty). On affected systems, `bwrap --unshare-net` and `--unshare-all` fail with:
 
 ```
 bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted
@@ -137,36 +143,25 @@ sudo journalctl -k --since '5 minutes ago' | grep -i apparmor
 # apparmor="DENIED" ... profile="unprivileged_userns" capability=12 capname="net_admin"
 ```
 
-`bwrap` creates a user namespace, the kernel **automatically** switches it to the built-in,
-restrictive `unprivileged_userns` profile (because there is no specific profile of its own) —
-and that profile denies `CAP_NET_ADMIN`, which `bwrap` needs to bring up the `lo` interface
-in the new network namespace.
+`bwrap` creates a user namespace, the kernel **automatically** assigns it the built-in restrictive `unprivileged_userns` profile (because no dedicated `bwrap` profile exists) — and that profile denies `CAP_NET_ADMIN`, which `bwrap` needs to bring up the `lo` interface inside the new network namespace.
 
-**The fix, verified live — add `sudo` before `bwrap`:**
+**Two clean ways to resolve this on affected Ubuntu 24.04+ systems:**
 
-```bash
-sudo bwrap --ro-bind /usr /usr --ro-bind /lib /lib --ro-bind /lib64 /lib64 \
-      --proc /proc --dev /dev --unshare-all \
-      /usr/bin/echo "sandbox works"
-# -> sandbox works
-```
+1. **Quick workaround — run `bwrap` with `sudo`:**
 
-**Why this works and what it does NOT weaken.** The AppArmor restriction applies
-specifically to *un*privileged user namespaces. Run through `sudo`,
-`bwrap` creates the namespace with real root privileges — the restriction does not
-apply to it at all. **This is not disabling a safeguard** (you do not touch
-`kernel.apparmor_restrict_unprivileged_userns`, AppArmor stays fully active) —
-it is a workaround that concerns only this one command. The price: the `bwrap` process (and
-the process in the sandbox) briefly runs as root on the host before the namespace cuts it off
-— the isolation inside the sandbox is identical to that without `sudo`.
+   ```bash
+   sudo bwrap --ro-bind /usr /usr --ro-bind /lib /lib \
+         $( [ -d /lib64 ] && echo "--ro-bind /lib64 /lib64" ) \
+         --proc /proc --dev /dev --unshare-all \
+         /usr/bin/echo "sandbox works"
+   # -> sandbox works
+   ```
 
-⭐ **From here on in all of chapter 7: every `bwrap` command with `--unshare-net`
-or `--unshare-all` needs `sudo` on this machine.** I will not repeat it at
-every block — assume it by default. If you prefer to fix this once rather than adding
-`sudo` every time: install a proper AppArmor profile for `/usr/bin/bwrap`
-(outside the scope of this course — search for `apparmor.d bubblewrap unprivileged_userns` for
-Ubuntu 24.04) **instead of** lowering `kernel.apparmor_restrict_unprivileged_userns` —
-the latter actually disables the protection this chapter is about.
+   **Why this works and what it does NOT weaken.** The AppArmor restriction applies specifically to *un*privileged user namespaces. Run through `sudo`, `bwrap` creates the namespace with real root privileges, so the restriction does not apply. **This does not disable AppArmor** (`kernel.apparmor_restrict_unprivileged_userns` stays active system-wide). The trade-off: `bwrap` briefly runs as root on the host while setting up the namespace — isolation inside the sandbox itself is unchanged.
+
+2. **Permanent fix (recommended for daily use):** install a proper AppArmor profile for `/usr/bin/bwrap` (search for `apparmor.d bubblewrap unprivileged_userns` for Ubuntu 24.04) **instead of** setting `kernel.apparmor_restrict_unprivileged_userns=0`, which would weaken protection for the entire host.
+
+⭐ **Note for the rest of chapter 7:** if your system hits the AppArmor error above and you choose the quick workaround instead of installing a `bwrap` AppArmor profile, prefix `bwrap` commands that use `--unshare-net` or `--unshare-all` with `sudo`.
 
 ---
 
@@ -277,8 +272,8 @@ echo; echo "=== 9. write to /usr? ==="
 ⭐ **Go through these nine tests and read the results.** `sandbox.sh` does not attach
 `/etc/passwd` or `/home` inside at all — so `cat /etc/passwd` will return **"No such
 file or directory"**, not a file from some sandbox, and `ls /home` will answer
-**"cannot access '/home': No such file or directory"**, not an empty list (verified
-live — this is not the same error as "the file exists but is empty"). `ps aux`
+**"cannot access '/home': No such file or directory"**, not an empty list (notice the
+distinction: the path does not exist at all, rather than existing as an empty file or directory). `ps aux`
 will show 2–3 processes, not 400. **This is the difference between an allowlist and isolation.**
 
 ### 3.3 The most common configuration mistakes
@@ -448,7 +443,7 @@ with only a loopback is not enough** (loopback in a new namespace is separate). 
 **Way A (simpler): a Unix socket.**
 
 ```bash
-# Server on a Unix socket instead of TCP
+# Server on a Unix socket instead of TCP (replace $OSS20 with any local GGUF model if needed)
 $LB/llama-server -m $OSS20 -ngl 999 -c 16384 \
   --host /tmp/llama.sock --no-warmup &
 
@@ -462,10 +457,10 @@ bwrap --unshare-all --die-with-parent --new-session \
   /usr/bin/python3 /praca/agent.py "..."
 ```
 
-⚠️ **`--host unix://...` does NOT work — verified live.** This build recognizes a Unix
-socket **by the extension alone**: an address ending in `.sock` (without any protocol
+⚠️ **`--host unix://...` does NOT work.** `llama-server` recognizes a Unix
+socket **by the `.sock` extension alone** (without any protocol
 prefix). Passing `unix:///tmp/llama.sock` makes the server try to
-treat it as a hostname and crash. **Just the path, `--host /tmp/llama.sock`**
+treat it as a hostname and fail. **Just the path, `--host /tmp/llama.sock`**
 — that is all.
 
 ⭐ **This is an elegant construction:** the agent has **zero network** and at the same time access to
@@ -871,9 +866,9 @@ python3 $AGENT/audyt.py
 
 # Try to modify an entry and check again
 sed -i '1s/ls -la/ls -laZ/' $AGENT/audyt/audyt.jsonl 2>/dev/null
-# ⚠️ Verified live: line 2 ('rm -rf /tmp/x') does not contain 'ls -la',
-# so sed on it would change nothing and the chain would come out (falsely) clean.
-# We modify line 1 - where that text actually is.
+# Note: line 2 ('rm -rf /tmp/x') does not contain 'ls -la',
+# so sed on line 2 would change nothing and the chain would come out (falsely) clean.
+# Modify line 1 — where that text actually is.
 python3 -c "
 import sys, os; sys.path.insert(0, os.path.expandvars('$AGENT'))
 from audyt import Audyt
@@ -888,9 +883,29 @@ the difference between "we have logs" and "we have proof".
 
 ## 8. Monitoring — watching the agent live
 
-### 8.1 You already have netdata
+### 8.1 Hardware and system monitoring (GPU, CPU, RAM)
+
+Start with standard CLI tools to watch GPU VRAM, temperatures, and host memory while your agent runs:
 
 ```bash
+# NVIDIA GPUs (VRAM, utilization, temperature, power)
+watch -n 1 nvidia-smi
+
+# AMD ROCm GPUs (VRAM, utilization, temperature)
+watch -n 1 rocm-smi
+
+# Apple Silicon (unified memory & GPU activity)
+# sudo powermetrics --samplers gpu_power -i 1000
+
+# Standard Linux CPU, RAM, and I/O metrics
+free -h && vmstat 1 5
+# Interactive view: htop or btop
+```
+
+If you want a persistent web dashboard with historical charts and alerting, **Netdata** (or Prometheus + Grafana) works out of the box on `http://127.0.0.1:19999`:
+
+```bash
+# Optional: querying a local Netdata instance
 curl -s "http://127.0.0.1:19999/api/v1/info" | python3 -m json.tool | head -20
 
 # Alarms
@@ -898,8 +913,7 @@ curl -s "http://127.0.0.1:19999/api/v1/alarms?all" \
   | python3 -c 'import json,sys; d=json.load(sys.stdin); print("alarms:", len(d.get("alarms",{})))'
 ```
 
-⚠️ **A pitfall from `rig-monitoring-stack`: when reading temperatures, specify `dimensions=`
-explicitly** — without it netdata **sums the dimensions** and you get nonsensical numbers.
+⚠️ **Netdata API pitfall: when querying multi-sensor charts such as temperatures, specify `dimensions=` explicitly** — without it, Netdata **sums all dimensions** and returns nonsensical totals.
 
 ### 8.2 The agent's own metrics
 
@@ -971,7 +985,7 @@ python3 $AGENT/metryki.py
 | `agent_odmow_total` | grows | the agent keeps trying forbidden things — **check whether it is injection** |
 | **`agent_injection_wykrytych_total`** | **> 0** | ⭐ **review those documents by hand** |
 | `agent_kompakcji_total` | > 2 per run | the context is too small or the observations too long |
-| VRAM (netdata) | > 90 % | risk of OOM with the next model |
+| VRAM (`nvidia-smi` / `rocm-smi` / Netdata) | > 90 % | risk of OOM with the next model |
 
 ### 8.4 Watching live
 
@@ -1035,7 +1049,7 @@ class PowlokaBezpieczna:
         try:
             czesci = shlex.split(polecenie)
         except ValueError as e:
-            return "blok", f"I cannot parse: {e}"
+            return "blok", f"cannot parse: {e}"
         if not czesci:
             return "blok", "empty command"
         prog = os.path.basename(czesci[0])
@@ -1207,6 +1221,6 @@ tail -5 $AGENT/audyt/audyt.jsonl
 
 ---
 
-**Next part: `08-OPTIMIZATION-OFFLINE.md`** — you have a safe agent.
-Now we will make it fast: prompt cache, speculative decoding with your `eagle3` model,
-custom quantization and a plan for four cards.
+**Next part: [08-OPTIMIZATION-OFFLINE.md](08-OPTIMIZATION-OFFLINE.md)** — you have a safe agent.
+Now make it fast: prompt caching, speculative decoding with a draft model,
+custom quantization, and multi-GPU scaling.

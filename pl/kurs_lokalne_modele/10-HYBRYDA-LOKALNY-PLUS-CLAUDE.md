@@ -12,8 +12,9 @@
 
 ## 1. ⭐ Granica prywatności — zdecyduj najpierw
 
-Sprzedajesz **suwerenność danych**. Dokumenty klientów nie opuszczają maszyny. To jest
-Twoja teza produktowa — i hybryda może ją złamać, jeśli zrobisz to bez namysłu.
+Gdy budujesz systemy lokalne (*local-first*), rdzeniem architektury jest **suwerenność danych**:
+poufne dokumenty nie opuszczają maszyny. Tryb hybrydowy potrafi po cichu złamać tę obietnicę,
+jeśli dodasz go bez twardych reguł.
 
 ### 1.1 Trzy klasy danych
 
@@ -62,9 +63,9 @@ nie odbędzie. **Techniczny filtr nie zastąpi zgody.**
 | **pisanie długiego tekstu PL** | ⚠️ | ✅ | ⭐ lepszy |
 | **kontekst > 100k tokenów** | ❌ | ❌ | ⭐ **1M kontekstu** |
 
-⭐ **Wzorzec, który polecam: Claude jako konsultant, nie jako wykonawca.**
-Lokalny agent pracuje. Gdy utknie — pyta Claude'a o **radę**, opisując problem
-**bez danych klienta**. Rada wraca, lokalny agent ją wykonuje.
+⭐ **Zalecany wzorzec: model chmurowy jako konsultant, nie jako wykonawca.**
+Lokalny agent pracuje. Gdy utknie — pyta model chmurowy o **radę**, opisując problem
+**bez wrażliwych danych**. Rada wraca, a lokalny agent wykonuje ją u siebie.
 
 ```
    lokalny agent ──(problem, klasa B/C)──► Claude
@@ -498,12 +499,12 @@ agenta działającego offline na Twoim sprzęcie.
 
 **Co dalej — w kolejności:**
 
-1. **Zbuduj prawdziwy zestaw ewaluacyjny** na swoich realnych fakturach (50+ przypadków).
+1. **Zbuduj prawdziwy zestaw ewaluacyjny** na swoich realnych dokumentach domenowych (np. fakturach, umowach lub raportach — 50+ przypadków).
    Wszystko inne bez tego jest zgadywaniem.
-2. **Uruchom agenta na prawdziwym zadaniu księgowym** i zapisz, gdzie zawodzi.
+2. **Uruchom agenta na prawdziwym zadaniu od początku do końca** i zapisz, gdzie zawodzi.
 3. **Napraw harness, nie prompt** — to jest lekcja części 6.
-4. **Jeśli dołożysz kolejne karty**, przemapuj je w `rig-env.sh` (indeks kursu) i uruchom większy model, np. `gpt-oss-120b`.
-5. **Zmierz wszystko ponownie.**
+4. **Jeśli skalujesz sprzęt na kolejne GPU**, przemapuj je w `rig-env.sh` (indeks kursu) i przetestuj większe modele.
+5. **Zmierz wszystko ponownie** — i przejdź do **[Kursu 2: Aplikacje agentowe](../kurs_aplikacje_agentowe/00-INDEKS.md)**, aby rozwinąć pętlę w pełny system produkcyjny.
 
 ⭐ **Najważniejsze, co wynosisz z tego kursu, to nie kod.** To jest umiejętność
 odpowiedzenia na pytanie *„dlaczego to działa wolno / źle / niestabilnie"* — i wiedza,

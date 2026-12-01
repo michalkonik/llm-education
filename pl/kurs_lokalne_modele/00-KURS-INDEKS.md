@@ -35,10 +35,10 @@
      │        bwrap, limity, sieć, prompt injection, audyt, monitoring
      ▼
   CZĘŚĆ 8 ──► robisz to SZYBKO
-     │        prompt cache, dekodowanie spekulatywne, kwantyzacja, LoRA, 4 karty
+     │        prompt cache, dekodowanie spekulatywne, kwantyzacja, LoRA, multi-GPU
      ▼
   CZĘŚĆ 9 ──► POZNAJESZ EKOSYSTEM
-     │        alternatywne silniki, OCR, bazy, frameworki — z oceną pod RDNA4
+     │        alternatywne silniki, OCR, bazy, frameworki — CUDA, ROCm i Apple Silicon
      ▼
   CZĘŚĆ 10 ─► opcjonalnie: HYBRYDA z Claude API
               routing, granica prywatności, offline-first
@@ -51,28 +51,37 @@ którą możesz czytać kiedykolwiek.**
 
 ---
 
+> **Wymagania wstępne i progi sprzętowe**
+>
+> - **Umiejętności:** swoboda w terminalu (Linux lub macOS), podstawy Pythona 3 i `curl`. Wiedza z uczenia maszynowego nie jest wymagana.
+> - **Minimum:** 8–12 GB VRAM (NVIDIA CUDA / AMD ROCm) lub 16 GB pamięci zunifikowanej (Apple Silicon), ewentualnie samo CPU z 16+ GB RAM — uruchamia modele 4B–8B Q4 płynnie we wszystkich podstawowych ćwiczeniach.
+> - **Zalecane:** 16–24 GB VRAM (lub 24–32 GB Apple Silicon) — komfortowa praca z modelami 11B–20B, większym oknem kontekstu i szybszą pętlą agenta.
+> - **Multi-GPU (opcjonalnie):** 2+ karty GPU odblokowują modele 32B–80B, zapas VRAM na dekodowanie spekulatywne i sekcję skalowania multi-GPU w części 8.
+
+---
+
 ## Pliki
 
 | # | Plik | Poziom | Czego się nauczysz | Czas |
 | :-- | :-- | :-- | :-- | :-- |
-| 1 | `PODSTAWY-LOKALNYCH-MODELI.md` | ⭐ | ✅ **masz** — stos, pobieranie, `llama-cli`, `llama-server`, `llama-swap`, pierwsze narzędzia | — |
-| 2 | `02-WNETRZE-MODELU.md` | ⭐⭐ | tokenizer, logity, **próbkowanie**, **KV-cache**, embeddingi, perplexity | ~4 h |
-| 3 | `03-KONTROLA-I-NIEZAWODNOSC.md` | ⭐⭐⭐ | surowy szablon czatu, ⭐ **gramatyki GBNF**, JSON Schema, determinizm, **harness ewaluacyjny** | ~5 h |
-| 4 | `04-PAMIEC-RAG-I-KONTEKST.md` | ⭐⭐⭐⭐ | embeddingi, **baza wektorowa od zera**, chunking, BM25, hybryda, cytowania, kompakcja | ~6 h |
-| 5 | `05-MULTIMODALNOSC.md` | ⭐⭐⭐⭐ | **wizja** (`llama-mtmd`), **Whisper**, **Piper**, pętla głosowa + ⭐ **lista sprzętu do kupienia** | ~6 h |
-| 6 | `06-PETLA-AGENTA-OD-ZERA.md` | ⭐⭐⭐⭐ | ⭐⭐ **pętla agenta**, protokół narzędzi, `read`/`edit`/`bash`, strażnik, subagenci, dziennik | ~8 h |
-| 7 | `07-SANDBOX-BEZPIECZENSTWO-MONITORING.md` | ⭐⭐⭐⭐ | `bwrap`, `systemd-run`, kontrola sieci, ⭐ **prompt injection**, audyt, monitoring | ~5 h |
-| 8 | `08-OPTYMALIZACJA-OFFLINE.md` | ⭐⭐⭐⭐⭐ | prompt cache, ⭐ **dekodowanie spekulatywne**, routing, własna kwantyzacja, LoRA, 4 karty | ~7 h |
-| 9 | `09-KRAJOBRAZ-NARZEDZI.md` | ⭐⭐⭐ | ⭐ **katalog narzędzi** z oceną pod RDNA4: silniki, OCR, bazy, frameworki, ewaluacja | ~3 h |
-| 10 | `10-HYBRYDA-LOKALNY-PLUS-CLAUDE.md` | ⭐⭐⭐ | granica prywatności, router hybrydowy, koszty, **offline-first** | ~3 h |
+| 1 | [PODSTAWY-LOKALNYCH-MODELI.md](PODSTAWY-LOKALNYCH-MODELI.md) | ⭐ | stos lokalnego LLM, kwantyzacja GGUF, pobieranie modeli, `llama-cli`, `llama-server`, `llama-swap`, pierwsze narzędzia | ~3 h |
+| 2 | [02-WNETRZE-MODELU.md](02-WNETRZE-MODELU.md) | ⭐⭐ | tokenizer, logity, **próbkowanie**, **KV-cache**, embeddingi, perplexity | ~4 h |
+| 3 | [03-KONTROLA-I-NIEZAWODNOSC.md](03-KONTROLA-I-NIEZAWODNOSC.md) | ⭐⭐⭐ | surowy szablon czatu, ⭐ **gramatyki GBNF**, JSON Schema, determinizm, **harness ewaluacyjny** | ~5 h |
+| 4 | [04-PAMIEC-RAG-I-KONTEKST.md](04-PAMIEC-RAG-I-KONTEKST.md) | ⭐⭐⭐⭐ | embeddingi, **baza wektorowa od zera**, chunking, BM25, hybryda, cytowania, kompakcja | ~6 h |
+| 5 | [05-MULTIMODALNOSC.md](05-MULTIMODALNOSC.md) | ⭐⭐⭐⭐ | **wizja** (`llama-mtmd`), **Whisper**, **Piper**, pętla głosowa + ⭐ **przewodnik sprzętowy** | ~6 h |
+| 6 | [06-PETLA-AGENTA-OD-ZERA.md](06-PETLA-AGENTA-OD-ZERA.md) | ⭐⭐⭐⭐ | ⭐⭐ **pętla agenta**, protokół narzędzi, `read`/`edit`/`bash`, strażnik, subagenci, dziennik | ~8 h |
+| 7 | [07-SANDBOX-BEZPIECZENSTWO-MONITORING.md](07-SANDBOX-BEZPIECZENSTWO-MONITORING.md) | ⭐⭐⭐⭐ | `bwrap`, `systemd-run`, kontrola sieci, ⭐ **prompt injection**, audyt, monitoring | ~5 h |
+| 8 | [08-OPTYMALIZACJA-OFFLINE.md](08-OPTYMALIZACJA-OFFLINE.md) | ⭐⭐⭐⭐⭐ | prompt cache, ⭐ **dekodowanie spekulatywne**, routing, własna kwantyzacja, LoRA, skalowanie multi-GPU | ~7 h |
+| 9 | [09-KRAJOBRAZ-NARZEDZI.md](09-KRAJOBRAZ-NARZEDZI.md) | ⭐⭐⭐ | ⭐ **katalog narzędzi** (zgodność z CUDA, ROCm i Apple Silicon): silniki, OCR, bazy, frameworki, ewaluacja | ~3 h |
+| 10 | [10-HYBRYDA-LOKALNY-PLUS-CLAUDE.md](10-HYBRYDA-LOKALNY-PLUS-CLAUDE.md) | ⭐⭐⭐ | granica prywatności, router hybrydowy, koszty, **offline-first** | ~3 h |
 
-**Łącznie: ~47 godzin pracy z klawiaturą.** To nie jest kurs do przeczytania.
+**Łącznie: ~50 godzin pracy z klawiaturą.** To nie jest kurs do przeczytania.
 
 ---
 
 ## Konwencje we wszystkich plikach
 
-**Binarki llama.cpp nie są w `PATH`.** Wykonaj to raz na sesję terminala:
+Załaduj zmienne środowiskowe kursu raz na sesję terminala, aby każde polecenie znalazło binarki `llama.cpp` (`$LB`) oraz Twoje modele (`$M`):
 
 ```bash
 cd ~/llm-education   # katalog repozytorium (u Ciebie może być inny)
@@ -80,38 +89,43 @@ source rig-env.sh
 ```
 
 Edytuj `rig-env.sh` w katalogu głównym repozytorium (zmienne są na górze pliku): ścieżki do Twoich modeli
-(`$M`, `$BIELIK`, …), do llama.cpp (`$LB`) i karty, których chcesz używać (`HIP_VISIBLE_DEVICES`). Każdą
-zmienną możesz też ustawić w powłoce przed `source rig-env.sh` — plik uzupełnia tylko wartości domyślne.
-Potem sprawdź:
+(`$M`, `$BIELIK`, …), do `llama.cpp` (`$LB`) oraz opcjonalnie widoczność GPU (`CUDA_VISIBLE_DEVICES` na NVIDIA
+lub `HIP_VISIBLE_DEVICES` na AMD ROCm). Każdą zmienną możesz też ustawić w powłoce przed `source rig-env.sh` —
+skrypt uzupełnia tylko wartości domyślne. Następnie sprawdź:
 
 ```bash
 source $LLMEDU/rig-env.sh
-$LB/llama-cli --version    # → 0.4.1-dev (build 1, commit 987498f)
+$LB/llama-cli --version    # wypisuje wersję i numer kompilacji llama.cpp
 ```
 
-### Modele, których używam w przykładach
+### Modele referencyjne używane w przykładach
 
-| Skrót | Rozmiar | Rola w kursie |
+| Skrót | Typowy rozmiar | Rola w kursie |
 | :-- | --: | :-- |
-| `$BIELIK` | 11,9 GB | polski, Q8 — ćwiczenia językowe |
-| `$OSS20` | 12,1 GB | ⭐ **główny model agenta** — szybki |
-| `$QWEN32` | 19,8 GB | mądrzejszy, gęsty — duży w routerze |
-| `$QWEN80` | 49,7 GB | MoE — eksperymenty z `-cmoe` |
-| `$DRAFT` | 849 MB | ⭐ **model szkicowy** — dekodowanie spekulatywne (część 8) |
+| `$BIELIK` | ~11,9 GB | model polskojęzyczny Q8 — ćwiczenia w języku polskim |
+| `$OSS20` | ~12,1 GB | ⭐ **główny model agenta** — szybkie rozumowanie i narzędzia |
+| `$QWEN32` | ~19,8 GB | silniejszy model gęsty — większy poziom w routerze |
+| `$QWEN80` | ~49,7 GB | model MoE — eksperymenty z `-cmoe` i odciążaniem na wiele GPU / RAM |
+| `$DRAFT` | ~850 MB | ⭐ **model szkicowy** — dekodowanie spekulatywne (część 8) |
+
+> **Lżejsze modele na 8–16 GB VRAM lub Apple Silicon:** `$BIELIK` służy przede wszystkim do
+> ćwiczeń po polsku, a żaden z powyższych modeli nie jest obowiązkowy. **Dowolny model Instruct
+> 7B–14B w formacie GGUF** (np. `Qwen2.5-7B-Instruct` lub `Llama-3.1-8B-Instruct` w `Q4_K_M`,
+> ~4,5–5 GB) zadziała jako lżejszy zamiennik — wystarczy wskazać pobrane pliki `.gguf` w `rig-env.sh`.
 
 ---
 
-## Zasady, których trzymam się w całym kursie
+## Zasady tego kursu
 
 1. **Żadnych frameworków, dopóki nie napiszesz tego sam.** Framework poznasz w części 9
    i będziesz wiedział, co ukrywa.
 2. **Czysty Python, bez `numpy` i bez `torch`.** Iloczyn skalarny napisany pętlą uczy
-   więcej niż `np.dot()`. Gdzie potrzeba biblioteki — mówię wprost.
+   więcej niż `np.dot()`. Tam, gdzie potrzebna jest zewnętrzna biblioteka, jest to powiedziane wprost.
 3. **Każde polecenie ma wytłumaczone, co robi i jakiego wyjścia oczekiwać.**
 4. **Każdy rozdział kończy się ćwiczeniem, które coś realnie produkuje.**
 5. **Nie optymalizuj bez pomiaru.** Każda dźwignia w części 8 ma liczbę przed i po.
-6. **Pułapki (`P…`) mają wspólną numerację.** P1–P18 to pułapki sprzętowe maszyny referencyjnej (te, które
-   mają znaczenie, są objaśnione tam, gdzie występują). **Programowe z tego kursu: P20–P52.**
+6. **Pułapki (`P…`) mają wspólną numerację.** P1–P18 to ogólne pułapki konfiguracji GPU i sprzętu (istotne
+   z nich są objaśnione tam, gdzie występują). **Pułapki programowe z tego kursu: P20–P52.**
 
 ---
 
@@ -131,7 +145,7 @@ $LB/llama-cli --version    # → 0.4.1-dev (build 1, commit 987498f)
 | P29 | Fragment bez metadanych — słabo znajdowany | 4 |
 | P30 | Wektory bezużyteczne dla identyfikatorów | 4 |
 | P31 | Kompakcja gubi dokładne liczby | 4 |
-| P32 | iGPU jako `GPU[2]` — modele lądują na 2 GB | 5 |
+| P32 | Zintegrowane GPU (iGPU) wykryte przez ROCm — modele lądują na małym VRAM | 5 |
 | P33 | `mmproj` niezgodny z modelem | 5 |
 | P34 | OuteTTS słabo mówi po polsku | 5 |
 | P35 | TTS bez normalizacji liczb | 5 |
@@ -160,7 +174,7 @@ $LB/llama-cli --version    # → 0.4.1-dev (build 1, commit 987498f)
 | Plik | Rola |
 | :-- | :-- |
 | **kurs `00`–`10`** | **jak to działa i jak zbudować na tym agenta** |
-| `rig-env.sh` (katalog główny repo) | ścieżki do modeli i binarek, widoczne karty |
+| `rig-env.sh` (katalog główny repo) | ścieżki do modeli i binarek, opcjonalny wybór GPU |
 
 **Katalogi, które powstaną w trakcie kursu:**
 
@@ -177,30 +191,32 @@ $NARZEDZIA/piper/      TTS (część 5)
 ## Zanim zaczniesz — sprawdź stanowisko
 
 ```bash
-# 1. Karty widoczne? (oczekuj 2x R9700 + iGPU jako GPU[2])
-rocm-smi --showid
+# 1. Sprawdź GPU / pamięć zunifikowaną (uruchom wariant dla swojego sprzętu):
+nvidia-smi                                                  # NVIDIA (CUDA)
+rocm-smi --showid                                           # AMD (ROCm)
+system_profiler SPDisplaysDataType | grep -E "Chipset|VRAM|Metal"  # Apple Silicon (macOS)
 
-# 2. Binarki dzialaja?
+# 2. Sprawdź binarki llama.cpp (zainstalujesz je w części 1, jeśli jeszcze ich nie masz):
 source $LLMEDU/rig-env.sh && $LB/llama-cli --version
 
-# 3. Modele na miejscu? (oczekuj 7 plikow)
-find ~/models -name '*.gguf' | wc -l
+# 3. Sprawdź pobrane modele GGUF (na start wystarczy jeden model Instruct 7B+):
+find ~/models -name '*.gguf' 2>/dev/null
 
-# 4. Miejsce na dysku? (oczekuj ~1,5 T)
-df -h /home | tail -1
+# 4. Sprawdź wolne miejsce na dysku (zaplanuj 20–50+ GB zależnie od liczby modeli):
+df -h ~ | tail -1
 ```
 
-⚠️ **Pułapka P12/P32 — iGPU też jest urządzeniem ROCm.** `rocm-smi` pokazuje trzy
-urządzenia: `GPU[0]`, `GPU[1]` to karty R9700 (34,2 GB każda), `GPU[2]` to **zintegrowana
-grafika z 2 GB**. Małe modele potrafią tam wylądować i działać 50× wolniej.
-**`HIP_VISIBLE_DEVICES=0,1` jest w `rig-env.sh` właśnie po to.**
-
-⚠️ **Jeśli dołożysz kolejne karty, numeracja zmieni się znowu.** Przemapuj przez
-`amd-smi list` i zaktualizuj `rig-env.sh`.
+> **Uwaga dla AMD ROCm (Pułapka P12/P32) — zintegrowane GPU (iGPU) widoczne jako urządzenie ROCm.**
+> W komputerach stacjonarnych ze zintegrowaną grafiką obok dedykowanych kart AMD narzędzie `rocm-smi`
+> może pokazać iGPU (często z zaledwie 512 MB–2 GB VRAM) jako dodatkowe urządzenie ROCm. Małe modele
+> potrafią tam wylądować i działać 50× wolniej. Ustaw `HIP_VISIBLE_DEVICES` w `rig-env.sh` (np.
+> `HIP_VISIBLE_DEVICES=0` lub `0,1` po sprawdzeniu `rocm-smi --showid` / `amd-smi list`), aby
+> `llama.cpp` korzystało wyłącznie z dedykowanych kart GPU. Po dołożeniu lub przełożeniu kart sprawdź
+> indeksy ponownie i zaktualizuj `rig-env.sh`.
 
 ---
 
-**Start: `02-WNETRZE-MODELU.md`.**
+**Start: [PODSTAWY-LOKALNYCH-MODELI.md](PODSTAWY-LOKALNYCH-MODELI.md).**
 
 ---
 

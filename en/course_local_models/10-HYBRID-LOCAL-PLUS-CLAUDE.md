@@ -12,8 +12,9 @@
 
 ## 1. ⭐ The privacy boundary — decide first
 
-You sell **data sovereignty**. Client documents do not leave the machine. This is
-your product thesis — and a hybrid can break it if you do it without thought.
+When you build local-first systems, **data sovereignty** is the core guarantee: sensitive
+documents never leave the machine. A hybrid setup can quietly break that promise if added
+without explicit rules.
 
 ### 1.1 Three classes of data
 
@@ -62,9 +63,9 @@ happen. **A technical filter does not replace consent.**
 | **writing a long text in Polish** | ⚠️ | ✅ | ⭐ better |
 | **context > 100k tokens** | ❌ | ❌ | ⭐ **1M context** |
 
-⭐ **The pattern I recommend: Claude as a consultant, not as an executor.**
-The local agent does the work. When it gets stuck — it asks Claude for **advice**, describing the problem
-**without client data**. The advice comes back, the local agent carries it out.
+⭐ **Recommended pattern: frontier API as a consultant, not as an executor.**
+The local agent does the work. When it gets stuck — it asks the cloud model for **advice**, describing the problem
+**without sensitive data**. The advice comes back, and the local agent carries it out locally.
 
 ```
    local agent ──(problem, class B/C)──► Claude
@@ -500,12 +501,12 @@ agent running offline on your hardware.
 
 **What next — in order:**
 
-1. **Build a real evaluation suite** on your real invoices (50+ cases).
+1. **Build a real evaluation suite** on your real domain documents (e.g. invoices, contracts, or technical reports — 50+ cases).
    Everything else without it is guessing.
-2. **Run the agent on a real accounting task** and write down where it fails.
+2. **Run the agent on a real end-to-end task** and write down where it fails.
 3. **Fix the harness, not the prompt** — that is the lesson of part 6.
-4. **If you add more GPUs**, remap them in `rig-env.sh` (see the course index) and run a larger model such as `gpt-oss-120b`.
-5. **Measure everything again.**
+4. **If you scale to additional GPUs**, remap them in `rig-env.sh` (see the course index) and test larger models.
+5. **Measure everything again** — and continue to **[Course 2: Agentic Applications](../course_agentic_apps/00-INDEX.md)** to turn your loop into a production system.
 
 ⭐ **The most important thing you take away from this course is not code.** It is the ability to
 answer the question *"why is this slow / wrong / unstable"* — and to know

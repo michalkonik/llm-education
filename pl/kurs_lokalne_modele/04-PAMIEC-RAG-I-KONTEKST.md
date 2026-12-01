@@ -27,7 +27,7 @@ mkdir -p $KURS      # katalog roboczy kursu (jest już, jeśli robiłeś częś�
 | [4](#4-baza-wektorowa-w-sqlite--od-zera) | **Baza wektorowa** | jeden plik, czysty Python |
 | [5](#5-bm25--dlaczego-same-wektory-nie-wystarczą) | **BM25** | wektory gubią numery faktur |
 | [6](#6-wyszukiwanie-hybrydowe-i-reranking) | **Hybryda + rerank** | fuzja rankingów, potem model jako sędzia |
-| [7](#7-cytowania-i-uziemienie) | **Cytowania** | ⭐ bez tego produkt księgowy jest bezwartościowy |
+| [7](#7-cytowania-i-uziemienie) | **Cytowania** | ⭐ niezbędne tam, gdzie odpowiedź trzeba zweryfikować |
 | [8](#8-inżynieria-kontekstu--budżet-i-kompakcja) | **Budżet kontekstu** | ⭐ fundament części 6 |
 | [9](#9-ewaluacja-rag-u) | **Ewaluacja** | dwie osobne metryki, nie jedna |
 
@@ -69,14 +69,14 @@ Zapamiętaj tę proporcję — zaoszczędzi Ci tygodnie.
 
 ## 2. Model embeddingowy — pobierz właściwy
 
-Część 2 §7 użyła Bielika i pokazała, że działa słabo (pułapka **P24**). Teraz bierzemy
-narzędzie do zadania.
+Część 2 §7 użyła Bielika i pokazała, że działa słabo (pułapka **P24**). Teraz pora na
+właściwe narzędzie do tego zadania.
 
 ### 2.1 Co wybrać dla polskiego
 
 | Model | Rozmiar | Wymiar | Dlaczego |
 | :-- | --: | --: | :-- |
-| **`bge-m3`** | ~1,2 GB (GGUF f16) | 1024 | ⭐ **polecam** — wielojęzyczny, mocny polski, długie fragmenty (8192 tok) |
+| **`bge-m3`** | ~1,2 GB (GGUF f16) | 1024 | ⭐ **polecany** — wielojęzyczny, mocny polski, długie fragmenty (8192 tok) |
 | `multilingual-e5-large` | ~1,1 GB | 1024 | dobra alternatywa, lżejsza; wymaga prefiksów `query:`/`passage:` |
 | `paraphrase-multilingual-MiniLM` | ~0,5 GB | 384 | najszybszy, najsłabszy — do prototypów |
 
@@ -132,17 +132,18 @@ curl -s http://127.0.0.1:8093/v1/embeddings -H "Content-Type: application/json" 
 ```
 
 🔧 **`--embedding`** przełącza serwer w tryb embeddingowy (nie generuje tekstu).
-**Osobny port 8093** — bo model generatywny będzie na 8081, a 8090 zajmuje na tej maszynie
-orkiestrator benchmarków (`agent-server.sh`). Dwa serwery, dwie role.
+**Osobny port 8093** — bo model generatywny będzie działać na porcie 8081, co pozwala uniknąć
+kolizji z innymi lokalnymi usługami (np. na portach 8080 lub 8090). Dwa serwery, dwie role.
 
 🔧 **Bez `--pooling`.** Serwer bierze sposób łączenia tokenów zapisany w pliku modelu. Dla
 bge-m3 to **CLS** (wektor pierwszego tokenu), bo tak go wytrenowano. `--pooling mean` też
 zadziała, ale wyszukiwanie będzie gorsze. Sprawdzisz to w logu:
 `grep -m1 pooling /tmp/emb-8093.log`.
 
-⚠️ **Na tej maszynie llama-swap (port 8080) może trzymać duży model na wszystkich kartach**
-(DeepSeek zajmuje ~85 % VRAM każdej). Wtedy zwolnij GPU przed startem serwerów kursu:
-`curl -s -X POST http://127.0.0.1:8080/api/models/unload`
+💡 **Zwolnij VRAM w razie potrzeby:** jeśli inny lokalny menedżer modeli (np. Ollama, LM Studio
+lub `llama-swap`) trzyma już w pamięci GPU duży model, najpierw go wyładuj lub zatrzymaj,
+aby oba serwery kursu swobodnie się zmieściły. Na sprzęcie z 8–16 GB VRAM możesz też uruchomić
+serwer embeddingów na CPU (`-ngl 0`) — `bge-m3` jest szybki nawet na procesorze.
 
 ### 2.4 Porównaj: dedykowany vs generatywny
 
@@ -201,7 +202,7 @@ pkill -f "llama-server.*--port 8082"     # Bielik-embedding już niepotrzebny
 ```
 
 ⭐ **Patrz na MARGINES, nie na same liczby.** Dobry model embeddingowy daje **wyraźną
-przerwę** między parami podobnymi i różnymi. Model generatywny da wszystkim ~0,9 (na tej maszynie 0,87–0,95)
+przerwę** między parami podobnymi i różnymi. Model generatywny da wszystkim ~0,9 (zwykle 0,87–0,95)
 i nic nie rozdzieli. **To jest liczba, którą mierzysz, wybierając model embeddingowy.**
 
 ---
@@ -345,7 +346,7 @@ cat > $KURS/baza.py <<'PYEOF'
 #!/usr/bin/env python3
 """Baza wektorowa w sqlite. Czysty Python, bez numpy, bez sqlite-vec.
 
-Wektory trzymamy jako BLOB (struct.pack), szukamy liniowo w Pythonie.
+Wektory sa zapisane jako BLOB (struct.pack) i przeszukiwane liniowo w Pythonie.
 Przy <100k fragmentow to w pelni wystarcza i jest zrozumiale w calosci.
 """
 import json, math, os, sqlite3, struct, sys, urllib.request
@@ -404,7 +405,7 @@ def dodaj(con, fragmenty: list[dict], wsad: int = 16):
     """fragmenty: [{tekst, zrodlo, naglowek?, pozycja?}, ...]"""
     for i in range(0, len(fragmenty), wsad):
         grupa = fragmenty[i:i+wsad]
-        # Naglowek doklejamy PRZED embedowaniem - patrz P29
+        # Doklej naglowek PRZED embedowaniem - patrz P29
         do_embed = [((f.get("naglowek") or "") + " | " + f["tekst"]).strip(" |")
                     for f in grupa]
         wektory = embed_wiele(do_embed)
@@ -616,8 +617,8 @@ PYEOF
 
 ⚠️ **Pułapka P30 (nowa): wektory są bezużyteczne dla identyfikatorów.**
 Numery faktur, NIP-y, symbole, kody — embedding nie ma pojęcia, że `FV/2025/0143`
-to inna faktura niż `FV/2025/0144`. **Dla danych księgowych wyszukiwanie słowne jest
-NIEZBĘDNE, nie opcjonalne.**
+to inna faktura niż `FV/2025/0144`. **Dla danych biznesowych, prawnych czy księgowych
+wyszukiwanie słowne jest NIEZBĘDNE, nie opcjonalne.**
 
 ---
 
@@ -678,7 +679,9 @@ na kolejność** — działa bez kalibracji i jest odporny na zmianę modelu emb
 Wyszukiwarka daje 20 kandydatów. Model ocenia każdego i zostawiasz 5 najlepszych.
 **Wolniejsze, ale wyraźnie trafniejsze.**
 
-Od tego miejsca potrzebny jest **model generatywny na porcie 8081**. Uruchom Bielika — serwer
+Od tego miejsca potrzebny jest **model generatywny na porcie 8081**. Uruchom `$BIELIK` (dowolny
+model Instruct 7B–14B w formacie GGUF skonfigurowany w `rig-env.sh` działa jako zamiennik —
+lżejszy model 7B–8B Q4/Q8 swobodnie zmieści się przy 8–16 GB VRAM lub na Apple Silicon) — serwer
 embeddingów na 8093 zostaje włączony. **Nie używaj tu `pkill -f llama-server`** z poprzednich
 części: zabiłoby oba serwery.
 
@@ -710,7 +713,7 @@ SEDZIA = ("Oceniasz trafność fragmentu dokumentu względem pytania. Odpowiadas
 
 def ocen(pytanie: str, fragment: str) -> int:
     # Endpoint czatu, nie /v1/completions: model instrukcyjny bez swojego szablonu czatu
-    # ocenia "na slepo" (wychodzilo 10 dla kazdego fragmentu).
+    # ocenia "na slepo" (czesto zwraca 10 dla kazdego fragmentu).
     body = {"messages": [{"role": "system", "content": SEDZIA},
                          {"role": "user", "content": f"Pytanie: {pytanie}\n\n"
                                                      f"Fragment: {fragment[:900]}\n\nOcena (0-10):"}],
@@ -752,8 +755,8 @@ modelu. Przy `max_tokens: 4` to jest tani prefill (część 2 §5), ale nie darm
 
 ## 7. Cytowania i uziemienie
 
-⭐ **To jest rozdział, który decyduje, czy Twój produkt księgowy da się sprzedać.**
-Odpowiedź bez możliwości sprawdzenia źródła jest w księgowości bezwartościowa.
+⭐ **To jest rozdział, który oddziela demo od produktu godnego zaufania.**
+W wymagających dziedzinach, takich jak księgowość, prawo czy compliance, odpowiedź bez możliwości sprawdzenia źródła jest bezwartościowa.
 
 ### 7.1 Prompt, który wymusza uziemienie
 
@@ -869,7 +872,7 @@ print('23 procent na książki:', s('Stawka VAT na książki wynosi 23 procent.'
 Oczekiwany wynik: `True`, potem `False`.
 
 💡 **Kiedy tego użyć:** dla odpowiedzi, które idą do klienta bez przeglądu człowieka.
-Kosztuje jedno wywołanie na zdanie. **Dla produktu księgowego to jest opłacalne.**
+Kosztuje jedno wywołanie na zdanie. **W wymagających dziedzinach, takich jak księgowość czy prawo, zdecydowanie się to opłaca.**
 
 ---
 
@@ -886,7 +889,7 @@ cat > $KURS/budzet.py <<'PYEOF'
 """Budzet kontekstu. Liczy tokeny TYM tokenizerem, ktorego uzywa model (P20)."""
 import os, subprocess
 
-LB = os.path.expanduser("~/llama.cpp/build/bin")
+LB = os.environ.get("LB", os.path.expanduser("~/llama.cpp/build/bin"))
 
 class Budzet:
     def __init__(self, model_sciezka: str, n_ctx: int, rezerwa_wyjscia: int = 1024):
@@ -922,7 +925,7 @@ class Budzet:
         return wybrane
 
 if __name__ == "__main__":
-    b = Budzet("~/models/bielik-11b/Bielik-11B-v3.0-Instruct.Q8_0.gguf", n_ctx=8192)
+    b = Budzet(os.environ.get("BIELIK", "~/models/bielik-11b/Bielik-11B-v3.0-Instruct.Q8_0.gguf"), n_ctx=8192)
     SYS = "Odpowiadasz wyłącznie na podstawie fragmentów. Każde twierdzenie z odnośnikiem."
     PYT = "Jaka jest stawka VAT na książki i czasopisma specjalistyczne?"
     n_sys, n_pyt = b.tokeny(SYS), b.tokeny(PYT)
@@ -942,7 +945,7 @@ pytania**, czyli na końcu listy. Jedna linia, mierzalna poprawa trafności.
 
 ### 8.2 Kompakcja — gdy rozmowa nie mieści się w kontekście
 
-To jest mechanizm, którego agent w części 6 **musi** mieć.
+To jest mechanizm, który agent w części 6 **musi** mieć.
 
 ```bash
 cat > $KURS/kompakcja.py <<'PYEOF'
@@ -1004,7 +1007,7 @@ Streszczenie to model — może zaokrąglić kwotę albo przekręcić numer fakt
 musi być dokładne, zapisuj poza kontekstem**: do pliku, do bazy, do struktury w kodzie.
 Kontekst to pamięć krótkotrwała, nie system zapisu.
 
-💡 **Wzorzec, który wprowadzimy w części 6:** agent po każdym ważnym ustaleniu zapisuje je
+💡 **Wzorzec, który zbudujesz w części 6:** agent po każdym ważnym ustaleniu zapisuje je
 do pliku `USTALENIA.md`. Kompakcja może zgubić szczegół z rozmowy — plik go nie zgubi.
 
 ---
@@ -1099,25 +1102,25 @@ w wyszukiwaniu. **Nigdy nie zgaduj, którą stronę naprawiać.**
 
 ## Ćwiczenie końcowe
 
-1. **Zaindeksuj coś prawdziwego** — skopiuj własne notatki techniczne (`*.md`) do katalogu kursu:
+1. **Zaindeksuj prawdziwy korpus** — dodaj kilka własnych dokumentów Markdown, notatek projektowych lub plików README (`*.md`) do katalogu kursu (np. dokumentację projektu, nad którym pracujesz, albo same pliki Markdown tego kursu):
    ```bash
    mkdir -p $KURS/dokumenty/projekt
-   cp ~/sciezka/do/twoich/notatek/*.md $KURS/dokumenty/projekt/    # Twoje notatki, dowolne pliki *.md
+   cp /sciezka/do/twoich/dokumentow/*.md $KURS/dokumenty/projekt/    # dowolne pliki *.md do przeszukania
    cd $KURS && python3 indeksuj.py $KURS/dokumenty/projekt
    ```
-2. **Zapytaj o własną maszynę.** Przykładowe pytania — dostosuj je do tego, co naprawdę jest w Twoich notatkach:
+2. **Zadaj pytania osadzone w Twoim korpusie testowym.** Dostosuj poniższe przykłady do faktów rzeczywiście obecnych w zaindeksowanych plikach:
    ```bash
-   python3 odpowiedz.py "Jaki limit mocy jest ustawiony na kartach?"
-   python3 odpowiedz.py "Jaki sterownik i jaka wersja ROCm są zainstalowane?"
-   python3 odpowiedz.py "Co zrobić, gdy serwer modelu nie startuje po aktualizacji?"
+   python3 odpowiedz.py "Jakie są główne wymagania instalacyjne projektu?"
+   python3 odpowiedz.py "Gdzie w projekcie przechowywana jest konfiguracja?"
+   python3 odpowiedz.py "Co zrobić, gdy aplikacja nie startuje po aktualizacji?"
    ```
-   ⭐ **To jest moment, w którym RAG przestaje być ćwiczeniem.** Masz wyszukiwarkę po
-   własnej dokumentacji technicznej, działającą offline.
+   ⭐ **To jest moment, w którym RAG przestaje być zabawką.** Masz działającą całkowicie offline
+   wyszukiwarkę po prawdziwej dokumentacji.
 
-   ⚠️ **Sprawdź pierwszą odpowiedź z dokumentem.** Żywe notatki często zawierają i starą procedurę,
-   i nowszą poprawkę tego samego faktu (np. limit mocy, który później podniesiono).
-   Jeśli model odpowiada starą wartością, wyszukiwarka podała mu tylko stare fragmenty, a on
-   poprawnie je zacytował. To typowa wada RAG-u na żywej dokumentacji: **sprzeczne wersje
+   ⚠️ **Sprawdź odpowiedzi z dokumentami źródłowymi.** Żywa dokumentacja często zawiera zarówno starszą
+   procedurę, jak i nowszą aktualizację tego samego faktu (np. zmieniony domyślny port lub ustawienie konfiguracji).
+   Jeśli model zwraca nieaktualną wartość, wyszukiwarka podała mu tylko starszy fragment, a model
+   poprawnie go zacytował. To klasyczna słabość RAG-u na ewoluujących dokumentach: **sprzeczne wersje
    tego samego faktu**. Dobry materiał na ćwiczenia 3–4.
 3. **Porównaj trzy strategie chunkingu** na tym samym zbiorze pytań. Zmierz recall@4
    dla każdej. Zapisz wyniki.
@@ -1148,5 +1151,5 @@ w wyszukiwaniu. **Nigdy nie zgaduj, którą stronę naprawiać.**
 
 ---
 
-**Następna część: `05-MULTIMODALNOSC.md`** — agent, który widzi obrazy, słyszy Twój głos
-i odpowiada na głos. Z listą sprzętu do kupienia.
+**Następna część: [05-MULTIMODALNOSC.md](05-MULTIMODALNOSC.md)** — agent, który widzi obrazy, słyszy Twój głos
+i odpowiada na głos, wraz z praktycznym przewodnikiem po sprzęcie audio.
