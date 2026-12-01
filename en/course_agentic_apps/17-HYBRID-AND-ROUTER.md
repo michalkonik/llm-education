@@ -163,7 +163,7 @@ anyway.
 
 ## 4. The Claude client — the minimum that works
 
-I keep this short because the cloud is the exception in your setup. But it has to work
+This section stays brief because the cloud is the exception in a local-first setup — but it still has to work
 correctly.
 
 ```python
@@ -384,8 +384,9 @@ grep -rn "anthropic\|api.anthropic\|requests.post\|urlopen" $OSA --include=*.py 
 ```bash
 cd $OSA
 python3 - <<'EOF'
+import os
 from router.granica import sprawdz, Odmowa, anonimizuj, przywroc
-try: sprawdz("cokolwiek", "/home/u/dokumenty/umowa.txt"); print("✗ P133")
+try: sprawdz("cokolwiek", os.path.expanduser("~/dokumenty/umowa.txt")); print("✗ P133")
 except Odmowa: print("✓ forbidden directory")
 try: sprawdz("NIP 1234567890", "/tmp/x"); print("✗ pattern")
 except Odmowa: print("✓ pattern")

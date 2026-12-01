@@ -1,26 +1,26 @@
 # How to use cheap and free online models in agentic apps (October 2026)
 
 This file is the practical half of the survey. [01-PROFILES.md](01-PROFILES.md) says what each route offers and
-[02-MODELS.md](02-MODELS.md) says which models are smart enough. Here I describe how I wire them into my agents: which
-work goes where, a router config, the cost math, the traps, a short acceptance test, the terms, and how I monitor it all.
+[02-MODELS.md](02-MODELS.md) says which models are smart enough. This guide shows how to wire them into agentic apps: which
+work goes where, a router config, the cost math, the traps, a short acceptance test, the terms, and how to monitor it all.
 
 **AA** in this file means the **Artificial Analysis Intelligence Index v4.3.2, as of 13 Oct 2026** (a third-party
-measurement). My local model, DeepSeek-V4-Flash-0731, scores **AA 34**, and that is the bar. Prices are USD per 1M
+measurement). The reference local baseline, DeepSeek-V4-Flash-0731, scores **AA 34**, and that is the bar. Prices are USD per 1M
 tokens (input / output) as seen on 13 Oct 2026. Cached-input prices are given separately.
 
 ## 1. The shortest answer
 
-- **One router, four legs.** My agents talk to one OpenAI-compatible endpoint (a LiteLLM proxy). Behind it are the
-  local rig, free tiers, cheap pay-as-you-go hosts and Claude Opus as the planner. Agents ask for a group name, not a
+- **One router, four legs.** Agents talk to one OpenAI-compatible endpoint (a LiteLLM proxy). Behind it are the
+  local server, free tiers, cheap pay-as-you-go hosts and Claude Opus as the planner. Agents ask for a group name, not a
   provider.
-- **Client data never goes through the router.** Private jobs call llama-swap on the rig directly. A fallback is
+- **Client data never goes through the router.** Private jobs call the local inference server (such as `llama-swap`) directly. A fallback is
   exactly how private data would leak by accident.
 - **Free tiers are for experiments and small batches, not for production loops.** They count requests (Gemini about
   20 a day, Requesty 200 a day) or tokens (Groq 200K a day, about 3 agent steps). Every one of them changed in 2026.
 - **The cheap default is GLM-5.3-Flash (AA 42) at USD 0.15 / 0.50** on a measured host, with DeepSeek V4.1-Flash
   (AA 39) as the fallback. 1,000 ten-step agent tasks cost about USD 20 to 40 with caching.
 - **Caching and reasoning effort matter more than the list price.** A broken cache makes the same run 3 to 7 times
-  more expensive. Max effort costs 1.7 to 2.4 times as much as low effort in my examples.
+  more expensive. Max effort costs 1.7 to 2.4 times as much as low effort in the examples below.
 - **The same model on another host is not the same model.** Tool-call success for GLM-5.3-Flash ranged from 99.5%
   (Fireworks) to 84.8% (Nebius) in one test *(third-party measurement)*. Pin hosts you have measured.
 - **Run a 15-minute acceptance test before trusting a route,** and run it again every month. Models, prices, limits
@@ -32,7 +32,7 @@ tokens (input / output) as seen on 13 Oct 2026. Cached-input prices are given se
 
 The idea follows [../course_agentic_apps/17-HYBRID-AND-ROUTER.md](../course_agentic_apps/17-HYBRID-AND-ROUTER.md) and
 [../course_local_models/10-HYBRID-LOCAL-PLUS-CLAUDE.md](../course_local_models/10-HYBRID-LOCAL-PLUS-CLAUDE.md). This
-survey adds two online legs between the rig and Claude.
+survey adds two online legs between the local workstation and Claude.
 
 | Leg | What it is | Strength | Weakness |
 |---|---|---|---|
@@ -58,22 +58,22 @@ that writes 1,500 tokens takes about 110 s on one slot. That is fine overnight a
 | Planning and decomposition | Claude Opus | MiMo-V2.6-Pro as a cheap second opinion | few calls, high stakes |
 | Overflow when the local queue is full (non-sensitive only) | V4-Flash-0731 on DeepInfra (USD 0.06 / 0.18) | V4.1-Flash | same weights, so the same prompts and parsers work |
 
-**My rule:** fallbacks go from free to cheap, and from cheap to cheap. Nothing falls back into the local leg
+**Core routing rule:** fallbacks go from free to cheap, and from cheap to cheap. Nothing falls back into the local leg
 automatically, because its 4 slots belong to private work. Nothing ever falls back out of the local leg.
 
 ## 3. A concrete LiteLLM router config
 
 LiteLLM runs as a proxy (default port 4000) in front of everything. Each `model_name` is a group, and deployments
-sharing a name are load-balanced. I keep **one model per group**, so a fallback never silently swaps GLM for
+sharing a name are load-balanced. Keep **one model per group**, so a fallback never silently swaps GLM for
 DeepSeek in the middle of a task. The fallbacks between groups do that, and they do it visibly.
 
 **All model IDs and OpenRouter provider slugs below are as of 13 Oct 2026. Check current IDs before use.**
-The `rpm` values are my own throttles set under the published or measured limits.
+The `rpm` values are conservative client-side throttles set under the published or measured limits.
 
 ```yaml
 # litellm-config.yaml: four legs, one router. Keys only from environment variables.
 model_list:
-  # ---- leg 1: local rig. Private jobs call llama-swap directly; this entry is for non-sensitive use only.
+  # ---- leg 1: local server. Private jobs call llama-swap directly; this entry is for non-sensitive use only.
   - model_name: local
     litellm_params:
       model: openai/DeepSeek-V4-Flash-0731          # name as defined in llama-swap
@@ -165,7 +165,7 @@ model_list:
           quantizations: ["fp8"]
           data_collection: "deny"
 
-  - model_name: cheap-0731                          # the rig's own weights, for non-sensitive overflow
+  - model_name: cheap-0731                          # exact local baseline weights, for non-sensitive overflow
     litellm_params:
       model: openai/deepseek-ai/DeepSeek-V4-Flash-0731
       api_base: https://api.deepinfra.com/v1/openai
@@ -213,36 +213,36 @@ Notes on the config:
 - **The OpenRouter `provider` block** is passed through `extra_body`. `order` plus `allow_fallbacks: false` pins the
   hosts. `require_parameters: true` drops hosts that do not support every parameter in the request, such as `tools`
   or `response_format`. `quantizations` filters by precision. `data_collection: "deny"` skips endpoints that may store
-  or train. If I have no measurement for a model, I leave out `order` and let **Auto Exacto** choose: since
+  or train. Without endpoint measurements for a model, leave out `order` and let **Auto Exacto** choose: since
   12 Mar 2026 it re-ranks providers for every request with `tools` on tool-call telemetry. Never use `:floor` for
   agents, because it picks the cheapest host regardless of quality.
 - **A quantization filter may also remove endpoints whose quantization is "unknown"** (DeepSeek's own, Fireworks and
-  Together show it that way on OpenRouter). The acceptance test in section 7 tells me which host actually answered.
+  Together show it that way on OpenRouter). The acceptance test in section 7 reveals which host actually answered.
 - **Timeouts are long on purpose.** NVIDIA queues popular models, DeepSeek holds queued requests up to 10 minutes,
   and Gemini free answers took 27 to 354 s in a September measurement. A short client timeout plus a retry just
   doubles the load and the bill.
 - **Cooldowns on 429.** One 429 puts the deployment in cooldown and the next one in the group is used. For free tiers
-  with a *daily* quota I set a long per-deployment `cooldown_time`. As far as I know, LiteLLM has no
+  with a *daily* quota, set a long per-deployment `cooldown_time`. LiteLLM does not enforce a
   requests-per-day limit per deployment, so after the daily quota is gone the router will keep trying once per
   cooldown. On OpenRouter free models, even failed requests can count against the daily quota *(third-party
   measurement)*.
 - **Reasoning effort is set per call in the app**, not in the router (section 5). Bulk steps use low effort and hard
   steps use high.
 - **Prompt caches live at one provider.** When the router spreads one task over several hosts, each switch pays
-  full price for the prefix again. For long tasks I prefer a group with a single deployment and a fallback group,
+  full price for the prefix again. For long tasks, prefer a group with a single deployment and a fallback group,
   rather than a group that shuffles between three hosts.
 
 ## 4. Juggling free tiers honestly
 
-**One account per service, used as the service intends.** I do not pool accounts. GLM Coding Plan bans account
+**One account per service, used as the service intends.** Do not pool accounts. GLM Coding Plan bans account
 sharing (more than 3 violations means a ban). Google has suspended Antigravity accounts that used the quota through
 other tools. Puter-pool repos break the spirit of Puter's terms. NVIDIA needs SMS verification per account. A ban
-usually lands on the identity, and with it on the paid account I depend on. Free tiers are samplers; when one
-becomes load-bearing, I pay for it.
+usually lands on the identity, and with it on any paid account tied to it. Free tiers are samplers; when one
+becomes load-bearing, upgrade to a paid tier.
 
 ### Request-counted versus token-counted quotas
 
-An agent step re-sends the whole history, so the unit of the quota decides everything. My standard step has
+An agent step re-sends the whole history, so the unit of the quota decides everything. A standard reference step has
 **60K tokens of context, of which 54K hit the cache, 6K are new, and 1.5K are output** (reasoning included).
 
 | Route | Quota counts | Free volume (13 Oct 2026) | Resets | Scope | 60K-context steps per day |
@@ -261,10 +261,10 @@ What this means in practice:
 
 - **Request-counted tiers favour long-context steps.** A 60K-token step costs Requesty one request out of 200. The
   same step costs Groq 30% of its daily tokens.
-- **A ten-step task costs 10 requests plus retries.** Requesty gives me about 20 such tasks a day, Gemini about two.
+- **A ten-step task costs 10 requests plus retries.** Requesty gives about 20 such tasks a day, Gemini about two.
 - **Reset times in Polish time:** midnight Pacific is 09:00 most of the year, but 08:00 between 25 Oct and
   1 Nov 2026, when Europe has left summer time and the US has not. Cloudflare documents 00:00 UTC. Most others
-  do not say, so I read the `x-ratelimit-*` headers and the 429 body (Gemini names the quota, for example
+  do not say, so inspect the `x-ratelimit-*` headers and the 429 body (Gemini names the quota, for example
   `GenerateRequestsPerDayPerProjectPerModel-FreeTier`).
 - **Other windows:** Ollama Free resets monthly from signup. Z.ai's off-peak window halves Coding Plan credits.
   DeepSeek's peak window (01:00 to 04:00 and 06:00 to 10:00 UTC on weekdays) doubles the price.
@@ -282,7 +282,7 @@ The prices used here (13 Oct 2026, input / cached / output):
 - **OpenRouter V4.1-Flash, fp8 host (DeepInfra):** 0.14 / 0.004 / 0.42. This is a promo price (−30%).
 
 OpenRouter rows include its 5.5% fee on credit purchases. For Ollama Pro (USD 20 a month with USD 60 of credits),
-V4.1-Flash costs 0.15 / 0.60 off-peak. My sources do not give an Ollama cached-input price, so I assume no cache
+V4.1-Flash costs 0.15 / 0.60 off-peak. Public docs did not specify an Ollama cached-input price, so the table assumes no cache
 discount. That is the worst case, and you should check it.
 
 ### Example 1: bulk extraction, 1,000 tasks × 3 steps
@@ -298,7 +298,7 @@ uncached and 3M output tokens.
 | OpenRouter fp4 (Decart) | V4.1-Flash (39) | USD 1.60 |
 | OpenRouter fp8 (DeepInfra) | V4.1-Flash (39) | USD 2.70 |
 | Ollama Pro, off-peak | V4.1-Flash (39) | USD 4.50 of credits (7.5% of the month) |
-| Local rig | V4-Flash-0731 (34) | USD 0, about 15 hours on 4 slots |
+| Local workstation | V4-Flash-0731 (34) | USD 0, about 15 hours on 4 slots |
 | Requesty free | Ling 3.1 Flash (41) | USD 0, 15 days at 200 RPD |
 
 **At this size, money does not decide anything. Quality, latency and data terms do.** Saving USD 1.10 by going to an
@@ -306,9 +306,9 @@ fp4 micro-host with no accuracy data is not worth it.
 
 ### Example 2: tool loop, 1,000 tasks × 10 steps, 60K context
 
-This is my standard step: 54K cached, 6K new and 1.5K output. 10,000 steps give 540M cached, 60M uncached and 15M
+Using the standard reference step: 54K cached, 6K new and 1.5K output. 10,000 steps give 540M cached, 60M uncached and 15M
 output tokens. The second column breaks the cache (all 600M input tokens uncached). The third is Example 3: the same
-loop at max effort, which I model as 6K output per step instead of 1.5K (60M output in total).
+loop at max effort, modeled as 6K output per step instead of 1.5K (60M output in total).
 
 | Route | Ex. 2, cache works | Ex. 2, cache broken | Ex. 3, max effort | Generation time per step (1.5K / 6K out) |
 |---|---|---|---|---|
@@ -319,7 +319,7 @@ loop at max effort, which I model as 6K output per step instead of 1.5K (60M out
 | OpenRouter V4.1-Flash fp4 (Decart) | USD 18.80 | USD 59.82 | USD 27.35 | host-dependent |
 | OpenRouter V4.1-Flash fp8 (DeepInfra) | **USD 17.79** | USD 95.27 | USD 37.73 | host-dependent |
 | Ollama Pro, V4.1-Flash off-peak (no cache discount assumed) | USD 99 of credits | USD 99 of credits | USD 126 of credits | host-dependent |
-| Local rig, V4-Flash-0731 | USD 0 | USD 0 | USD 0 | 110 s / 441 s at 13.6 tok/s |
+| Local workstation, V4-Flash-0731 | USD 0 | USD 0 | USD 0 | 110 s / 441 s at 13.6 tok/s |
 
 How the main row adds up, for DeepSeek off-peak: 540M × 0.003 = 1.62, plus 60M × 0.15 = 9.00, plus 15M × 0.60 = 9.00.
 
@@ -334,10 +334,10 @@ What the numbers show:
   cache misses.
 - **Ollama Pro's USD 60 of credits cover about 600 such tasks a month** if cached tokens are billed in full. The plan
   shines for GLM-5.3 (AA 45) on short contexts. At about USD 0.47 / 1.47 effective, GLM-5.3 there is in band.
-- **The local rig is free, but 10,000 steps at 110 s each on 4 slots take about 76 hours** of generation. That is
+- **Local hardware is free per token, but 10,000 steps at 110 s each on 4 slots take about 76 hours** of generation. That is
   fine for an overnight queue of private work and wrong for anything else.
 - **What breaks a cache:** a timestamp or a request ID at the top of the system prompt, tool lists in a changing
-  order, the router switching hosts, and history rewriting (summaries that change earlier messages). I keep the
+  order, the router switching hosts, and history rewriting (summaries that change earlier messages). Keep the
   prefix byte-stable and append only.
 
 ### Reasoning effort knobs
@@ -347,16 +347,16 @@ the tokens *(vendor claim)*. AA counts DeepSeek V4.1-Flash as the most verbose m
 on the index, against a 140M median *(third-party measurement)*. Low effort can also drop a model to the bar or
 below it.
 
-| Model | Knob | Values | Default | My setting |
+| Model | Knob | Values | Default | Recommended setting |
 |---|---|---|---|---|
 | DeepSeek V4.1-Flash (first-party) | `reasoning_effort` | low / high / max (NVIDIA build: 1 to 100) | thinking on | low for routine steps, high for hard ones |
 | GLM-5.3 (Z.ai) | `reasoning_effort` | low / high / max; thinking cannot be turned off | **max** | low in loops; AA is 34 at low, 45 at max |
 | GLM-5.3-Flash | `reasoning_effort` | low and up | reasoning on | low; tbench.ai TB4.0 is 35.8 even at effort `none` *(third-party measurement)* |
-| Step 5 Preview | `reasoning_effort` | low / medium / high | not documented in my sources | medium |
-| Gemini 3.8 Flash | thinking level | low / medium / high ("minimal" errors) | not documented in my sources | medium; AA 33 at low (below the bar), 41 at high |
+| Step 5 Preview | `reasoning_effort` | low / medium / high | not documented in public docs | medium |
+| Gemini 3.8 Flash | thinking level | low / medium / high ("minimal" errors) | not documented in public docs | medium; AA 33 at low (below the bar), 41 at high |
 | Kimi K3 | none | thinking always on | on | not in band anyway; AA 30 at low |
 | Qwen3.8-27B (Groq, Cerebras) | `reasoning_effort` | none / low / medium / high | high on Cerebras | AA 34 only at xhigh |
-| MiMo-V2.6-Pro | not found in my sources | reasoning on | on | leave it, use for few calls |
+| MiMo-V2.6-Pro | undocumented in reviewed sources | reasoning on | on | leave on, reserve for few calls |
 
 ## 6. Quality traps
 
@@ -379,7 +379,7 @@ below it.
   and gpt-oss-120b errors from 5.6% to 3.5% *(vendor claim)*. Before it, a 5 to 8% tool failure rate per provider was
   normal for popular models.
 - **V4-Flash has no Jinja chat template**, so every host writes its own tool parser. That is one known source of the
-  differences, and it applies to my local model's online copies too.
+  differences, and it applies to hosted copies of the local baseline model too.
 
 **Silent model swaps and alias IDs.**
 
@@ -408,7 +408,7 @@ below it.
 
 **Reasoning echo.** Kimi K3 on NVIDIA build needs `reasoning_content` and `tool_calls` sent back each turn.
 Xiaomi's Anthropic-compatible endpoint returns 400 in multi-turn tool calls if the reasoning content is not passed
-back. Gemini 3.x needs thought signatures returned (not re-verified). My agent loop keeps the full assistant message,
+back. Gemini 3.x needs thought signatures returned (not re-verified). An agent loop should keep the full assistant message,
 unmodified, in history.
 
 **Tools and structured output that are ignored or rejected:**
@@ -435,9 +435,9 @@ unmodified, in history.
 
 ## 7. A 15-minute acceptance test before trusting a route
 
-**I run it against the provider directly, not through the router, or the fallbacks will hide the failures.**
+**Run it against the provider directly, not through the router, or the fallbacks will hide the failures.**
 
-| Test | What I check | Fail means |
+| Test | What to check | Fail means |
 |---|---|---|
 | Tool call | forced `tool_choice: "required"`, right name, arguments parse as JSON | the host drops or mangles tools |
 | Second tool turn | full assistant message echoed, tool result in, sensible answer | reasoning-echo rules (Kimi K3, MiMo) or a broken parser |
@@ -445,7 +445,7 @@ unmodified, in history.
 | Long-context needle | a fact at 70% depth in about 100K tokens; `prompt_tokens` close to expected | silent truncation or a context cap |
 | Burst | 20 parallel requests: count of 200 / 429 / 5xx codes, p50 and p95 latency | RPM or concurrency much lower than documented |
 | Identity | the returned `model` field and, on OpenRouter, the `provider` field | a silent swap, or a host you did not pin |
-| My own tasks | 10 to 20 tasks from my eval set, compared with local 0731 | the route is not better than what I already own |
+| Domain eval tasks | 10 to 20 tasks from your own eval set, compared with local 0731 | the route is not better than the local baseline |
 
 ```python
 #!/usr/bin/env python3
@@ -518,16 +518,16 @@ async def main():
 asyncio.run(main())
 ```
 
-Before the test I look at what OpenRouter itself reports for the hosts:
+Before running the test, check what OpenRouter itself reports for the hosts:
 
 ```bash
 curl -s https://openrouter.ai/api/v1/models/z-ai/glm-5.3-flash/endpoints \
   | jq '.data.endpoints[]|{provider_name,quantization,pricing,uptime_last_1d}'
 ```
 
-**My acceptance rule:** all four tests pass, the burst shows no 5xx, and on my own tasks the route is at least as
+**Acceptance rule:** all four tests pass, the burst shows no 5xx, and on your own eval tasks the route is at least as
 good as local 0731 on pass rate. For the eval half see
-[../course_agentic_apps/14-EVALUATION.md](../course_agentic_apps/14-EVALUATION.md). In production I want the
+[../course_agentic_apps/14-EVALUATION.md](../course_agentic_apps/14-EVALUATION.md). In production, aim for a
 tool-parse failure rate under about 2%. The best hosts above failed 0.5 to 2.5% of the GLM-5.3-Flash tasks, and
 Nebius failed 14.8%.
 
@@ -546,8 +546,8 @@ Nebius failed 14.8%.
 | Ollama Cloud Pro | USD 20 a month, includes USD 60 of credits | **Yes** | no restriction to coding tools in the docs |
 | StepFun Step Plan | USD 6.99 to 99 a month (third-party) | claimed yes | launch post: "works with Cursor, Windsurf, Cline, and your own stack"; check the ToS, credit conversion unknown |
 
-The math on a restricted plan can look great. The GLM Coding Plan Lite works out to about 590 of my standard steps a
-week. That does not matter, because the plan forbids the use. **For my own agents I use PAYG keys or Ollama Cloud.**
+The math on a restricted plan can look great. The GLM Coding Plan Lite works out to about 590 standard steps a
+week. That does not matter, because the plan forbids the use. **For custom agents, use PAYG keys or Ollama Cloud.**
 The restricted plans are fine inside the tools they name, such as Claude Code or OpenCode on GLM.
 
 ### Training and hosting flags (a flag, not a judgement)
@@ -573,9 +573,9 @@ The restricted plans are fine inside the tools they name, such as Claude Code or
 
 **EEA notes.**
 
-- **Gemini:** in the EEA, Switzerland and the UK, the paid-service data terms apply to the free tier too, so my free
+- **Gemini:** in the EEA, Switzerland and the UK, the paid-service data terms apply to the free tier too, so free-tier
   prompts are not used for training. But the same terms say "You may use only Paid Services when making API Clients
-  available to users in the European Economic Area". So the free tier is for my own development and testing, and an
+  available to users in the European Economic Area". So the free tier is only for internal development and testing, and an
   app with EU users must be on the paid tier.
 - **Mistral:** since 5 Aug 2026 (7 Aug in the EU) the API is limited to business customers. Individuals may no longer
   use it for personal projects.
@@ -586,7 +586,7 @@ The restricted plans are fine inside the tools they name, such as Claude Code or
   on `api.eu.mistral.ai` (+10%).
 
 **Client data stays local.** It does not matter that a route says "no training". Client and professional data does
-not leave the rig, and the private pipeline does not even know the router exists. The wider rules are in
+not leave the local server, and the private pipeline does not even know the router exists. The wider rules are in
 [../ai-assistants/README.md](../ai-assistants/README.md). Prompt injection through tool output is a separate risk on
 every leg: see [../course_agentic_apps/16-SECURITY-OWASP-ASI.md](../course_agentic_apps/16-SECURITY-OWASP-ASI.md).
 
@@ -594,16 +594,16 @@ every leg: see [../course_agentic_apps/16-SECURITY-OWASP-ASI.md](../course_agent
 
 **Budgets, in three layers:**
 
-1. **Prepaid balances are the hard stop.** I top up DeepSeek, Z.ai, Xiaomi, DeepInfra and OpenRouter with small
+1. **Prepaid balances are the hard stop.** Top up DeepSeek, Z.ai, Xiaomi, DeepInfra and OpenRouter with small
    amounts and keep auto-recharge off. Together, Kimi and StepFun are prepaid anyway. Vercel budgets return 402
    `quota_for_entity_exceeded`. `curl -s https://openrouter.ai/api/v1/key -H "Authorization: Bearer $OPENROUTER_API_KEY"`
    shows the key's limits.
 2. **Router budgets.** Each app gets its own LiteLLM virtual key with a `max_budget` and a `budget_duration`, so one
    runaway agent cannot spend the month.
-3. **Per-task caps in the app.** I set a maximum number of steps, `max_tokens` per call and a wall-clock limit per
+3. **Per-task caps in the app.** Set a maximum number of steps, `max_tokens` per call and a wall-clock limit per
    task. A loop that does not converge costs money on every leg except local.
 
-**What I track per route (per deployment, not per group):**
+**What to track per route (per deployment, not per group):**
 
 - HTTP success rate and the mix of error codes.
 - Tool-call parse failure rate and schema-valid rate.
@@ -612,9 +612,9 @@ every leg: see [../course_agentic_apps/16-SECURITY-OWASP-ASI.md](../course_agent
 - Output tokens per task, which catches verbosity drift after a silent model upgrade.
 - Cache-hit ratio from `usage`. If it drops, the bill grows by 3 to 7 times.
 - Cost per task.
-- The returned `model` field (and `provider` on OpenRouter) compared with what I pinned.
+- The returned `model` field (and `provider` on OpenRouter) compared with the pinned target.
 
-**My alert thresholds:**
+**Alert thresholds:**
 
 | Signal | Alert when | Usual cause |
 |---|---|---|
@@ -627,17 +627,17 @@ every leg: see [../course_agentic_apps/16-SECURITY-OWASP-ASI.md](../course_agent
 | Tool-parse failures | above 2% over 100 calls | host change or a quantized endpoint |
 | Output tokens per task | +50% week over week | model swapped behind an alias |
 
-**Kill switches.** Each group can be switched off without a deploy. I remove the deployment through the LiteLLM admin
-API or comment it out and reload. A fallback I no longer trust gets deleted, not just ignored. Every provider key is
+**Kill switches.** Each group can be switched off without a deploy. Remove the deployment through the LiteLLM admin
+API or comment it out and reload. A fallback you no longer trust should be deleted, not just ignored. Every provider key is
 revocable on its own, so one leak does not take down the rest.
 
 **Re-check cadence:**
 
-- **Monthly**, for every route I use: the acceptance test and my eval set, the OpenRouter `/endpoints` data
+- **Monthly**, for every active route: run the acceptance test and your eval set, check the OpenRouter `/endpoints` data
   (quantization, uptime, price), the deprecation pages (Groq, Cerebras, Nebius, Fireworks changelog) and the data
   terms.
 - **Weekly**, for free promos: Step 5 Preview free, the OpenRouter free list, OpenCode Zen.
-- **Dates already on my calendar:**
+- **Upcoming dates to watch:**
   - Step 5 Preview open weights: due 15 Oct 2026.
   - Poolside Laguna S 2.1 free on Vercel: deprecated 31 Oct 2026.
   - GLM-5.2 on Mistral: retires 31 Oct 2026.
@@ -647,7 +647,7 @@ revocable on its own, so one leak does not take down the rest.
   free quota on 7 Oct 2026. Hugging Face removed its free credits on 7 Oct 2026, and Mistral dropped the stated free
   credit the same day.
 
-**Everything in this file changes. I rerun the numbers and the tests before I trust them again.**
+**Everything in this file changes. Re-run the numbers and acceptance tests before relying on them.**
 
 **Sources:** [OpenRouter limits](https://openrouter.ai/docs/api/reference/limits) · [OpenRouter provider routing](https://openrouter.ai/docs/guides/routing/provider-selection) ·
 [OpenRouter pricing](https://openrouter.ai/pricing) · [OpenRouter models API](https://openrouter.ai/api/v1/models) · [OpenRouter data collection](https://openrouter.ai/docs/guides/privacy/data-collection) ·

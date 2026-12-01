@@ -1,12 +1,12 @@
 # Sources — what this review stands on
 
-**Checked on 11 October 2026.** For each entry: what I took from it and where it appears in the review.
+**Snapshot: 11 October 2026.** For each entry: key takeaways and where they appear in the review.
 Primary sources (documentation, code, release notes, GitHub issues, model cards) take precedence;
-I mark blogs and marketing material *(blog)* or *(marketing)*. Each profile in [01-PROFILES.md](01-PROFILES.md)
+blogs and marketing material are marked *(blog)* or *(marketing)*. Each profile in [01-PROFILES.md](01-PROFILES.md)
 also has its own source links.
 
-> ⚠️ **Everything here goes stale within weeks.** Treat a number from this page as someone else's dated measurement — to be
-> checked on your own before you base a decision on it.
+> ⚠️ **Everything here goes stale within weeks.** Treat every figure on this page as a dated reference —
+> verify on your own setup before basing a decision on it.
 
 ---
 
@@ -19,11 +19,11 @@ also has its own source links.
   and Open WebUI (158 in 2026).
 - `releases/latest` skips pre-releases, and in monorepos it returns a release of a different package. For
   LangGraph (the `langgraph` package), Strands Agents (harness), Kilo Code (JetBrains plugin), DeepSeek Harness
-  and LibreChat I took the version from the project's release pages.
+  and LibreChat, versions were pulled directly from the projects' release pages.
 
 ## 2. Top harnesses
 
-| Harness | Sources | What I took |
+| Harness | Sources | Key takeaways |
 |---|---|---|
 | LangGraph | [models](https://docs.langchain.com/oss/python/langchain/models), [durable execution](https://docs.langchain.com/oss/python/langgraph/durable-execution), [multi-agent patterns](https://docs.langchain.com/oss/python/langchain/multi-agent), [#40219](https://github.com/langchain-ai/langchain/issues/40219), [#35514](https://github.com/langchain-ai/langchain/issues/35514) | OpenAI-compatible configuration, durability modes, five patterns, `reasoning_content` and streaming bugs |
 | Goose | [environment variables](https://github.com/aaif-goose/goose/blob/main/documentation/docs/guides/environment-variables.md), [subagents](https://github.com/aaif-goose/goose/blob/main/documentation/docs/guides/context-engineering/subagents.mdx), [tool shim](https://github.com/aaif-goose/goose/blob/main/documentation/docs/guides/tool-shim.md), [Adversary](https://github.com/aaif-goose/goose/blob/main/documentation/docs/guides/security/adversary-mode.md), [move to AAIF](https://github.com/aaif-goose/goose/blob/main/documentation/blog/2026-04-07-goose-moves-to-aaif/index.md), [#11142](https://github.com/aaif-goose/goose/issues/11142) | subagent model, recipes and cron, security modes, the foundation, known bugs with local providers |
@@ -46,9 +46,9 @@ also has its own source links.
 | LibreChat | [agents](https://www.librechat.ai/docs/features/agents), [release v0.8.8](https://www.librechat.ai/changelog/v0.8.8), [config v1.3.15](https://www.librechat.ai/changelog/config_v1.3.15), [releases](https://github.com/LibreChat-AI/LibreChat/releases) | `endpoints.custom`, `includeReasoningContent`, subagent teams, approval rules, Scheduled Chats |
 | Kilo Code | [custom subagents](https://kilo.ai/docs/customize/custom-subagents), [CLI](https://kilo.ai/docs/code-with-ai/platforms/cli), [licence](https://github.com/Kilo-Org/kilocode/blob/main/LICENSE), [#12773](https://github.com/Kilo-Org/kilocode/issues/12773) | model per subagent, OpenCode core, schema incompatibility with the llama.cpp grammar |
 
-## 3. Verified separately in the primary source
+## 3. High-impact claims verified in primary sources
 
-I checked the claims that changed the ranking the most myself, outside the research agents:
+Claims with the largest impact on the ranking were verified directly against primary sources:
 
 | Claim | Source | Score |
 |---|---|---|
@@ -64,7 +64,7 @@ I checked the claims that changed the ranking the most myself, outside the resea
 
 ## 4. Building blocks
 
-| Group | Key sources | What I took |
+| Group | Key sources | Key takeaways |
 |---|---|---|
 | gateways | [llama-swap](https://github.com/mostlygeek/llama-swap), [Bifrost — performance and concurrency](https://docs.getbifrost.ai/providers/performance), [Datadog Security Labs on LiteLLM](https://securitylabs.datadoghq.com/articles/litellm-compromised-pypi-teampcp-supply-chain-campaign/) | `concurrency` with a queue, the course of the compromise |
 | search | [SearXNG — settings.yml](https://raw.githubusercontent.com/searxng/searxng/master/searx/settings.yml), [Crawl4AI — CHANGELOG](https://raw.githubusercontent.com/unclecode/crawl4ai/main/CHANGELOG.md), [Trafilatura](https://github.com/adbar/trafilatura), [Scrapling](https://github.com/D4Vinci/Scrapling), [Playwright MCP](https://github.com/microsoft/playwright-mcp) | JSON disabled by default, Docker server security fixes, the recommendation of CLI over MCP |
@@ -80,7 +80,7 @@ I checked the claims that changed the ranking the most myself, outside the resea
 
 ## 5. Voice and vision
 
-| Topic | Sources | What I took |
+| Topic | Sources | Key takeaways |
 |---|---|---|
 | Pipecat and Polish | [Pipecat](https://github.com/pipecat-ai/pipecat), [Smart Turn](https://github.com/pipecat-ai/smart-turn), [LiveKit Agents](https://github.com/livekit/agents) | Smart Turn supports Polish (94.47% per the v3.0 announcement *(blog)*), LiveKit detectors do not |
 | STT in Polish | [whisper.cpp](https://github.com/ggml-org/whisper.cpp), [Parakeet-TDT-0.6B-v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3), [Canary-1B-v2](https://huggingface.co/nvidia/canary-1b-v2), [Qwen3-ASR](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) | WER on FLEURS-pl: Whisper large-v3 4.74%, Canary 6.64%, Parakeet 7.31% (NVIDIA's table) |
@@ -92,7 +92,7 @@ I checked the claims that changed the ranking the most myself, outside the resea
 
 ## 6. Hybrid, routing and costs
 
-| Topic | Sources | What I took |
+| Topic | Sources | Key takeaways |
 |---|---|---|
 | planner + executor in coding | [Aider: architect/editor](https://aider.chat/2024/09/26/architect.html) | 80.5% and 78.9% with DeepSeek as the editor |
 | the cloud splits, the local model processes | [Minions — arXiv 2502.15964](https://arxiv.org/abs/2502.15964), [repository](https://github.com/HazyResearch/minions) | 5.7× lower cost at 97.9% of the quality |
@@ -105,10 +105,10 @@ I checked the claims that changed the ranking the most myself, outside the resea
 | DeepSeek in llama.cpp | [#29008 — prompt cache in loops](https://github.com/ggml-org/llama.cpp/pull/29008), [#26398](https://github.com/ggml-org/llama.cpp/pull/26398), [#26269](https://github.com/ggml-org/llama.cpp/pull/26269), [b10217](https://github.com/ggml-org/llama.cpp/releases/tag/b10217) | DSML call parser, cache fixes |
 | prices | [Anthropic pricing](https://platform.claude.com/docs/en/about-claude/pricing), [DeepSeek pricing](https://api-docs.deepseek.com/quick_start/pricing) | the table in [03-ARCHITECTURE.md](03-ARCHITECTURE.md#5-costs-is-local-cheaper) |
 
-## 7. Measurements of this machine
+## 7. Reference workstation benchmarks
 
-| Source | What I took |
+| Source | Key takeaways |
 |---|---|
-| [local-llm-bench-results — PARALLEL.md](https://github.com/michal-koniu/local-llm-bench-results/blob/main/PARALLEL.md) | 22.6 tok/s for 1 agent, 13.6 tok/s per agent with 4 (54.3 in total); prompt reading 1,186 tok/s (1 agent) and 1,694 tok/s in total (4); optimum of 3 agents; 44 s of waiting with 4 agents at 16k tokens each; gpt-oss-20b 141 and 81 tok/s |
-| [local-llm-bench-results — RESULTS.md](https://github.com/michal-koniu/local-llm-bench-results/blob/main/RESULTS.md) | hard task set: DeepSeek-V4-Flash 92 / 93, gpt-oss-20b 47 / 52 |
-| this machine's llama-swap configuration | UD-IQ3_XXS quantization (104.2 GB), 512k context across 4 slots, at least 1.4 GB of free VRAM per card, card power limit of 250 W, the `gpt-oss-20b-cpu` variant |
+| [local-llm-bench-results — PARALLEL.md](https://github.com/michalkonik/local-llm-bench-results/blob/main/PARALLEL.md) | 22.6 tok/s for 1 agent, 13.6 tok/s per agent with 4 (54.3 in total); prompt reading 1,186 tok/s (1 agent) and 1,694 tok/s in total (4); optimum of 3 agents; 44 s of waiting with 4 agents at 16k tokens each; gpt-oss-20b 141 and 81 tok/s |
+| [local-llm-bench-results — RESULTS.md](https://github.com/michalkonik/local-llm-bench-results/blob/main/RESULTS.md) | hard task set: DeepSeek-V4-Flash 92 / 93, gpt-oss-20b 47 / 52 |
+| reference `llama-swap` configuration | UD-IQ3_XXS quantization (104.2 GB), 512k context across 4 slots, ~1.4 GB free VRAM per card, 250 W card power limit, `gpt-oss-20b-cpu` variant |

@@ -163,7 +163,7 @@ CREATE TABLE IF NOT EXISTS fakty (
   zapisany     TEXT NOT NULL,
   uniewazniony TEXT,                   -- NULL = nadal w mocy
   -- pochodzenie
-  zrodlo       TEXT NOT NULL,          -- P79: skąd to wiem
+  zrodlo       TEXT NOT NULL,          -- P79: skąd pochodzi ten fakt
   sesja        TEXT,
   pewnosc      REAL DEFAULT 1.0,
   cytat        TEXT                    -- dosłowny fragment źródła
@@ -202,7 +202,7 @@ class Magazyn:
         for s in stare:
             if s["obiekt"] == obiekt:
                 return {"akcja": "bez_zmian", "id": s["id"]}     # ten sam fakt
-            # ⭐ sprzeczność: zamykamy stary fakt w OBU osiach czasu
+            # ⭐ sprzeczność: zamyka stary fakt w OBU osiach czasu
             self.db.execute(
                 "UPDATE fakty SET wazny_do=?, uniewazniony=? WHERE id=?",
                 (wazny_od, TERAZ(), s["id"]))
@@ -222,7 +222,7 @@ class Magazyn:
 ```
 
 ⭐ **Zwróć uwagę: nigdzie nie ma `DELETE`.** Sprzeczny fakt dostaje `wazny_do`
-(przestał być prawdą wtedy) i `uniewazniony` (dowiedzieliśmy się o tym teraz).
+(przestał być prawdą wtedy) i `uniewazniony` (system dowiedział się o zmianie teraz).
 Historia jest kompletna i **nie da się jej zgubić przypadkiem**.
 
 ### 3.3 · Odczyt — zapytanie bi-temporalne
@@ -370,7 +370,7 @@ def szukaj_hybrydowo(self, zakres, zapytanie, embed, limit=10, k=60):
 ## 6. Doładowanie pamięci do kontekstu
 
 Pamięć jest bezwartościowa, jeśli nie trafia w odpowiednim momencie do promptu.
-Stosujesz zasadę z części 3: **doładowanie w ostatniej chwili, z twardym budżetem**.
+Stosujesz zasadę z części 4: **doładowanie w ostatniej chwili, z twardym budżetem**.
 
 ```python
 def doladuj(magazyn, zakres, pytanie, embed, budzet_tokenow=600) -> str:
@@ -410,14 +410,14 @@ agentów z pamięcią.
 | Skala | ~10⁵ faktów | 10⁶+ | 10⁶+ | 10⁵ |
 | LongMemEval | zmierz (§8) | 49 % | 71,2 % | — |
 
-**Rekomendacja:** zostań przy swoim. Powód jest konkretny: **bi-temporalność masz,
-a offline i brak zależności są u Ciebie wymaganiem twardym**, nie preferencją. Graf
-relacji (czego Ci brakuje) przyda się dopiero, gdy zaczniesz pytać „kto jest powiązany
+**Rekomendacja:** zacznij od własnego magazynu. Powód jest konkretny: **zapewnia już bi-temporalność,
+a przy tym działa w pełni offline i bez zewnętrznych zależności**. Graf
+relacji (jedyna rzecz, której mu brakuje) przyda się dopiero, gdy zaczniesz pytać „kto jest powiązany
 z kim" — a przy agencie osobistym to rzadkie.
 
-> ⚠️ **Sprawdź sam, zanim uwierzysz w 71,2 %.** Ta liczba pochodzi z LongMemEval na
-> zadaniach konwersacyjnych po angielsku. **Twój przypadek to polskie fakty osobowe**,
-> gdzie wydobywanie działa inaczej. Dlatego §8.
+> ⚠️ **Zmierz na własnych danych, zanim uwierzysz w 71,2 %.** Ta liczba pochodzi z LongMemEval na
+> zadaniach konwersacyjnych po angielsku. **Rzeczywiste fakty osobiste — zwłaszcza po polsku
+> lub w specyficznym słownictwie dziedzinowym** — wydobywają się inaczej. Dlatego §8.
 
 ---
 
@@ -479,7 +479,7 @@ python3 zmierz.py --wariant bitemp    # Twój magazyn
 | Tokeny na pytanie | | | |
 | Czas na pytanie | | | |
 
-⚠️ **Predykcja do sprawdzenia:**
+⚠️ **Oczekiwany wynik bazowy:**
 
 - **A** — wszystkie trzy blisko maksimum. Tu pamięć bi-temporalna **nic nie daje**.
 - **B i C** — `MEMORY.md` i płaski blisko zera (nie mają tej informacji),
@@ -568,5 +568,5 @@ git add -A && git commit -m "część 5: pamięć bi-temporalna, wydobywanie fak
 
 ---
 
-**Dalej: `06-TOZSAMOSC-PLIKI-ROBOCZE.md`** — `SOUL.md`, `AGENTS.md`, `HEARTBEAT.md`:
+**Dalej: [06-TOZSAMOSC-PLIKI-ROBOCZE.md](06-TOZSAMOSC-PLIKI-ROBOCZE.md)** — `SOUL.md`, `AGENTS.md`, `HEARTBEAT.md`:
 dlaczego czytelny plik tekstowy bije dostrajanie modelu.

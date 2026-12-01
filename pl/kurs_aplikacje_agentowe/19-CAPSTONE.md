@@ -165,7 +165,7 @@ wierzyć** — i to jest jedyny nawyk z tego kursu, który naprawdę musi zosta�
 | **Używaj go codziennie przez miesiąc** | zadania z realnego użycia to najlepszy zbiór złoty | cz. 14 |
 | **3 pytania miesięcznie z awarii** | zbiór rośnie z Twoim doświadczeniem | cz. 18 |
 | **Czwarty agent** | teraz to jest wieczór pracy, nie projekt | cz. 6, 13 |
-| **Po dołożeniu kart 3–4** | ⚠️ powtórz pomiary równoległości i routingu | cz. 13 §5.3, 17 |
+| **Przy rozbudowie o kolejne karty GPU** | ⚠️ powtórz pomiary równoległości i routingu | cz. 13 §5.3, 17 |
 
 ### 5.2 · Kierunki rozwoju — w kolejności zwrotu
 
@@ -193,11 +193,10 @@ Trzy rzeczy, które robisz **zawsze**. Reszta jest opcjonalna.
 3. ⭐ **Trzy nowe pytania miesięcznie z realnych awarii.**
 
 > 💡 **Jedna obserwacja na koniec o tym, jak ten system się starzeje.** Kod będzie
-> działał latami. **Zestarzeją się liczby** — progi kontekstu, poziomy routera, limit
-> równoczesnych sesji. Wszystkie pochodzą z pomiarów na dwóch kartach, na konkretnych
-> modelach, we wrześniu 2026. Po każdej zmianie sprzętu albo modelu **powtórz
-> eksperymenty 4, 7, 8, 13 i 17** — to jest pół dnia pracy i jedyna droga, żeby system
-> nie żył przeszłością.
+> działał latami. **Zestarzeją się liczby** — progi kontekstu, poziomy routera i limit
+> równoczesnych sesji odzwierciedlają konkretny sprzęt i modele, na których je zmierzono.
+> Po każdej zmianie sprzętu albo modelu **powtórz eksperymenty 4, 7, 8, 13 i 17** — to pół
+> dnia pracy i jedyna droga, żeby system nie żył przeszłością.
 
 ---
 

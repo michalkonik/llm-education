@@ -20,7 +20,7 @@ Brama daje cztery rzeczy, których skrypt dać nie może:
 | **Jedno miejsce na obserwację** | Ślad rozproszony po skryptach jest bezużyteczny (część 15) |
 | **Punkt zaczepienia dla harmonogramu** | Coś musi żyć, żeby obudzić agenta o 7:00 (część 11) |
 
-> ⭐ **Reguła, którą OpenClaw wymusza i którą kradnę: dokładnie jedna brama na hosta.**
+> ⭐ **Reguła, którą OpenClaw wymusza i którą ta architektura przejmuje: dokładnie jedna brama na hosta.**
 > Nie dlatego, że tak ładniej. Dlatego, że przy dwóch instancjach **dwie kopie
 > harmonogramu wykonają to samo zadanie dwa razy**, a dwa procesy dopisujące do jednego
 > dziennika produkują plik, którego nie da się odtworzyć. Egzekwujesz to plikiem blokady
@@ -30,7 +30,7 @@ Brama daje cztery rzeczy, których skrypt dać nie może:
 
 ## 1. Konfiguracja jako dane, nie jako kod
 
-Najczęstszy błąd w projektach, które widziałem: konfiguracja rozsiana po stałych
+Jeden z najczęstszych błędów w projektach agentowych: konfiguracja rozsiana po stałych
 w Pythonie. Działa do momentu, w którym chcesz **zmienić zachowanie bez restartu**,
 **pokazać komuś, co jest ustawione**, albo **cofnąć zmianę**.
 
@@ -526,8 +526,8 @@ python3 sesja-cli.py odgalez main 40 proba-b  # gałąź do eksperymentu
 3. Żadne polecenie nie modyfikuje dziennika poza `odgalez`.
 4. Zero wyjścia na `stdout` poza wynikiem — błędy na `stderr` (P63).
 
-> 💡 **Dlaczego każę Ci to napisać teraz, a nie w części 15.** Bo od tej chwili każdy
-> błąd, który zobaczysz w kursie, będziesz diagnozował tym narzędziem. Jeśli powstanie
+> 💡 **Dlaczego budujesz to teraz, a nie w części 15.** Bo od tej chwili każdy
+> błąd, który zobaczysz w kursie, zdiagnozujesz tym narzędziem. Jeśli powstanie
 > późno, przez dziesięć części będziesz debugował `cat`-em i `grep`-em.
 
 ---

@@ -6,14 +6,16 @@
 > An agent that thinks for 40 seconds per turn and needs 15 turns takes 10 minutes per task —
 > unusable.
 >
-> This chapter is **measurement and levers**. We start by measuring where the time goes, and then
-> go through them one by one: prompt cache, **speculative decoding** (you already have a model for it!), model
-> routing, your own quantization, LoRA and a plan for four cards.
+> This chapter is **measurement and levers**. Start by measuring where the time goes, and then
+> apply each lever in order: prompt caching, **speculative decoding**, model
+> routing, custom quantization, LoRA, and scaling to multiple GPUs.
 
 ```bash
-cd ~/llm-education   # the repository directory (yours may differ)
+cd ~/llm-education   # repository directory (yours may differ)
 source rig-env.sh
 ```
+
+> **Hardware note:** Commands use the environment variables from `rig-env.sh` (`$OSS20`, `$QWEN32`, `$BIELIK`, `$DRAFT`, `$QWEN80`). On 8–16 GB VRAM GPUs or Apple Silicon, substitute any 7B–14B Instruct GGUF (and a matching 0.5B–1.5B draft from the same model family for §3) — every measurement and optimization principle is identical. If you have multiple GPUs, configure `CUDA_VISIBLE_DEVICES` (NVIDIA) or `HIP_VISIBLE_DEVICES` (AMD ROCm) once inside `rig-env.sh`.
 
 ⚠️ **One rule for the whole chapter: DO NOT OPTIMIZE WITHOUT MEASURING.**
 Every section starts with a number before and ends with a number after. Without that it is not engineering,
@@ -32,7 +34,7 @@ it is superstition.
 | [5](#5-your-own-quantization) | **Your own quantization** | memory + speed |
 | [6](#6-lora--teach-the-model-your-domain) | **LoRA** | quality without a bigger model |
 | [7](#7-parallelism-and-batches) | **Parallelism** | throughput |
-| [8](#8-plan-for-four-cards) | **Four cards** | capacity, not speed |
+| [8](#8-scaling-to-multiple-gpus) | **Multi-GPU scaling** | capacity, not speed |
 | [9](#9-decision-table) | **Summary** | what to do first |
 
 ---
@@ -42,7 +44,6 @@ it is superstition.
 ### 1.1 `llama-bench` — clean measurement
 
 ```bash
-export HIP_VISIBLE_DEVICES=0,1
 pkill -f llama-server; sleep 2
 
 $LB/llama-bench -m $OSS20 -ngl 999 -p 512 -n 128 -r 3 -o md
@@ -64,7 +65,6 @@ fast. When optimizing, look at `tg` — and at TTFT (§2).
 cat > $KURS/bench-wszystko.sh <<'EOF'
 #!/usr/bin/env bash
 source $LLMEDU/rig-env.sh
-export HIP_VISIBLE_DEVICES=0,1
 OUT=$KURS/bench-$(date +%Y%m%d-%H%M).md
 echo "# Baseline measurement $(date)" > $OUT
 echo "" >> $OUT
@@ -83,9 +83,9 @@ chmod +x $KURS/bench-wszystko.sh
 $KURS/bench-wszystko.sh
 ```
 
-💡 **Save results with the date and the llama.cpp commit.** You already have a habit for this
-(`results/all-benchmark-results.md`) — stick to it. In three months you will want to
-know whether the new llama.cpp version improved anything.
+💡 **Save results with the date and the llama.cpp commit.** Make a habit of keeping a running
+benchmark log (for example `results/benchmarks.md`). In three months you will want to
+know whether a new llama.cpp version improved anything.
 
 ### 1.3 Measuring the agent — this is the metric that counts
 
@@ -192,7 +192,6 @@ turn 15: prefill 6000 tok   ← 5700 from cache, 300 new
 
 ```bash
 pkill -f llama-server; sleep 2
-export HIP_VISIBLE_DEVICES=0,1
 
 $LB/llama-server -m $OSS20 \
   -ngl 999 -c 32768 \
@@ -310,8 +309,9 @@ diff <(grep median $AGENT/pomiar-bazowy.txt) <(grep median $AGENT/pomiar-po-cach
 
 ## 3. Speculative decoding
 
-⭐ **You already have a model for it.** `~/models/gpt-oss-120b/eagle3-gpt-oss-120b-Q8_0.gguf`,
-849 MB — this is an **EAGLE3 draft model**.
+Speculative decoding pairs a larger target model with a tiny **draft model** — for example
+an ~850 MB **EAGLE3** draft (`$DRAFT`, such as `eagle3-gpt-oss-120b-Q8_0.gguf`) or a small
+0.5B–1.5B model from the same family as a 7B–32B target.
 
 ### 3.1 How it works
 
@@ -320,7 +320,7 @@ WITHOUT SPECULATION:
   big model: token → token → token → token       (each = a full pass)
 
 WITH SPECULATION:
-  small model: drafts 5 tokens ahead  (cheap, 849 MB)
+  small model: drafts 5 tokens ahead  (cheap, <1 GB)
   big model:   verifies ALL 5 AT ONCE (one pass!)
                ├─ 4 agree → accept 4, reject 1
                └─ 0 agree → accept 1 (its own), minimal loss
@@ -336,15 +336,13 @@ It is not an approximation — the big model accepts a token only if it would ha
 
 ### 3.2 Run it
 
-⚠️ **The draft model must have the same tokenizer as the main one.** `eagle3-gpt-oss-120b`
-is a draft for **gpt-oss** — use it with `gpt-oss-20b`, **not with Qwen or Bielik**.
-⚠️ `gpt-oss-120b` as the target model **does not fit on this machine today** (see
-§8.1 below — 59 GiB of weights with 65 GiB of VRAM leaves too little room for the KV cache) — it is an option
-for AFTER the upgrade to four cards, not now.
+⚠️ **The draft model must have the same tokenizer as the main one.** An `eagle3-gpt-oss`
+draft works with `gpt-oss` targets (e.g. `gpt-oss-20b`, or `gpt-oss-120b` on systems with ≥80 GB VRAM),
+**not with Qwen or Bielik**. For a Qwen target (e.g. 14B or 32B), use a Qwen 0.5B/0.6B/1.5B draft from
+the same generation.
 
 ```bash
 pkill -f llama-server; sleep 2
-export HIP_VISIBLE_DEVICES=0,1
 
 $LB/llama-server -m $OSS20 \
   -md $DRAFT \
@@ -366,7 +364,7 @@ sleep 30
 | `--spec-draft-n-min 1` | minimum |
 | **`--spec-draft-p-min 0.75`** | draft only when the draft is confident ≥ 0.75 |
 
-⚠️ **The old flags `--draft-max` / `--draft-min` were REMOVED** in this version.
+⚠️ **The old flags `--draft-max` / `--draft-min` were REMOVED** in modern `llama.cpp`.
 Use `--spec-draft-n-max` / `--spec-draft-n-min`. If you see a tutorial with the old ones —
 it is out of date.
 
@@ -434,7 +432,7 @@ The draft model keeps **its own weights and its own KV cache**. With tight memor
 1. it takes room from the main model → smaller context,
 2. with low acceptance it **slows things down** (you pay for the draft and gain nothing).
 
-**Always measure both configurations.** 849 MB is cheap, but not free.
+**Always measure both configurations.** Even a small (~1 GB) draft model is cheap, but not free.
 
 ---
 
@@ -513,9 +511,8 @@ if __name__ == "__main__":
         print(f"turn={tura} errors={bledy}  → {'LARGE' if url == DUZY else 'small'}  ({powod})")
 PYEOF
 
-# Run both servers at once - both fit in 65 GB
+# Run both servers at once (size the pair to your VRAM budget: e.g. 7B+14B on 24 GB, or 20B+32B on 64 GB)
 pkill -f llama-server; sleep 2
-export HIP_VISIBLE_DEVICES=0,1
 
 $LB/llama-server -m $OSS20 -md $DRAFT -ngl 999 -ngld 999 -c 16384 \
   --spec-draft-n-max 5 --cache-reuse 256 \
@@ -546,9 +543,9 @@ your language and domain.
 The "K" quantization uses an **importance matrix** (*importance matrix*): which weights matter,
 and which can be rounded more aggressively. The matrix is computed from **calibration text**.
 
-⭐ **Public quants are calibrated on English.** You read Polish invoices.
-**Calibration on Polish accounting text gives a measurably better model at the same
-size.**
+⭐ **Public quants are calibrated mostly on English.** If your workload involves non-English
+documents such as Polish invoices, contracts, or domain-specific code, **calibration on
+domain text gives a measurably better model at the same size.**
 
 ### 5.2 Build the calibration text
 
@@ -587,10 +584,9 @@ Ideally: drop in anonymized, real documents the agent will work with.
 
 ### 5.3 Compute the importance matrix
 
-⚠️ **`--in-file` is NOT the flag for calibration text** — checked with `--help`. That flag loads a **ready, earlier** `imatrix.gguf` matrix (for combining several runs), not raw text. The flag for text is `-f`/`--file` — the same one `llama-perplexity` uses elsewhere in this chapter.
+⚠️ **`--in-file` is NOT the flag for calibration text.** That flag loads an **existing** `imatrix.gguf` file (for merging multiple runs), not raw text. The flag for text is `-f`/`--file` — the same one `llama-perplexity` uses later in this chapter.
 
 ```bash
-export HIP_VISIBLE_DEVICES=0,1
 pkill -f llama-server; sleep 2
 
 $LB/llama-imatrix \
@@ -612,10 +608,10 @@ Start with `--chunks 50` to see that the process goes through.
 ```bash
 mkdir -p ~/models/wlasne
 
-# NOTE: llama-quantize works on a model of HIGHER precision.
-# You already have Qwen32 as Q4_K_M - you cannot make a better Q4 from it.
-# For a real experiment you need F16/BF16. Here I show the mechanics
-# on the example of Q4_K_M -> Q3_K_M (going down always works):
+# NOTE: llama-quantize works from a model of HIGHER precision.
+# If $QWEN32 is already Q4_K_M, you cannot produce a higher-quality Q4 from it.
+# For a real quality gain you need F16/BF16 source weights. Below is the exact workflow
+# demonstrated as Q4_K_M -> Q3_K_M (re-quantizing downward always works):
 
 $LB/llama-quantize \
   --imatrix $KURS/kalibracja/qwen32-pl.imatrix.gguf \
@@ -627,8 +623,8 @@ ls -lh ~/models/wlasne/
 ```
 
 💡 **To make your own `Q4_K_M` better than the public one**, download the `F16`
-(or `BF16`) version of the model and quantize from it. These are large files (32B in F16 ≈ 65 GB) — you have 1.5 TB,
-so you can.
+(or `BF16`) version of the model and quantize from it. These are large files (32B in F16 ≈ 65 GB;
+7B–11B in F16 ≈ 14–22 GB), so check free disk space first.
 
 ### 5.5 ⭐ Check that you did not break it — PPL as a quality gate
 
@@ -668,7 +664,7 @@ python3 $KURS/eval/uruchom.py
 ```
 
 ⭐ **PPL is a preliminary sieve. Your evaluation suite is the real measure.** A model may have
-a better PPL and be worse at extracting amounts — and the latter is what you are selling.
+a better PPL and be worse at extracting amounts — and the latter is what matters in production.
 
 ---
 
@@ -729,7 +725,6 @@ wc -l $KURS/lora/pelny.txt
 ### 6.3 Train
 
 ```bash
-export HIP_VISIBLE_DEVICES=0,1
 pkill -f llama-server; sleep 2
 
 $LB/llama-finetune \
@@ -788,10 +783,10 @@ $LB/llama-server -m $OSS20 -ngl 999 -c 32768 -np 4 ... &
 ⚠️ **Trap P50 (new): `-np` divides the context, it does not multiply performance.**
 For a single agent `-np 1` is **always better**: the whole context and the whole cache for it.
 
-### 7.2 MoE on CPU — a trick for `qwen3-next-80b`
+### 7.2 MoE on CPU — a trick for large MoE models (e.g. `qwen3-next-80b`)
 
-Your `qwen3-next-80b` is a MoE model (49.7 GB). The new flags let you **leave the expert
-weights on the CPU** and keep only the dense layers on the GPU:
+Large Mixture-of-Experts (MoE) models such as `qwen3-next-80b` (~50 GB in Q4) activate only a small fraction of their experts per token. `llama.cpp` flags let you **leave the expert
+weights on the CPU** and keep only the shared/dense layers on the GPU:
 
 ```bash
 # All MoE weights on the CPU
@@ -816,97 +811,102 @@ done
 
 ---
 
-## 8. Plan for four cards
+## 8. Scaling to multiple GPUs
 
-Cards 3 and 4 will give you **127.4 GiB of VRAM**. Plan for it now.
+Adding more GPUs expands your **VRAM pool** (for example from 24–32 GB to 48–128 GB across 2–4 cards). Before buying or provisioning extra cards, understand what multi-GPU actually changes.
 
-### 8.1 ⚠️ Four cards will NOT speed up a single query
+### 8.1 ⚠️ Multiple GPUs will NOT speed up a single query
 
-⭐ **This is the most important sentence in this section.** Measured on your machine: the second card did not
-speed up `gpt-oss-20b` (149.7 → 145.3 tok/s). The reason, from part 2 §5: decoding is
-limited by **memory bandwidth and sequentiality**, not by compute.
+⭐ **This is the most important sentence in this section.** Splitting a model that already fits on one GPU across two cards in layer mode typically produces **no single-stream speedup** — and can even be slightly slower (for example, ~150 → ~145 tok/s on a 20B model). The reason, from part 2 §5: decoding is limited by **memory bandwidth and sequentiality**, not by compute.
 
-**Four cards give CAPACITY:**
+**Multiple GPUs give CAPACITY and CONCURRENCY:**
 
-| Model | Weights | Fill of 4 cards |
+Example VRAM budget across a **128 GiB multi-GPU pool** (e.g. 4 × 32 GB or 2 × 64 GB):
+
+| Model | Weights | Fill of 128 GiB pool |
 | :-- | --: | --: |
-| `gpt-oss-120b` MXFP4 | 59.0 GiB | 46% ✅ — **the one that does not work today** |
+| `gpt-oss-120b` MXFP4 | 59.0 GiB | 46% ✅ — comfortable with large KV cache |
 | Qwen3.5-122B-A10B Q4 | ~65 GiB | 51% ✅ |
 | Qwen3-235B-A22B UD-Q3 | ~97 GiB | 76% ⚠️ |
 | GLM-4.5-Air Q8 | ~102 GiB | 80% ⚠️ too tight |
 
-⚠️ **A rule from the `gpt-oss-120b` failure: do not plan for VRAM fill above ~80% from the weights
-alone.** With 7% headroom the model loads, but **does not compute on the GPU** — the compute buffer
-ends up in host memory.
+⚠️ **The 80% headroom rule: do not plan for VRAM fill above ~80% from weights alone.**
+For instance, loading a 59 GiB model onto a 64 GiB pool leaves only ~7% headroom — the model loads,
+but **the KV cache and compute buffers spill into host RAM**, collapsing GPU throughput.
 
-### 8.2 ⛔ P2P must stay disabled
+### 8.2 Multi-GPU interconnects and P2P caveats
 
-**Trap P4** (a hardware pitfall of the reference rig): on a 4 × R9700 configuration, P2P transfers **hang the whole
-host** (ROCm #11348), under both llama.cpp and vLLM.
+In `llama.cpp`, `--split-mode layer` passes activations sequentially from card to card over PCIe, so PCIe bandwidth rarely bottlenecks single-user generation. Tensor parallelism (used in engines like `vLLM` for concurrent batches) relies heavily on GPU-to-GPU communication (`NCCL` / `RCCL`).
 
-```bash
-# MANDATORY with four cards
-export NCCL_P2P_DISABLE=1
-export NCCL_PROTO=Simple
-# GGML_CUDA_P2P: DO NOT SET
-
-grep NCCL $LLMEDU/rig-env.sh    # both lines are already in rig-env.sh (multi-GPU ROCm only)
-```
+> **AMD ROCm note (Pitfall P4):** On multi-GPU AMD ROCm workstations without xGMI (including multi-card RDNA4 setups), GPU-to-GPU P2P transfers can **hang the entire host** (`ROCm #11348`) under both `llama.cpp` and `vLLM`. Keep P2P disabled in your environment:
+>
+> ```bash
+> # Required on affected multi-GPU AMD ROCm setups
+> export NCCL_P2P_DISABLE=1
+> export NCCL_PROTO=Simple
+> # Do NOT set GGML_CUDA_P2P
+>
+> grep NCCL $LLMEDU/rig-env.sh    # check whether rig-env.sh already sets these
+> ```
 
 ### 8.3 Two architectures to choose from
 
-**Option A: one large model on four cards**
+**Option A: one large model split across all GPUs**
 
 ```bash
-export HIP_VISIBLE_DEVICES=0,1,2,3   # AFTER remapping via amd-smi list!
+# Pin the GPUs to use (use HIP_VISIBLE_DEVICES on AMD ROCm)
+CUDA_VISIBLE_DEVICES=0,1,2,3 \
 $LB/llama-server -m ~/models/gpt-oss-120b/gpt-oss-120b-MXFP4.gguf \
   -ngl 999 --split-mode layer -ts 1,1,1,1 \
   -c 32768 --cache-reuse 256 \
   --host 127.0.0.1 --port 8081 --no-warmup &
 ```
 
-🔧 **`-ts 1,1,1,1`** are **proportions**, not gigabytes. `--split-mode row` is deprecated —
-use `layer`.
+🔧 **`-ts 1,1,1,1`** are **proportions** (e.g. `1,1` for two equal GPUs, or `2,1` for 24 GB + 12 GB), not gigabytes. `--split-mode row` is deprecated — use `layer`.
 
-**Option B: ⭐ two models on two cards each — my recommendation for an agent**
+**Option B: ⭐ separate models pinned to separate GPUs — recommended for agents**
 
 ```bash
-# Small + draft on cards 0,1
-HIP_VISIBLE_DEVICES=0,1 $LB/llama-server -m $OSS20 -md $DRAFT \
+# Small + draft on GPU 0 (or 0,1 on a 4-GPU rig)
+CUDA_VISIBLE_DEVICES=0,1 $LB/llama-server -m $OSS20 -md $DRAFT \
   -ngl 999 -ngld 999 -c 32768 --spec-draft-n-max 5 --cache-reuse 256 \
   --port 8081 --host 127.0.0.1 --no-warmup &
 
-# Large on cards 2,3
-HIP_VISIBLE_DEVICES=2,3 $LB/llama-server -m $QWEN32 \
+# Large model on GPU 1 (or 2,3 on a 4-GPU rig)
+# (On AMD ROCm, replace CUDA_VISIBLE_DEVICES with HIP_VISIBLE_DEVICES)
+CUDA_VISIBLE_DEVICES=2,3 $LB/llama-server -m $QWEN32 \
   -ngl 999 -c 32768 --cache-reuse 256 \
   --port 8082 --host 127.0.0.1 --no-warmup &
 ```
 
-⭐ **Option B is better for an agent.** The router (§4) gets **two hot servers** —
-no cold jumps, both caches kept. Option A only makes sense when you
-really need a model that does not fit on two cards.
+⭐ **Option B is usually better for an agent.** The router (§4) gets **two hot servers** —
+no cold swaps, both KV caches kept alive. Option A only makes sense when you
+genuinely need a single model too large to fit on a subset of your GPUs.
 
-### 8.4 After adding the cards — a mandatory checklist
+### 8.4 After adding GPUs — a commissioning checklist
 
 ```bash
-# 1. Are all four cards visible?
-lspci -d ::0300 | grep -c R9700          # expect 4 (+ the iGPU separately)
+# 1. Are all GPUs visible to the OS and driver?
+lspci -d ::0300
+nvidia-smi -L                 # NVIDIA
+# amd-smi list                # AMD ROCm
 
-# 2. P13: REMAP THE INDICES - the numbering has changed!
-amd-smi list
+# 2. Pitfall P13: check GPU indices — adding cards (or an active iGPU) shifts numbering!
+# Verify exact indices with nvidia-smi -L or amd-smi list before pinning devices.
 
-# 3. P15: link width on the PARENT port, not on the card
+# 3. Pitfall P15: check PCIe link width on each GPU and its parent bridge
 for BDF in $(lspci -d ::0300 | cut -d' ' -f1); do
-  echo "=== $BDF"; sudo lspci -s $BDF -vv 2>/dev/null | grep -E 'LnkSta:' 
+  echo "=== $BDF"; sudo lspci -s $BDF -vv 2>/dev/null | grep -E 'LnkSta:'
 done
 
-# 4. Power limit on ALL four
-rocm-smi --showpower
+# 4. Check power limits and thermals on ALL cards
+nvidia-smi --query-gpu=index,name,power.limit,temperature.gpu --format=csv
+# rocm-smi --showpower        # AMD ROCm
 
-# 5. AER = zero
+# 5. PCIe AER errors = zero
 sudo dmesg | grep -ci aer || echo "0 AER errors ✅"
 
-# 6. Baseline measurement from scratch
+# 6. Re-run baseline measurements from scratch
 $KURS/bench-wszystko.sh
 ```
 
@@ -919,14 +919,14 @@ $KURS/bench-wszystko.sh
 | # | Lever | Gain | Effort | Risk |
 | --: | :-- | :-- | :-- | :-- |
 | **1** | **`--cache-reuse` + frozen prompt** | ⭐⭐⭐⭐⭐ | low | none |
-| **2** | **speculative decoding** (you have a draft!) | ⭐⭐⭐⭐ | low | no quality risk |
-| **3** | 210 W power limit (you already have it) | — | — | — |
+| **2** | **speculative decoding** (with matching draft) | ⭐⭐⭐⭐ | low | no quality risk |
+| **3** | GPU power & thermal limit (prevent throttling) | stability | low | none |
 | 4 | `--cache-type-k/v q8_0` | ⭐⭐⭐ | low | minimal loss |
 | 5 | model routing | ⭐⭐⭐ | medium | P48: cold cache |
 | 6 | fewer turns (better harness/prompt) | ⭐⭐⭐⭐ | medium | none |
 | 7 | your own quantization | ⭐⭐ | high | P49: wrong measurement |
 | 8 | LoRA | ⭐⭐ | high | may not help |
-| 9 | 4 cards | capacity | high | P4, P13 |
+| 9 | multi-GPU scaling | capacity | high | P4, P13 |
 | 10 | a different engine (vLLM) | ⭐⭐⭐ | **high** | part 9 |
 
 ### 9.1 Measure everything together
@@ -935,7 +935,6 @@ $KURS/bench-wszystko.sh
 # Target configuration
 pkill -f llama-server; sleep 2
 source $LLMEDU/rig-env.sh
-export HIP_VISIBLE_DEVICES=0,1
 
 $LB/llama-server -m $OSS20 \
   -md $DRAFT -ngl 999 -ngld 999 \
@@ -969,7 +968,7 @@ grep -E 'median|time in model' $AGENT/pomiar-koncowy.txt
    compute the `imatrix` on Polish accounting text, quantize and compare
    with the public `Q4_K_M`. **Measure PPL and the evaluation suite.**
 5. **Endurance test.** Run the agent on 50 tasks in a row. Watch VRAM
-   (netdata), whether the cache is bloating and whether there is a leak. **This is the pre-production test.**
+   (`nvidia-smi` / `rocm-smi` / Netdata), whether the cache is bloating and whether there is a leak. **This is the pre-production test.**
 
 ---
 
@@ -985,7 +984,7 @@ grep -E 'median|time in model' $AGENT/pomiar-koncowy.txt
 - [ ] Why must PPL be measured on a different text than the calibration one?
 - [ ] When will LoRA not help, and what should you use instead?
 - [ ] Why is `-np 1` better for a single agent?
-- [ ] What will four cards give, and what will they not give?
+- [ ] What does adding more GPUs give you, and what does it NOT give you?
 
 ## New traps
 
@@ -999,6 +998,6 @@ grep -E 'median|time in model' $AGENT/pomiar-koncowy.txt
 
 ---
 
-**Next part: `09-TOOL-LANDSCAPE.md`** — a catalogue of open-source tools: alternative
-engines (vLLM, SGLang, ExLlama), interfaces, vector databases, agent frameworks. What is
-what, what works on RDNA4 and what not to take.
+**Next part: [09-TOOL-LANDSCAPE.md](09-TOOL-LANDSCAPE.md)** — a catalogue of open-source tools: alternative
+engines (vLLM, SGLang, ExLlama), interfaces, vector databases, and agent frameworks — what each
+tool does, how platform support compares (CUDA, ROCm, Metal), and what to skip.

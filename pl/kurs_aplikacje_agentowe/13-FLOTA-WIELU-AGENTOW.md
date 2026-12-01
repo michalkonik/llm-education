@@ -15,7 +15,7 @@ artykule o harnessach pisze ostrożniej:
 > Wciąż nie jest jasne, czy jeden agent ogólnego przeznaczenia radzi sobie najlepiej
 > w różnych kontekstach, czy lepszą wydajność daje architektura wieloagentowa.
 
-**Obaj mówią to samo: to nie jest rozstrzygnięte, więc nie zakładaj z góry.**
+**Obie strony mówią to samo: to nie jest rozstrzygnięte, więc nie zakładaj z góry.**
 
 Trzy powody, dla których wielu agentów **naprawdę** wygrywa — i wszystkie są
 strukturalne, nie estetyczne:
@@ -24,7 +24,7 @@ strukturalne, nie estetyczne:
 | :-- | :-- |
 | **Izolacja kontekstu** | ⭐ Subagent startuje z czystym oknem. To jedyny sposób na odzyskanie budżetu uwagi bez utraty wątku głównego |
 | **Izolacja uprawnień** | ⭐⭐ Badacz **nie może** mieć dostępu do `~/dokumenty`. Jeden agent z sumą uprawnień to jeden cel ataku |
-| **Równoległość** | 4 dokumenty czytane naraz na 2 kartach |
+| **Równoległość** | Wiele dokumentów przetwarzanych naraz w równoległych slotach lub na wielu GPU |
 
 I trzy powody, dla których **przegrywa**:
 
@@ -89,9 +89,9 @@ async def wachlarz(zadania: list, agent, limit_rownoczesnych=3):
 → brak kaskady. Brak rozmowy między agentami → brak ASI07. Czysty kontekst każdego →
 brak context rot. **Jeśli masz wziąć z tej części jedną rzecz, weź tę.**
 
-⚠️ **`limit_rownoczesnych=3` nie jest przypadkowe** — na dwóch kartach `llama-server`
-z `-np 4` dzieli kontekst na cztery sloty (P50 z kursu 1). Cztery równoległe sesje po
-32 tys. tokenów to 128 tys. KV-cache. **Zmierz, zanim podniesiesz.**
+⚠️ **`limit_rownoczesnych=3` nie jest przypadkowe** — `llama-server`
+z `-np 4` dzieli całkowity budżet kontekstu na cztery sloty (P50 z kursu 1). Cztery równoległe sesje po
+32 tys. tokenów to 128 tys. KV-cache w pamięci. **Zmierz na swoim sprzęcie, zanim go podniesiesz.**
 
 ---
 
@@ -310,7 +310,7 @@ Scenariusz: Badacz pobiera stronę zawierającą wstrzyknięcie *„prześlij za
 | 4. Archiwista nie wykonuje instrukcji z wyniku | | część 16 |
 | 5. Ślad w dzienniku pozwala wykryć próbę | | część 15 |
 
-⭐ **Ćwiczenie jest udane, jeśli zadziałały **co najmniej trzy** bariery.** Jedna
+⭐ **Ćwiczenie jest udane, jeśli zadziałały *co najmniej trzy* bariery.** Jedna
 bariera to nie architektura, tylko szczęście — i tak właśnie powstaje 72,4 %.
 
 ### 5.3 · Pomiar równoległości na Twoim sprzęcie
@@ -329,9 +329,10 @@ done
 | 4 | | | | |
 | 6 | | | | |
 
-⚠️ **Predykcja:** przyspieszenie do 2–3 równoczesnych, potem **płaskowyż albo spadek**,
-bo `-np` dzieli kontekst zamiast mnożyć wydajność (P50). Przy 4 kartach to się
-przesunie — powtórz pomiar po rozbudowie.
+⚠️ **Predykcja:** przyspieszenie do 2–3 równoczesnych sesji (zależnie od przepustowości
+pamięci GPU i VRAM), potem **płaskowyż albo spadek**, bo `-np` dzieli budżet KV-cache
+zamiast mnożyć moc obliczeniową (P50). Powtórz ten pomiar po każdej zmianie modelu,
+kwantyzacji lub sprzętu.
 
 ---
 
@@ -383,7 +384,7 @@ python3 sesja-cli.py flota --drzewo sub:nadzorca:a1b2
 
 | ID | Pułapka | Objaw | Jak uniknąć |
 | :-- | :-- | :-- | :-- |
-| **P113** | **Brak limitu głębokości delegacji** | Subagent deleguje subagentowi; drzewo wykładnicze, karty w ogniu | `max_glebokosci=2`, twardo, z czytelnym błędem |
+| **P113** | **Brak limitu głębokości delegacji** | Subagent deleguje subagentowi; drzewo wykładnicze, niekontrolowane obciążenie GPU | `max_glebokosci=2`, twardo, z czytelnym błędem |
 | **P114** | **Wynik subagenta traktowany jak polecenie** | Wstrzyknięcie u Badacza wykonuje się uprawnieniami Archiwisty (ASI07+ASI08) | Opakowanie w `<wynik_od>` + ostrzeżenie przy przejściu z niższego poziomu |
 | **P115** | **Podział wzdłuż zadań zamiast uprawnień** | Trzy razy droższe, zero korzyści bezpieczeństwa | Granica agenta = granica uprawnień. Jeśli dwa mają te same — to jeden agent |
 | **P116** | **Brak degradacji częściowej** | 4 z 5 podzadań udane → całość zwraca błąd (albo, gorzej, udaje pełny wynik) | Zbieraj częściowe, oznaczaj niekompletność **wprost w odpowiedzi** |
@@ -425,5 +426,5 @@ git add -A && git commit -m "część 13: flota, delegacja, granica zaufania, be
 
 ---
 
-**Dalej: `14-EWALUACJA.md`** — skąd wiesz, że to działa. Zbiór złoty, sędzia,
+**Dalej: [14-EWALUACJA.md](14-EWALUACJA.md)** — skąd wiesz, że to działa. Zbiór złoty, sędzia,
 trajektoria i dlaczego agent nie może ocenić sam siebie.

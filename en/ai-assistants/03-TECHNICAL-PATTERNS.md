@@ -5,9 +5,9 @@ do. This file extracts what can be carried over: twenty technical patterns — w
 it works and how to do it yourself. Then an honest offline table, a reference architecture of a local assistant for
 Polish professionals, and a chapter on evaluation and security.
 
-What I do **not** repeat here: specific tools (search engines, sandboxes, voice, image) are in the
+What is **not** repeated here: specific tools (search engines, sandboxes, voice, image) are in the
 [building blocks of the harness overview](../agent-harnesses/02-BUILDING-BLOCKS.md), and the "Opus plans, local agents execute" pattern
-on my hardware (4× R9700, DeepSeek-V4-Flash, 4 slots of 131k, ~13.6 tok/s per agent) in
+on a reference multi-GPU workstation (4× R9700, DeepSeek-V4-Flash, 4 slots of 131k, ~13.6 tok/s per agent) is in
 [03-ARCHITECTURE.md](../agent-harnesses/03-ARCHITECTURE.md). Law and hardware prices:
 [04-POLAND-AND-SOVEREIGNTY.md](04-POLAND-AND-SOVEREIGNTY.md). Sources: [SOURCES.md](SOURCES.md).
 
@@ -99,8 +99,8 @@ summarizes old events, keeping the goal, progress and task list — the cost of 
 of tasks solved *(project data)* ([OpenHands](https://openhands.dev/blog/openhands-context-condensensation-for-more-efficient-ai-agents)).
 
 **Why it works.** An agent reads far more than it writes. In the cloud a cache read is ~10× cheaper; locally the difference
-is in **time**: my rig reads a prompt at ~1,186 tok/s, so 50k tokens without cache is ~40 s to the first token
-([03-ARCHITECTURE](../agent-harnesses/03-ARCHITECTURE.md#1-resources-what-you-really-have)).
+is in **time**: on the reference workstation, prompt prefill runs at ~1,186 tok/s, so 50k tokens without cache is ~40 s to the first token
+([03-ARCHITECTURE](../agent-harnesses/03-ARCHITECTURE.md#1-reference-hardware-and-capacity-limits)).
 
 **Your setup.** The date and variable data in the user message, not in the system prompt. A fixed tool list for the whole
 session — you "disable" with a grammar or validation. The same session to the same llama-server slot (Manus routes by
@@ -139,7 +139,7 @@ payment and sending a message. In addition an injection classifier in parallel w
 **Why it works.** The critic is cheap, and cutting it off from the page content closes the main attack channel. Origin sets
 limit the damage even after the agent is hijacked.
 
-**Your setup.** The critic is a small model on the CPU (for me `gpt-oss-20b-cpu`): input `{goal, action, domain, action_class}`,
+**Your setup.** The critic is a small model on the CPU (e.g., `gpt-oss-20b-cpu`): input `{goal, action, domain, action_class}`,
 output `{approval, reason}`. Origin sets in the task configuration ("ISAP and SAOS — read; court portal — write after
 approval"). Confirmation triggers in code, not in the model.
 
@@ -332,7 +332,7 @@ Apple ID account within half a day; the company rewrote the channel three times 
 (the same goes for Telegram in the [building blocks](../agent-harnesses/02-BUILDING-BLOCKS.md#notifications-and-channels)). A professional's
 channel is a web app on the office network, e-mail through the law firm's server (the "cc the assistant" pattern),
 a Word plugin — that is where Spellbook and Noxtua live ([Spellbook](https://www.spellbook.com/press), [Noxtua](https://www.noxtua.com/))
-— and Matrix on your own server. My personal assistant may use Telegram for non-sensitive matters. Course:
+— and Matrix on your own server. A personal assistant may use Telegram for non-sensitive matters. Course:
 [course 2, part 12](../course_agentic_apps/12-CHANNELS-INTERFACES.md).
 
 ### 2.13. Voice
@@ -348,7 +348,7 @@ of medical recordings and **never pastes a raw transcript into the documentation
 
 **Why it works.** A doctor and an advocate speak faster than they write; a recording is the richest source of facts.
 
-**Your setup.** An STT → LLM → TTS cascade — I did not find local speech-to-speech in Polish on AMD in October 2026
+**Your setup.** An STT → LLM → TTS cascade — no mature local speech-to-speech stack in Polish on AMD was available in October 2026
 ([03-ARCHITECTURE, U4](../agent-harnesses/03-ARCHITECTURE.md#u4--voice-conversation-in-polish),
 [building blocks](../agent-harnesses/02-BUILDING-BLOCKS.md#voice)). The transcript is an intermediate product: the LLM writes the note, every sentence
 points to a fragment of the recording (2.14). Build a test of Polish drug names and legal terms before you sell this to anyone.
@@ -390,7 +390,7 @@ and parallel slots — and the result is a spreadsheet the professional uses any
 
 **Your setup.** A queue of cells limited to 4 slots, ordered "document by document": in one slot the document as a
 fixed prefix and the following questions, so the cache reads it once. A cell = JSON `{answer, quote, page, confidence}`
-validated in code, export to XLSX with links to PDF pages. I have **not measured** throughput on my rig — a good
+validated in code, export to XLSX with links to PDF pages. End-to-end throughput was **not benchmarked** on the reference workstation — a good
 first measurement.
 
 ### 2.16. Procedures in natural language
@@ -420,7 +420,7 @@ in a row on the same task.
 fell in retail to ~25% at pass^8, 60% down from pass^1 ([Sierra](https://sierra.ai/blog/benchmarking-ai-agents)).
 
 **Why it works.** A professional needs predictability more than peak quality. DeepSeek-V4-Flash on
-my hard set scores 92/93, but repeatability only 83 ([03-ARCHITECTURE](../agent-harnesses/03-ARCHITECTURE.md#fully-local-mode)).
+the reference hard benchmark scores 92/93, but repeatability is only 83 ([03-ARCHITECTURE](../agent-harnesses/03-ARCHITECTURE.md#fully-local-mode)).
 
 **Your setup.** A client simulator on a local model with personas per profession, run at night: k = 8 runs per
 task, a pass^1 and pass^8 report. Locally, night-time compute is almost free.
@@ -445,7 +445,7 @@ largest one. Your own weights are also sovereignty.
 
 **Your setup.** First prompts and DSPy with Opus as the teacher
 ([building blocks](../agent-harnesses/02-BUILDING-BLOCKS.md#tool-call-reliability-and-prompt-tuning)), then fine-tuning
-a **smaller** model (Bielik-11B, Qwen 27B) for a single task. You will not fine-tune the 284-billion-parameter DeepSeek on 4× R9700.
+a **smaller** model (Bielik-11B, Qwen 27B) for a single task. Fine-tuning a 284-billion-parameter DeepSeek model will not fit on a 128 GB workstation.
 Two rules from other people's mistakes: disclose the base model (Cursor) and do not train on client data without consent (Harvey makes
 an argument of it).
 
@@ -511,7 +511,7 @@ when part of the execution is local. Details in [01-PROFILES.md](01-PROFILES.md)
 | [OpenEvidence](01-PROFILES.md#12-openevidence) | closed | No | nothing | local RAG over Polish society guidelines, ChPL (Charakterystyka Produktu Leczniczego, Summary of Product Characteristics) and AOTMiT recommendations |
 | [browser-use](01-PROFILES.md#13-browser-use) | open (MIT) | Partially | a library with a local endpoint; intranet pages | the internet requires a network; BU 2.0, "stealth" browsers and V3 / V4 agents are cloud-only; small models break action schemas |
 | [Noxtua](01-PROFILES.md#14-noxtua) | closed | No | the Word and Outlook plugins are clients; models in a sovereign EU cloud (DE, CH) | "sovereignty" here means an EU cloud, not the desk — an open model + RAG over ISAP and SAOS |
-| [Perplexity](01-PROFILES.md#15-perplexity) | closed | Partially (Portable Computer only; the rest of the product is cloud) | a local 27B model, harness and sandbox on the desk (see the profile); Comet executes actions locally but reasons on servers | requires Nvidia (Apple Silicon and AMD unsupported); I did not verify offline operation; fresh search offline is impossible |
+| [Perplexity](01-PROFILES.md#15-perplexity) | closed | Partially (Portable Computer only; the rest of the product is cloud) | a local 27B model, harness and sandbox on the desk (see the profile); Comet executes actions locally but reasons on servers | requires Nvidia (Apple Silicon and AMD unsupported); fully offline operation unverified; fresh search offline is impossible |
 
 Sources of the rows: the profiles in [01-PROFILES.md](01-PROFILES.md); Codex — [Decrypt](https://decrypt.co/379584/openai-ai-agents-computers-devday-2026-everything-announced);
 Gemini Spark outside the EEA — [Google](https://support.google.com/gemini/answer/16596215); Cursor — [data](https://cursor.com/data-use);
@@ -524,7 +524,7 @@ an assistant that works on the desk** — section 4 fills that gap.
 
 | Function | Local replacement (open) | What is weak offline |
 |---|---|---|
-| LLM | my rig: DeepSeek-V4-Flash (text only); for the desk: Qwen3.6-27B, Gemma-4-31B, gpt-oss-120b; Bielik-11B-v3 for Polish style | the best open model on PLCC: 89.83 versus 92–97 for closed ones (8 October 2026); swapping Opus for a small model cost 25–39 pp in OpenJarvis |
+| LLM | multi-GPU lab: DeepSeek-V4-Flash (text only); for the desk: Qwen3.6-27B, Gemma-4-31B, gpt-oss-120b; Bielik-11B-v3 for Polish style | the best open model on PLCC: 89.83 versus 92–97 for closed ones (8 October 2026); swapping Opus for a small model cost 25–39 pp in OpenJarvis |
 | Embeddings and RAG | llama-swap serves embeddings; SQLite + BM25 + reranking ([course 1, part 4](../course_local_models/04-MEMORY-RAG-AND-CONTEXT.md)); FTS5 as in Hermes; Cognee without a cloud key | the best provision retrieval on bar-exam questions: 72.3% top-1 (BM25: 61.7%) |
 | STT | whisper.cpp large-v3 (WER 4.74% FLEURS-pl), Parakeet-TDT-0.6B-v3 on CPU (7.31%), faster-whisper | Polish medical vocabulary and a microphone in the consulting room — unverified |
 | TTS | Piper pl_PL (CPU, robotic), Chatterbox Multilingual V3 (MIT, watermark), VoxCPM2 | the quality of Polish TTS; Kokoro is EN only; no local speech-to-speech in Polish on AMD |
@@ -608,7 +608,7 @@ OFFICE (local network)                                               | INTERNET
 ### Hardware size
 
 Prices, availability and measurements of the boxes: [04-POLAND-AND-SOVEREIGNTY.md](04-POLAND-AND-SOVEREIGNTY.md). Here only what must
-fit in memory — my estimate from weight sizes, not a measurement:
+fit in memory — estimated from weight sizes, not benchmarked:
 
 | Memory class | What fits | For whom |
 |---|---|---|
@@ -621,10 +621,10 @@ Two hard rules: **for agents at least Q4** — in PolAgentBench Bielik-11B-v3, B
 with a commercial license** — the PLLuM "-nc" models drop out. Sizes: [gpt-oss-20b](https://huggingface.co/openai/gpt-oss-20b),
 [Bielik-11B-v3](https://huggingface.co/speakleash/Bielik-11B-v3.0-Instruct), [building blocks: image](../agent-harnesses/02-BUILDING-BLOCKS.md#vision).
 
-### Variant on my rig
+### Reference multi-GPU lab layout (128 GB VRAM)
 
-4× R9700, DeepSeek-V4-Flash at 3 bits (104.2 GB), `--parallel 4` at 131k each, ~1.4 GB of free VRAM per card
-([03-ARCHITECTURE](../agent-harnesses/03-ARCHITECTURE.md#1-resources-what-you-really-have)). The model is **text-only**,
+Example workstation: 4× 32 GB GPUs (e.g., R9700), DeepSeek-V4-Flash at 3 bits (104.2 GB), `--parallel 4` at 131k each, ~1.4 GB of free VRAM per card
+([03-ARCHITECTURE](../agent-harnesses/03-ARCHITECTURE.md#1-reference-hardware-and-capacity-limits)). The model is **text-only**,
 so everything "sensory" goes alongside:
 
 | Resource | Role |
@@ -729,7 +729,7 @@ model completed 20.6%, because agents "lose constraints, guess instead of asking
 Every task has an input, an expected result, required citations and a hidden run specification (2.16). You measure pass^1
 and pass^8 (2.17), and in production — like Spellbook — the **share of accepted suggestions**
 ([LawNext](https://www.lawnext.com/2025/08/spellbook-becomes-one-of-the-first-legal-ai-platforms-to-launch-gpt-5.html)).
-Harvey has its own BigLaw Bench; I did not find a Polish equivalent for law firms. Tools:
+Harvey has its own BigLaw Bench; no public Polish equivalent for law firms was found. Tools:
 [building blocks](../agent-harnesses/02-BUILDING-BLOCKS.md#observability-and-evaluation), [course 2, part 14](../course_agentic_apps/14-EVALUATION.md).
 
 ### Event log
@@ -739,7 +739,7 @@ Harvey has its own BigLaw Bench; I did not find a Polish equivalent for law firm
 Manus Browser Operator logs every action ([Manus](https://manus.im/blog/manus-browser-operator)). In *Amazon v. Perplexity*
 the agent's logs became evidence
 ([ComplexDiscovery](https://complexdiscovery.com/ninth-circuit-vacates-amazon-injunction-ai-agent-logs-emerge-as-ediscovery-issue/);
-I know only the title).
+headline reference only).
 
 **Your setup.**
 - An append-only log: who, when, model and version, tool, citation, who approved.
@@ -750,4 +750,4 @@ I know only the title).
   the log plus the golden set is exactly that measurement.
 - Course: [course 2, part 15](../course_agentic_apps/15-OBSERVABILITY.md).
 
-This is not legal advice — I discuss the regulations and professional obligations in [04-POLAND-AND-SOVEREIGNTY.md](04-POLAND-AND-SOVEREIGNTY.md).
+This is not legal advice — regulations and professional obligations are discussed in [04-POLAND-AND-SOVEREIGNTY.md](04-POLAND-AND-SOVEREIGNTY.md).

@@ -6,7 +6,7 @@
 > **widzi skan faktury**, **słucha, jak dyktujesz**, i **odpowiada głosem** — to jest
 > narzędzie pracy. Wszystko w tym rozdziale działa **całkowicie offline** na Twoim żelazie.
 >
-> Zaczynamy nisko: każda modalność to osobny model, osobny plik, osobne polecenie. Najpierw
+> Ten rozdział buduje całość od podstaw: każda modalność to osobny model, osobny plik, osobne polecenie. Najpierw
 > zrozumiesz każdy kawałek, potem połączysz je w jedną pętlę.
 
 ```bash
@@ -20,94 +20,92 @@ source rig-env.sh
 
 | § | Temat | Narzędzie |
 | :-- | :-- | :-- |
-| [1](#1-co-masz-a-czego-brakuje) | **Inwentarz** | co jest na maszynie, co dokupić |
-| [2](#2-sprzęt--co-kupić-i-dlaczego) | **Sprzęt** | ⭐ lista zakupowa: mikrofon, kamera, głośnik |
+| [1](#1-wymagania-wstępne-i-inwentarz) | **Inwentarz** | co daje `llama.cpp`, co doinstalować lub dokupić |
+| [2](#2-sprzęt--co-kupić-i-dlaczego) | **Sprzęt** | ⭐ poradnik zakupowy: mikrofon, kamera, audio |
 | [3](#3-widzenie--model-który-czyta-obrazy) | **Widzenie** | `llama-mtmd-cli` + model VL |
-| [4](#4-słuchanie--whispercpp-od-zera) | **Słuchanie** | `whisper.cpp` zbudowany na ROCm |
+| [4](#4-słuchanie--whispercpp-od-zera) | **Słuchanie** | `whisper.cpp` zbudowany ze źródeł |
 | [5](#5-mówienie--dwie-drogi) | **Mówienie** | `llama-tts` vs Piper |
 | [6](#6-pełna-pętla-głosowa) | **Pętla głosowa** | mów → agent → słyszysz odpowiedź |
 | [7](#7-ćwiczenie--asystent-który-czyta-skany-faktur) | **Ćwiczenie** | skan → dane → głos |
 
 ---
 
-## 1. Co masz, a czego brakuje
+## 1. Wymagania wstępne i inwentarz
 
-Sprawdzone na Twojej maszynie 22 września 2026:
+Oto co masz już dostępne po zbudowaniu `llama.cpp` w części 1, a co dodasz w tym rozdziale:
 
-| Element | Stan | Uwaga |
+| Element | Skąd pochodzi | Rola |
 | :-- | :-- | :-- |
-| **`llama-mtmd-cli`** | ✅ **jest** | wizja + audio wejściowe, zbudowany |
-| **`llama-tts`** | ✅ **jest** | synteza mowy, zbudowany |
-| `libmtmd.so` | ✅ jest | biblioteka multimodalna |
-| `arecord` / `aplay` | ✅ jest | ALSA — nagrywanie i odtwarzanie |
-| `pw-cat` | ✅ jest | PipeWire — alternatywa dla ALSA |
-| **wejście audio** | ✅ **jest** | `card 3: ALC1220 Analog` (wejście liniowe/mikrofonowe płyty) |
-| **`whisper.cpp`** | ❌ **brak** | §4 — trzeba sklonować i zbudować |
-| **modele VL (`mmproj`)** | ❌ **brak** | §3 — trzeba pobrać |
-| kamera | ❌ brak `/dev/video*` | §2 — trzeba kupić |
-| `ffmpeg`, `sox` | ❌ brak | §4.1 — `apt install` |
-| Piper (TTS) | ❌ brak | §5.2 — opcjonalnie, ale polecam dla polskiego |
+| **`llama-mtmd-cli`** | zbudowany z `llama.cpp` (część 1) | CLI dla wizji i wejścia audio |
+| **`llama-tts`** | zbudowany z `llama.cpp` (część 1) | wbudowane CLI do syntezy mowy |
+| `libmtmd` | zbudowany z `llama.cpp` (część 1) | biblioteka multimodalna |
+| `arecord` / `aplay` / `pw-cat` | stos audio Linuksa (ALSA / PipeWire) | nagrywanie i odtwarzanie (na macOS: `sox` + `afplay`) |
+| **modele VL (`mmproj` + `.gguf`)** | pobranie w §3 | model wizyjno-językowy + projektor wizyjny |
+| **`whisper.cpp`** | kompilacja ze źródeł w §4 | lokalne rozpoznawanie mowy (STT) |
+| `ffmpeg`, `sox`, `v4l-utils` | instalacja w §4.1 | konwersja audio, detekcja ciszy, obsługa kamery |
+| Piper (TTS) | instalacja w §5.2 | opcjonalny, mocno polecany dla szybkiego TTS na CPU i polskich głosów |
+| Mikrofon / kamera | patrz §2 | opcjonalne przy testach na plikach; potrzebne do pętli głosowej na żywo |
 
-⚠️ **Pułapka P32 (nowa): iGPU jest teraz `GPU[2]`.**
-`rocm-smi` pokazuje trzy urządzenia: `GPU[0]` i `GPU[1]` to karty R9700 (34,2 GB każda),
-`GPU[2]` to **zintegrowana grafika z 2 GB**. Modele multimodalne są małe i **mogą omyłkowo
-wylądować na iGPU** — wtedy działają, ale 50× wolniej. To jest pułapka **P12** w nowym
-przebraniu. **Zawsze ustawiaj `HIP_VISIBLE_DEVICES=0,1`** dla zadań, które mają iść na karty:
+⚠️ **Pułapka P32 (nowa): zintegrowane GPU (iGPU) potrafi przejąć małe modele multimodalne.**
+**Uwaga AMD ROCm:** na systemach z dedykowanymi kartami GPU oraz zintegrowaną grafiką (np. procesor z wbudowanym iGPU) `rocm-smi` wyświetla iGPU obok kart dedykowanych (często z zaledwie ~512 MB–2 GB VRAM). Ponieważ modele multimodalne (Whisper, mniejsze modele VL, embeddingi) są niewielkie, środowisko uruchomieniowe może omyłkowo umieścić je na iGPU — nadal zadziałają, ale 20–50× wolniej (pułapka **P12** w nowym przebraniu).
+
+Jeśli Twój system udostępnia iGPU pod ROCm, przypnij indeksy dedykowanych kart raz w `$LLMEDU/rig-env.sh` (sprawdź indeksy przez `rocm-smi`, np. `0` lub `0,1`):
 
 ```bash
+# Tylko AMD ROCm (dostosuj indeksy do swoich dedykowanych GPU z `rocm-smi`):
 export HIP_VISIBLE_DEVICES=0,1
 echo 'export HIP_VISIBLE_DEVICES=0,1' >> $LLMEDU/rig-env.sh
 ```
 
-⚠️ **Sprawdź to po dołożeniu kart 3 i 4** — numeracja zmieni się znowu (pułapka **P13**).
+Sprawdź te indeksy ponownie po każdej zmianie konfiguracji kart (pułapka **P13**). Na kartach NVIDIA CUDA odpowiednikiem jest `CUDA_VISIBLE_DEVICES`. Po zapisaniu zmiennej w `rig-env.sh`, uruchomienie `source rig-env.sh` załatwia wybór GPU dla wszystkich poleceń w tym rozdziale.
 
 ---
 
 ## 2. Sprzęt — co kupić i dlaczego
 
-Masz wejście audio na płycie (`ALC1220`), ale **nie masz mikrofonu ani kamery**.
+Ćwiczenia z wizji, transkrypcji i syntezy mowy przejdziesz na przykładowych plikach z dysku bez kupowania żadnego sprzętu. Do uruchomienia pętli głosowej na żywo i przechwytywania z kamery wystarczy prosty zestaw słuchawkowy USB i opcjonalnie kamera UVC.
 
 ### 2.1 Mikrofon — najważniejszy zakup
 
-| Opcja | Cena | Dlaczego |
+| Opcja | Orientacyjna cena | Dlaczego |
 | :-- | --: | :-- |
-| ⭐ **USB mikrofon pojemnościowy** (Fifine K669B, Trust GXT 232) | 120–200 zł | **polecam na start.** USB = własna karta dźwiękowa, omija szum płyty. Wystarczający do dyktowania |
-| **Zestaw słuchawkowy USB** (Logitech H390, Jabra Evolve) | 150–350 zł | ⭐ **lepszy do pętli głosowej** — mikrofon przy ustach, brak echa ze głośników |
+| ⭐ **USB mikrofon pojemnościowy** (Fifine K669B, Trust GXT 232) | 120–200 zł | **polecany na start.** USB = własna karta dźwiękowa, omija szum płyty głównej. Wystarczający do dyktowania |
+| **Zestaw słuchawkowy USB** (Logitech H390, Jabra Evolve) | 150–350 zł | ⭐ **lepszy do pętli głosowej** — mikrofon przy ustach, brak echa z głośników |
 | Mikrofon XLR + interfejs (Rode PodMic + Focusrite) | 900–1500 zł | jakość studyjna; **przesada** do STT |
-| **Macierz mikrofonowa** (ReSpeaker 4-Mic Array, Anker PowerConf) | 350–700 zł | do sterowania głosem **z drugiego końca pokoju**; kupuj, gdy pętla głosowa już działa |
+| **Macierz mikrofonowa** (ReSpeaker 4-Mic Array, Anker PowerConf) | 350–700 zł | do sterowania głosem **z drugiego końca pokoju**; warto kupić, gdy pętla głosowa już działa |
 
 💡 **Kluczowa rada techniczna:** Whisper pracuje na **16 kHz mono**. Nie potrzebujesz
 mikrofonu studyjnego — potrzebujesz **czystego sygnału bez szumu tła**. Zestaw słuchawkowy
 USB za 200 zł da lepsze wyniki STT niż mikrofon pojemnościowy za 800 zł stojący metr od
-wentylatorów czterech kart grafiki. **A maszyna z wieloma kartami jest głośna.**
+głośnych wentylatorów chłodzenia GPU. **A stacje robocze z mocnymi lub wieloma kartami GPU są głośne pod ciągłym obciążeniem.**
 
-⚠️ **To jest realny problem, nie teoria.** Cztery karty R9700 pod obciążeniem to solidny
-szum. Mikrofon wszechkierunkowy na biurku nagra wentylatory i Whisper będzie halucynował.
-**Bierz zestaw słuchawkowy albo mikrofon kierunkowy.**
+⚠️ **To jest realny problem, nie teoria.** Stacje robocze z wieloma lub wydajnymi kartami GPU
+pod ciągłym obciążeniem generują stały szum wentylatorów. Mikrofon wszechkierunkowy na biurku
+nagra wentylatory i sprawi, że Whisper będzie halucynować. **Wybierz zestaw słuchawkowy albo mikrofon kierunkowy (kardioidalny).**
 
 ### 2.2 Kamera
 
-| Opcja | Cena | Do czego |
+| Opcja | Orientacyjna cena | Do czego |
 | :-- | --: | :-- |
-| ⭐ **Logitech C920 / C922** | 250–400 zł | **polecam.** 1080p, świetne wsparcie w Linuksie (UVC, zero sterowników) |
+| ⭐ **Logitech C920 / C922** | 250–400 zł | **polecana.** 1080p, świetne wsparcie w Linuksie (UVC, zero sterowników) |
 | Logitech Brio 4K | 700–900 zł | 4K — przydatne, jeśli kamera ma **czytać dokumenty** |
-| **Kamera dokumentowa / wizualizer** (IPEVO, Aver) | 600–1200 zł | ⭐ jeśli celem jest **skanowanie faktur na blacie** — ramię nad biurkiem, ostrość na papier |
+| **Kamera dokumentowa / wizualizer** (IPEVO, Aver) | 600–1200 zł | ⭐ jeśli celem jest **skanowanie dokumentów na blacie** — ramię nad biurkiem, ostrość na papier |
 | Kamera USB z autofokusem i makro | 200–300 zł | budżetowo do dokumentów |
 
-💡 **Do czytania faktur kamera dokumentowa bije webcam.** Webcam jest zoptymalizowany pod
-twarz w odległości 50 cm; dokument na biurku wychodzi krzywo i z odblaskami. Jeśli
-multimodalność ma służyć **księgowości**, kamera na ramieniu jest właściwym narzędziem.
+💡 **Do czytania papierowych dokumentów kamera dokumentowa bije webcam.** Webcam jest zoptymalizowany pod
+twarz w odległości 50 cm; kartka na biurku wychodzi krzywo i z odblaskami. Jeśli głównym zastosowaniem
+jest **skanowanie faktur lub dokumentów**, kamera na wysięgniku jest właściwym narzędziem.
 
 ⚠️ **Sprawdź obsługę UVC przed zakupem.** Kamera „UVC-compatible" działa w Linuksie bez
 sterowników. Wszystko inne to loteria.
 
 ### 2.3 Wyjście audio
 
-Masz wyjście na płycie. Wystarczy. Jeśli chcesz dedykowane:
+Wbudowane wyjście audio w komputerze (albo zestaw słuchawkowy USB) w zupełności wystarczy na start. Jeśli chcesz dedykowane głośniki lub słuchawki:
 
-| Opcja | Cena |
+| Opcja | Orientacyjna cena |
 | :-- | --: |
-| Głośniki USB / aktywne na jack | 100–300 zł |
+| Głośniki USB / aktywne na jack 3,5 mm | 100–300 zł |
 | DAC USB + słuchawki | 200–500 zł |
 
 ### 2.4 Minimalny zestaw startowy
@@ -119,8 +117,8 @@ Kamera Logitech C920                      ~300 zł
 RAZEM                                     ~470 zł
 ```
 
-To wystarczy, żeby przejść **cały ten rozdział**. Kamerę dokumentową i macierz mikrofonową
-dokupisz, gdy będziesz wiedział, że ich potrzebujesz.
+To wystarczy, żeby przejść **cały ten rozdział**. W kamerę dokumentową czy macierz mikrofonową
+warto inwestować dopiero, gdy będziesz wiedział, że ich potrzebujesz.
 
 ### 2.5 Sprawdź sprzęt po podłączeniu
 
@@ -128,8 +126,8 @@ dokupisz, gdy będziesz wiedział, że ich potrzebujesz.
 # Mikrofon widoczny?
 arecord -l
 
-# Nagraj 5 sekund testowo (podstaw wlasciwy numer karty)
-arecord -D plughw:3,0 -f S16_LE -r 16000 -c 1 -d 5 $KURS/test-mic.wav
+# Nagraj 5 sekund testowo (użyj default albo podstaw plughw:X,0 z arecord -l)
+arecord -D default -f S16_LE -r 16000 -c 1 -d 5 $KURS/test-mic.wav
 aplay $KURS/test-mic.wav
 
 # Kamera widoczna?
@@ -187,7 +185,7 @@ to część konkretnego modelu. **Pobieraj oba pliki z tego samego repozytorium.
 
 ### 3.2 Pobierz model wizyjny
 
-Dla polskiego + czytania dokumentów polecam **Qwen2.5-VL-7B**:
+Do wielojęzycznego tekstu i czytania dokumentów (w tym po polsku) świetnym wyborem domyślnym jest **Qwen2.5-VL-7B** (swobodnie mieści się przy 8 GB+ VRAM lub na Apple Silicon):
 
 ```bash
 mkdir -p ~/models/vl && cd ~/models/vl
@@ -229,10 +227,8 @@ psuje rozumienie obrazu drastycznie mocniej niż `Q4` na modelu językowym.
 mkdir -p $KURS/obrazy
 # Jesli masz kamere:
 #   sudo apt install -y fswebcam && fswebcam -r 1280x720 $KURS/obrazy/test.jpg
-# Albo skorzystaj z pliku, ktory juz masz (np. zdjecie plytki F43SG):
+# Albo skopiuj dowolny plik .jpg (zrzut ekranu, zdjecie paragonu lub strony tekstu) do $KURS/obrazy/test.jpg:
 ls $KURS/obrazy/ 2>/dev/null || echo "wrzuc jakis .jpg do $KURS/obrazy/"
-
-export HIP_VISIBLE_DEVICES=0,1
 
 $LB/llama-mtmd-cli \
   -m $VL --mmproj $VLMM \
@@ -276,8 +272,8 @@ done
 ⭐ **Zobacz, jak liczba tokenów rośnie z rozdzielczością.** To jest bezpośredni koszt —
 kontekstu, czasu i (w części 10, przy Claude) pieniędzy.
 
-💡 **Praktyczna reguła dla faktur:** skaluj długą krawędź do **1024–1280 px**. Poniżej
-Whisper... pardon, model VL przestaje czytać drobny druk; powyżej płacisz tokenami bez
+💡 **Praktyczna reguła dla faktur:** skaluj długą krawędź do **1024–1280 px**. Poniżej tej
+granicy model VL przestaje czytać drobny druk; powyżej płacisz tokenami bez
 zysku w trafności. **Zmierz to na własnych skanach** — to trzy minuty i oszczędza połowę
 kontekstu.
 
@@ -285,7 +281,6 @@ kontekstu.
 
 ```bash
 pkill -f llama-server; sleep 2
-export HIP_VISIBLE_DEVICES=0,1
 
 $LB/llama-server -m $VL --mmproj $VLMM \
   -ngl 999 -c 16384 \
@@ -366,8 +361,8 @@ PYEOF
 ```
 
 ⭐ **To jest gramatyka z części 3 nałożona na wizję z części 5.** Skan wchodzi, gwarantowany
-JSON wychodzi, a pole `czytelnosc` jest Twoim mechanizmem eskalacji. **To jest realny
-fragment produktu księgowego.**
+JSON wychodzi, a pole `czytelnosc` jest Twoim mechanizmem eskalacji. **To jest gotowy
+klocek produkcyjny do automatycznego przetwarzania dokumentów.**
 
 ---
 
@@ -386,24 +381,27 @@ sudo apt install -y ffmpeg sox libsox-fmt-all v4l-utils
 🔧 `ffmpeg` do konwersji formatów, `sox` do obróbki (normalizacja, wykrywanie ciszy),
 `v4l-utils` do kamery.
 
-### 4.2 Sklonuj i zbuduj na ROCm
+### 4.2 Sklonuj i zbuduj ze źródeł
 
-⚠️ **To te same flagi budowania z HIP, których użyłeś do llama.cpp** (część 1).
-**Nie zmieniaj ich**, inaczej wyjdzie budowa na CPU.
+Użyj tego samego backendu akceleracji, który wybrałeś przy budowaniu `llama.cpp` w części 1:
 
 ```bash
-cd ~
+mkdir -p "$NARZEDZIA" && cd "$NARZEDZIA"
 git clone https://github.com/ggml-org/whisper.cpp
 cd whisper.cpp
-git log -1 --format='%h %ad %s' --date=short   # zapisz commit!
+git log -1 --format='%h %ad %s' --date=short   # zanotuj hash commitu dla powtarzalności
 
-# Budowa z HIP dla gfx1201 (RDNA4)
-cmake -B build \
-  -DGGML_HIP=ON \
-  -DGPU_TARGETS=gfx1201 \
-  -DCMAKE_BUILD_TYPE=Release
+# Wybierz JEDNĄ konfigurację CMake dopasowaną do Twojego sprzętu:
+# 1. CPU (Linux/x86) lub Apple Silicon (Metal na macOS włącza się automatycznie):
+cmake -B build -DCMAKE_BUILD_TYPE=Release
 
-cmake --build build -j $(nproc)
+# 2. Karta NVIDIA (CUDA):
+# cmake -B build -DGGML_CUDA=1 -DCMAKE_BUILD_TYPE=Release
+
+# 3. Karta AMD (ROCm / HIP — podmień <twoja-arch> na cel GPU z rocminfo):
+# cmake -B build -DGGML_HIP=1 -DGPU_TARGETS=<twoja-arch> -DCMAKE_BUILD_TYPE=Release
+
+cmake --build build -j $(nproc 2>/dev/null || sysctl -n hw.ncpu)
 
 ls -la build/bin/
 ```
@@ -414,12 +412,12 @@ echo 'export WB=$NARZEDZIA/whisper.cpp/build/bin' >> $LLMEDU/rig-env.sh
 $WB/whisper-cli --help | head -20
 ```
 
-⚠️ **Jeśli budowa padnie na HIP** — sprawdź, czy `ROCM_PATH` jest ustawiony:
-```bash
-export ROCM_PATH=/opt/rocm
-export HIP_PATH=/opt/rocm
-```
-i powtórz `cmake`. Zapisz, co zadziałało, we własnych notatkach o maszynie — tak jak przy llama.cpp.
+> **Uwaga AMD ROCm:** jeśli budowanie z HIP nie znajduje pakietu ROCm, wyeksportuj ścieżki i powtórz `cmake`:
+> ```bash
+> export ROCM_PATH=/opt/rocm
+> export HIP_PATH=/opt/rocm
+> ```
+> Docelową architekturę swojej karty (`gfx...`) sprawdzisz poleceniem `rocminfo | grep -m1 'Name:.*gfx'`.
 
 ### 4.3 Pobierz model Whispera
 

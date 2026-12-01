@@ -7,27 +7,26 @@
 > co one robią pod spodem i co ukrywają.
 >
 > Ten rozdział to **katalog z oceną**, nie lista linków. Przy każdym narzędziu: co robi,
-> kiedy je wziąć, kiedy nie — i **czy zadziała na Twoim RDNA4**, bo to jest realne sito,
-> które odsiewa połowę ekosystemu.
+> kiedy je wziąć, kiedy nie — oraz **jak dobrze działa między platformami** (NVIDIA CUDA,
+> AMD ROCm, Apple Silicon i CPU), bo kompatybilność sprzętowa odsiewa znaczną część ekosystemu.
 
 ---
 
-## ⚠️ Zanim zaczniesz: Twoje żelazo to sito
+## ⚠️ Zanim zaczniesz: kompatybilność sprzętowa to sito
 
-Masz **Radeon AI PRO R9700, `gfx1201`, RDNA4, ROCm 7.2.4.** To jest architektura **nowa
-i niszowa**. Znaczna część ekosystemu AI zakłada NVIDIA/CUDA.
+Znaczna część ekosystemu AI open source wciąż zakłada w pierwszej kolejności **NVIDIA / CUDA**.
+Na **AMD ROCm** (zwłaszcza nowszych kartach RDNA4 / `gfx1201`) oraz **Apple Silicon** część
+narzędzi działa od razu, a część wymaga dodatkowej konfiguracji lub w ogóle nie rusza.
 
-**Trzy poziomy wsparcia, którymi oceniam każde narzędzie:**
+**Legenda kompatybilności w poniższych tabelach (na CUDA działa niemal wszystko; kolumna wyróżnia przenośność i gotowość na AMD ROCm):**
 
 | Oznaczenie | Znaczenie |
 | :-- | :-- |
-| ✅ **działa** | zbudujesz i uruchomisz bez heroizmu |
-| ⚠️ **z zachodem** | działa po łatkach / nieoficjalnym obrazie / kompilacji ze źródeł |
-| ❌ **nie na RDNA4** | wymaga CUDA albo nie ma wsparcia gfx1201 |
+| ✅ **przenośne** | działa sprawnie na CUDA, AMD ROCm, CPU lub Apple Silicon bez obejść |
+| ⚠️ **CUDA-first / zachód na ROCm** | gładko na NVIDII; na AMD ROCm / macOS może wymagać łatek, obrazów społeczności lub kompilacji ze źródeł |
+| ❌ **tylko CUDA** | wymaga NVIDIA CUDA; niedostępne na AMD ROCm ani Apple Silicon |
 
-⚠️ **To nie jest wada Twojego wyboru sprzętu.** Masz 65 GB VRAM za ułamek ceny
-odpowiednika NVIDII. Płacisz za to czasem na integrację. **Wiedz o tym, wybierając
-narzędzie.**
+💡 **Zasada ogólna:** sprawdź wsparcie dla swojego sprzętu *zanim* zainwestujesz weekend w integrację narzędzia.
 
 ---
 
@@ -42,7 +41,7 @@ narzędzie.**
 | [5](#5-bazy-wektorowe) | Bazy wektorowe |
 | [6](#6-embeddingi-i-reranking) | Embeddingi i reranking |
 | [7](#7-przetwarzanie-dokumentów-i-ocr) | ⭐ Przetwarzanie dokumentów i OCR |
-| [8](#8-mowa-stt-i-tts) | Mowa — STT i TTS |
+| [8](#8-mowa--stt-i-tts) | Mowa — STT i TTS |
 | [9](#9-frameworki-agentowe) | Frameworki agentowe |
 | [10](#10-gotowi-agenci-kodujący) | Gotowi agenci kodujący |
 | [11](#11-obserwowalność) | Obserwowalność |
@@ -55,16 +54,16 @@ narzędzie.**
 
 ## 1. Silniki inferencji
 
-To jest kategoria, o którą pytałeś wprost. `llama.cpp` to Twój start — oto reszta.
+`llama.cpp` to punkt wyjścia tego kursu — oto reszta krajobrazu silników inferencji.
 
 ### 1.1 Porównanie
 
-| Silnik | Format | RDNA4 | Mocna strona | Słaba strona |
+| Silnik | Format | Przenośność / ROCm | Mocna strona | Słaba strona |
 | :-- | :-- | :-- | :-- | :-- |
-| **llama.cpp** | GGUF | ✅ | ⭐ działa wszędzie, wszystkie kwantyzacje, gramatyki, spekulacja | niższa przepustowość przy wielu użytkownikach |
-| **vLLM** | safetensors, AWQ, GPTQ | ⚠️ | ⭐ **~2× przepustowość**, PagedAttention, ciągły batching | ciężki, trudny na gfx1201 |
+| **llama.cpp** | GGUF | ✅ | ⭐ działa wszędzie (CUDA, ROCm, Metal, CPU), wszystkie kwantyzacje, gramatyki, spekulacja | niższa przepustowość przy wielu równoległych użytkownikach |
+| **vLLM** | safetensors, AWQ, GPTQ | ⚠️ | ⭐ **~2× przepustowość**, PagedAttention, ciągły batching | ciężki; nowsze GPU AMD ROCm mogą wymagać łatanych obrazów |
 | **SGLang** | safetensors | ⚠️ | RadixAttention (świetny cache prefiksów), złożone przepływy | młodszy, mniej dokumentacji |
-| **ExLlamaV2 / V3** | EXL2, EXL3 | ❌ | najszybszy na pojedynczym GPU, świetne kwantyzacje | **tylko CUDA** |
+| **ExLlamaV2 / V3** | EXL2, EXL3 | ❌ | najszybszy na pojedynczym GPU NVIDIA, świetne kwantyzacje | **tylko CUDA** |
 | **TGI** (HuggingFace) | safetensors | ⚠️ | produkcyjny, dobry ekosystem | ciężki, Rust + Python |
 | **MLC-LLM** | własny | ⚠️ | kompiluje pod konkretny sprzęt, działa też na telefonach | egzotyczny łańcuch budowania |
 | **Ollama** | GGUF | ✅ | ⭐ najłatwiejszy start, biblioteka modeli | **własny llama.cpp** — patrz ostrzeżenie |
@@ -85,19 +84,18 @@ To jest kategoria, o którą pytałeś wprost. `llama.cpp` to Twój start — ot
 ⭐ **Kiedy vLLM wygrywa: WIELU RÓWNOLEGŁYCH UŻYTKOWNIKÓW.** Dla jednego agenta
 llama.cpp jest w zupełności wystarczający i **dużo prostszy**.
 
-⚠️ **Realia na gfx1201** — to jest wiedza, którą masz już zapisaną w projekcie:
+⚠️ **Uwagi dla AMD ROCm / RDNA4 (`gfx1201`):** na NVIDIA CUDA vLLM instaluje się gładko przez `pip`/Docker, natomiast nowsze karty AMD RDNA4 wymagają dodatkowych ustawień:
 
-| Problem | Obejście |
+| Problem (AMD RDNA4 / gfx1201) | Obejście |
 | :-- | :-- |
-| brak oficjalnego wsparcia gfx1201 | obraz `kyuz0/vllm-therock-gfx1201` z gotowymi łatkami |
+| brak oficjalnego wsparcia gfx1201 | obrazy społeczności z łatkami (np. `kyuz0/vllm-therock-gfx1201`) |
 | **TP ≥ 2 zakleszcza się** | **`NCCL_PROTO=Simple` obowiązkowo** (RCCL LL nie ma poprawek RDNA4) |
-| **FP8 cicho spada do FP32** | tabela architektur AITER pomijała gfx1201 — sprawdź `arch_info.py` **w kontenerze** |
-| **P2P zawiesza host przy 4 kartach** | `NCCL_P2P_DISABLE=1` (pułapka **P4**) |
+| **FP8 cicho spada do FP32** | sprawdź wpis architektury w `arch_info.py` **w kontenerze** |
+| **P2P zawiesza host przy wielu kartach** | `NCCL_P2P_DISABLE=1` |
 | pipeline-parallel niestabilny | **używaj TP, nie PP** — odwrotnie niż zwykła rada |
 
 ```bash
-# Szkic uruchomienia (wymaga Dockera - ktorego NIE masz, patrz czesc 7 §2)
-# sudo apt install -y docker.io
+# Przykładowy szkic uruchomienia w Dockerze (AMD ROCm; na NVIDII zamień --device na --gpus all i użyj vllm/vllm-openai)
 # docker run --rm -it --device=/dev/kfd --device=/dev/dri \
 #   --group-add video --ipc=host --shm-size 16G \
 #   -e NCCL_P2P_DISABLE=1 -e NCCL_PROTO=Simple \
@@ -109,26 +107,27 @@ llama.cpp jest w zupełności wystarczający i **dużo prostszy**.
 wielu klientów naraz, albo (b) llama.cpp okaże się wąskim gardłem **zmierzonym**, a nie
 przeczuwanym.
 
-### 1.3 ⛔ Ollama i LM Studio — dlaczego nie u Ciebie
+### 1.3 ⛔ Ollama i LM Studio — dlaczego nie w trakcie tego kursu
 
-Oba są wygodne. Oba **niosą własny, wbudowany silnik**.
+Oba są wygodne. Oba **niosą własny, wbudowany silnik i domyślne ustawienia**.
 
-⚠️ **To rozwala Twoją metodykę pomiarową.** Cała Twoja dyscyplina zapisuje **dokładny
-commit llama.cpp i flagi budowy** (`GGML_HIP=ON`, `GPU_TARGETS=gfx1201`). Drugi silnik
-o nieznanej konfiguracji oznacza, że **pomiar przestaje opisywać to, co realnie serwujesz.**
-Na świeżym gfx1201 to nie jest ryzyko teoretyczne.
+⚠️ **Ukryte ustawienia domyślne psują powtarzalność pomiarów.** Pracując bezpośrednio
+z `llama.cpp`, kontrolujesz dokładną wersję i flagi kwantyzacji, gramatyk oraz KV-cache.
+Drugi opakowany silnik z ukrytymi ustawieniami oznacza, że **pomiar przestaje opisywać to,
+co realnie konfigurujesz.**
 
-💡 **To nie znaczy, że są złe.** Dla kogoś, kto chce pogadać z modelem — Ollama jest
-świetna. Dla kogoś, kto **sprzedaje liczby wydajnościowe klientowi** — nie.
+💡 **To nie znaczy, że są złe.** Jeśli chcesz po prostu szybko porozmawiać z lokalnym modelem —
+Ollama i LM Studio są świetne. Jeśli chcesz zrozumieć stos i powtarzalnie mierzyć zmiany —
+zostań bezpośrednio przy `llama.cpp`.
 
 ---
 
 ## 2. Bramki i orkiestracja
 
-| Narzędzie | Co robi | RDNA4 | Werdykt |
+| Narzędzie | Co robi | Przenośność / ROCm | Werdykt |
 | :-- | :-- | :-- | :-- |
-| **llama-swap** | przełącza modele za jednym adresem | ✅ | ⭐ **masz i używaj** |
-| **LiteLLM** | jedno API do 100+ dostawców (lokalnych i chmurowych) | ✅ | ⭐ **weź przy hybrydzie** (część 10) |
+| **llama-swap** | przełącza modele za jednym adresem | ✅ | ⭐ **omówiony w części 1, solidny domyślny wybór** |
+| **LiteLLM** | jedno API do 100+ dostawców (lokalnych i chmurowych) | ✅ | ⭐ **przydatny w układzie hybrydowym** (część 10) |
 | **OpenRouter** | bramka chmurowa | n/d | nie dla offline |
 | **RouteLLM** | uczy się routować tanie/drogie | ✅ | ciekawe po części 8 §4 |
 
@@ -162,7 +161,7 @@ Zmiana modelu = zmiana jednego stringa. Ma też wbudowane liczenie kosztów i li
 
 ## 3. Interfejsy użytkownika
 
-| Narzędzie | Opis | RDNA4 | Werdykt |
+| Narzędzie | Opis | Przenośność / ROCm | Werdykt |
 | :-- | :-- | :-- | :-- |
 | **Open WebUI** | ⭐ najpopularniejszy; czat, RAG, wielu użytkowników, wtyczki | ✅ | ⭐ **weź, gdy chcesz UI** |
 | **LibreChat** | podobny, mocniejszy w zarządzaniu użytkownikami | ✅ | dobra alternatywa |
@@ -179,9 +178,9 @@ OPENAI_API_BASE_URL=http://127.0.0.1:8080/v1 \
   $VENVS/webui/bin/open-webui serve --port 3000
 ```
 
-💡 **Dla produktu księgowego AnythingLLM jest wart obejrzenia** — ma gotowe wgrywanie
-dokumentów, izolację „workspace'ów" per klient i cytowania. **Zanim go weźmiesz, zrozum,
-że robi to samo, co Twoja część 4 — tylko bez Twojej kontroli nad chunkingiem.**
+💡 **Dla zespołów pracujących z dużą liczbą dokumentów warto obejrzeć AnythingLLM** — ma
+gotowe wgrywanie dokumentów, izolację przestrzeni roboczych i cytowania. **Zanim go przyjmiesz,
+pamiętaj, że robi dokładnie ten sam potok co część 4 — tylko z mniejszą kontrolą nad chunkingiem.**
 
 ---
 
@@ -189,7 +188,7 @@ dokumentów, izolację „workspace'ów" per klient i cytowania. **Zanim go weź
 
 Część 3 robiła to gramatykami GBNF. Alternatywy:
 
-| Narzędzie | Podejście | RDNA4 | Kiedy |
+| Narzędzie | Podejście | Przenośność / ROCm | Kiedy |
 | :-- | :-- | :-- | :-- |
 | **GBNF w llama.cpp** | gramatyka w silniku | ✅ | ⭐ **masz, wystarcza** |
 | **XGrammar** | szybkie gramatyki, używane przez vLLM/SGLang | ⚠️ | gdy przejdziesz na vLLM |
@@ -206,7 +205,7 @@ Dla lokalnego modelu 20B ta różnica jest krytyczna (część 3 §2.1).
 
 ## 5. Bazy wektorowe
 
-| Narzędzie | Typ | RDNA4 | Kiedy |
+| Narzędzie | Typ | Przenośność / ROCm | Kiedy |
 | :-- | :-- | :-- | :-- |
 | **sqlite + Python** (część 4) | plik | ✅ | ⭐ **do 100k fragmentów — masz** |
 | **sqlite-vec** | rozszerzenie sqlite | ✅ | ⭐ gdy liniowe skanowanie zwolni |
@@ -276,10 +275,10 @@ Jeśli reranking z części 4 jest u Ciebie wąskim gardłem — to jest właśc
 
 ## 7. Przetwarzanie dokumentów i OCR
 
-⭐ **To jest kategoria, która dla Ciebie znaczy najwięcej** — pracujesz z fakturami,
-umowami i skanami.
+⭐ **Jedna z najbardziej wartościowych kategorii przy realnej pracy z dokumentami** (faktury,
+umowy, PDF-y i skany).
 
-| Narzędzie | Co robi | RDNA4 | Werdykt |
+| Narzędzie | Co robi | Przenośność / ROCm | Werdykt |
 | :-- | :-- | :-- | :-- |
 | **Docling** (IBM) | ⭐ PDF/DOCX/PPTX → strukturalny Markdown; **rozumie tabele i układ** | ✅ | ⭐⭐ **zacznij od tego** |
 | **Marker** | PDF → Markdown, bardzo dobra jakość | ⚠️ (torch) | świetny do długich dokumentów |
@@ -343,7 +342,7 @@ ogromna różnica w porównaniu z płaskim OCR — model dostaje strukturę, nie
 
 ### 8.1 Rozpoznawanie mowy (STT)
 
-| Narzędzie | Opis | RDNA4 | Werdykt |
+| Narzędzie | Opis | Przenośność / ROCm | Werdykt |
 | :-- | :-- | :-- | :-- |
 | **whisper.cpp** | ⭐ C++, GGUF, HIP | ✅ | ⭐ **część 5, masz** |
 | **faster-whisper** | CTranslate2, szybszy | ⚠️ (CUDA-centryczny) | świetny na NVIDII |
@@ -353,7 +352,7 @@ ogromna różnica w porównaniu z płaskim OCR — model dostaje strukturę, nie
 
 ### 8.2 Synteza mowy (TTS)
 
-| Narzędzie | Polski | RDNA4 | Werdykt |
+| Narzędzie | Polski | Przenośność / ROCm | Werdykt |
 | :-- | :-- | :-- | :-- |
 | **Piper** | ⭐ **kilka głosów PL** | ✅ (CPU) | ⭐⭐ **część 5, polecany** |
 | **Kokoro** | ⚠️ ograniczony | ✅ | bardzo dobra jakość EN, mały |
@@ -484,25 +483,25 @@ EOF
 cd $KURS && promptfoo eval && promptfoo view
 ```
 
-⭐ **`promptfoo view` daje tabelę porównawczą w przeglądarce.** To jest to samo, co Twój
-harness z części 3, ale z UI i wygodnym porównywaniem wielu modeli naraz. **Warto —
-zwłaszcza gdy będziesz pokazywał wyniki klientowi.**
+⭐ **`promptfoo view` daje tabelę porównawczą w przeglądarce.** Rozszerza harness z części 3
+o wygodny interfejs i równoległe porównywanie wielu modeli naraz.
 
 ---
 
 ## 13. Dostrajanie (fine-tuning)
 
-| Narzędzie | Opis | RDNA4 | Werdykt |
+| Narzędzie | Opis | Przenośność / ROCm | Werdykt |
 | :-- | :-- | :-- | :-- |
-| **llama-finetune** | ⭐ masz, LoRA w llama.cpp | ✅ | do nauki mechanizmu (część 8 §6) |
+| **llama-finetune** | ⭐ LoRA bezpośrednio w llama.cpp | ✅ | do nauki mechanizmu (część 8 §6) |
 | **Unsloth** | 2× szybszy, 70 % mniej pamięci | ⚠️ (CUDA-first, ROCm eksperymentalne) | najlepszy na NVIDII |
 | **Axolotl** | konfiguracja YAML, dużo metod | ⚠️ ROCm możliwe | dojrzały |
-| **torchtune** (PyTorch) | oficjalny, czysty | ⚠️ ROCm przez PyTorch-ROCm | ⭐ **najpewniejsza droga na ROCm** |
+| **torchtune** (PyTorch) | oficjalny, czysty | ⚠️ ROCm przez PyTorch-ROCm | ⭐ **pewna ścieżka na ROCm** |
 | **LLaMA-Factory** | UI + CLI, wiele metod | ⚠️ | wygodny |
 | **PEFT** (HF) | biblioteka bazowa LoRA/QLoRA | ⚠️ | fundament innych |
 
-⚠️ **Realia dostrajania na RDNA4:** PyTorch-ROCm wspiera gfx1201, ale ekosystem
-(bitsandbytes, flash-attention, xformers) **jest nierówny**. Spodziewaj się zachodu.
+⚠️ **Uwaga platformowa przy dostrajaniu:** NVIDIA CUDA ma najszersze wsparcie „z pudełka";
+na AMD ROCm (zwłaszcza RDNA4) PyTorch-ROCm działa, ale ekosystem poboczny (`bitsandbytes`,
+`flash-attention`, `xformers`) bywa nierówny. Na Apple Silicon warto rozważyć LoRA w `mlx-lm`.
 
 💡 **Zanim zaczniesz dostrajać, przeczytaj część 8 §6.1 jeszcze raz.** W 80 % przypadków
 odpowiedzią jest RAG (część 4) albo gramatyka (część 3), nie LoRA.
@@ -511,17 +510,17 @@ odpowiedzią jest RAG (część 4) albo gramatyka (część 3), nie LoRA.
 
 ## 14. Kwantyzacja
 
-| Narzędzie | Formaty | RDNA4 | Werdykt |
+| Narzędzie | Formaty | Przenośność / ROCm | Werdykt |
 | :-- | :-- | :-- | :-- |
-| **llama-quantize** | GGUF: Q2–Q8, K, IQ | ✅ | ⭐ **masz** (część 8 §5) |
-| **llama-imatrix** | macierz istotności | ✅ | ⭐ **masz** |
+| **llama-quantize** | GGUF: Q2–Q8, K, IQ | ✅ | ⭐ **omówione w części 8 §5** |
+| **llama-imatrix** | macierz istotności | ✅ | ⭐ **wbudowane w llama.cpp** |
 | **AutoAWQ** | AWQ (4-bit, dla vLLM) | ⚠️ | gdy przejdziesz na vLLM |
 | **GPTQModel** | GPTQ | ⚠️ | j.w. |
-| **ExLlamaV3 (EXL3)** | najlepsze kwantyzacje | ❌ CUDA | niedostępne |
+| **ExLlamaV3 (EXL3)** | topowe kwantyzacje | ❌ CUDA | tylko NVIDIA |
 | **llm-compressor** | kwantyzacja dla vLLM | ⚠️ | ekosystem vLLM |
 
-💡 **Zostań przy GGUF.** Jest najlepiej wspierany na ROCm, masz do niego wszystkie
-narzędzia i cała Twoja metodyka pomiarowa jest na nim zbudowana.
+💡 **Na start zostań przy GGUF.** Działa sprawnie na CUDA, ROCm, Apple Silicon i CPU,
+a wszystkie narzędzia tego kursu już go obsługują.
 
 ---
 
@@ -531,29 +530,29 @@ narzędzia i cała Twoja metodyka pomiarowa jest na nim zbudowana.
 
 | # | Narzędzie | Dlaczego teraz |
 | --: | :-- | :-- |
-| **1** | **Docling** | faktury i umowy → strukturalny Markdown; **największy zysk dla Twojej domeny** |
+| **1** | **Docling** | PDF-y, faktury i umowy → strukturalny Markdown; **ogromny zysk przy pracy z dokumentami** |
 | **2** | **promptfoo** | porównywanie modeli i promptów z UI; rozszerza część 3 §6 |
-| **3** | **Piper** | polski TTS (część 5 §5.2) — jeśli jeszcze nie masz |
+| **3** | **Piper** | szybki lokalny TTS na CPU (część 5 §5.2) |
 
 ### 15.2 Do przetestowania w drugiej kolejności
 
 | Narzędzie | Po co |
 | :-- | :-- |
-| **Aider** | zobacz, jak inni rozwiązali Twoją część 6 |
-| **mmlw** (embeddingi PL) | może pobić `bge-m3` na polskim |
+| **Aider** | zobacz, jak inni rozwiązali część 6 |
+| **mmlw** (embeddingi PL) | mocna opcja dla polskiego tekstu obok `bge-m3` |
 | **bge-reranker-v2-m3** | szybszy reranking niż LLM-jako-sędzia |
 | **LanceDB** | następny krok po sqlite z części 4 |
 | **DSPy** | automatyczna optymalizacja promptów pod Twoje metryki |
 
-### 15.3 Świadomie odkładam na później
+### 15.3 Co warto odłożyć na później
 
 | Narzędzie | Dlaczego nie teraz |
 | :-- | :-- |
-| **vLLM** | duży zachód na gfx1201; wróć, gdy zmierzysz, że llama.cpp jest wąskim gardłem |
+| **vLLM** | cięższa konfiguracja (zwłaszcza na AMD ROCm); wróć, gdy zmierzysz, że `llama.cpp` jest wąskim gardłem |
 | **LangChain** | ciężkie abstrakcje nad tym, co już umiesz napisać |
-| **Ollama / LM Studio** | rozwalają metodykę pomiarową |
+| **Ollama / LM Studio** | ukryte ustawienia domyślne utrudniają powtarzalne eksperymenty |
 | **Qdrant / Milvus** | przesada poniżej miliona wektorów |
-| **Unsloth** | CUDA-first |
+| **Unsloth** | CUDA-first; poczekaj, aż RAG i gramatyki przestaną wystarczać |
 
 ### 15.4 ⭐ Zasada, którą warto zapamiętać
 
@@ -582,5 +581,5 @@ kupujesz**, biorąc cudzą.
 
 ---
 
-**Następna część: `10-HYBRYDA-LOKALNY-PLUS-CLAUDE.md`** — krótki rozdział: kiedy i jak
-dołożyć Claude API do lokalnego stosu, nie tracąc kontroli nad prywatnością.
+**Następna część: [10-HYBRYDA-LOKALNY-PLUS-CLAUDE.md](10-HYBRYDA-LOKALNY-PLUS-CLAUDE.md)** — krótki rozdział: kiedy i jak
+dołożyć chmurowe API do lokalnego stosu, nie tracąc kontroli nad prywatnością.

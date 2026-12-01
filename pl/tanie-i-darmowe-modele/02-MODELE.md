@@ -1,6 +1,6 @@
 # Które modele są naprawdę co najmniej tak mądre jak DeepSeek-V4-Flash (październik 2026)
 
-Ten plik dotyczy **modeli, nie dostawców**. Pytanie jest proste: mój lokalny sprzęt uruchamia DeepSeek-V4-Flash-0731. Które
+Ten plik dotyczy **modeli, nie dostawców**. Pytanie jest proste: przyjmując lokalny punkt odniesienia w postaci DeepSeek-V4-Flash-0731, które
 modele dostępne tanio lub za darmo online są co najmniej tak samo mądre, a które „darmowe” oferty tylko wyglądają na
 ulepszenie? Szczegóły dostawców (rejestracja, limity, warunki danych) są w [01-PROFILE.md](01-PROFILE.md). Jak podłączyć modele
 do agenta, opisuje [03-UZYCIE-W-AGENTACH.md](03-UZYCIE-W-AGENTACH.md).
@@ -35,13 +35,13 @@ od twórców modeli są oznaczone *(deklaracja producenta)*. Ceny są w USD za 1
 | Checkpoint | Wydany | Rozmiar | AA v4.3.2 (max) | Status |
 |---|---|---|---|---|
 | V4-Flash 0420 (preview) | 24.04.2026 | 284B łącznie / 13B aktywnych | 24 | wycofany na AA |
-| **V4-Flash 0731 (GA), mój lokalny model** | 31.07.2026 | 284B / 13B | **34** | wycofany na AA na rzecz V4.1 |
+| **V4-Flash 0731 (GA), lokalny punkt odniesienia** | 31.07.2026 | 284B / 13B | **34** | wycofany na AA na rzecz V4.1 |
 | V4.1-Flash (nowe wagi) | 10.09.2026 | 552B / 16B | 39 (25 bez rozumowania) | aktualny |
 
 Wszystkie trzy mają licencję MIT i natywny kontekst 1M. Wynikają z tego dwie pułapki:
 
 - **Identyfikator online `deepseek-v4-flash` to już nie jest V4-Flash.** Od 10.09.2026 własne API DeepSeeka kieruje stare
-  nazwy na `deepseek-flash`, czyli V4.1-Flash. Jeśli chcę dokładnie tych wag, które działają na moim sprzęcie, muszę użyć zewnętrznego
+  nazwy na `deepseek-flash`, czyli V4.1-Flash. Aby uruchomić dokładnie te same wagi 0731 online, trzeba użyć zewnętrznego
   hosta. OpenRouter wymienia `deepseek/deepseek-v4-flash-0731` z 27 endpointami.
 - **Starsze wpisy na blogach używają liczb z preview 0420.** Słynne „SWE-bench Verified 79,0” i „SWE-bench Pro 52,6”
   należą do preview *(deklaracja producenta)*. Dla 0731 Vals zmierzył SWE-bench Verified 88,8 *(pomiar niezależny)*.
@@ -56,8 +56,8 @@ liczby w zależności od wersji:
 
 Przeskalowanie v4.3 (7.09.2026) dodało Terminal-Bench 4.0 i zastąpiło tau3-Banking przez AutomationBench. Obecne
 wagi to Agents 30 %, Coding 20 %, Science 20 % i General 30 %. Każdy wpis na blogu, który mówi „Inkling 41 vs V4 Flash 40”,
-używa starszej wersji. **W tym pliku porównuję tylko liczby z v4.3.2.** Gdyby mój sprzęt uruchamiał preview 0420, poprzeczka wynosiłaby
-24, a MiniMax-M3, Kimi K2.6, GLM-5.1 i oba Inklingi by ją przeskoczyły. Uruchamia 0731, więc nie przeskakują (sekcja 7).
+używa starszej wersji. **W tym pliku porównywane są wyłącznie liczby z v4.3.2.** Gdyby punktem odniesienia było preview 0420, poprzeczka wynosiłaby
+24, a MiniMax-M3, Kimi K2.6, GLM-5.1 i oba Inklingi by ją przeskoczyły. Wobec 0731 nie przeskakują (sekcja 7).
 
 Inne liczby bazowe dla 0731: Vals TB2.1 **67,0**, Vals TB4.0 **18,7**, Vals SWE-bench Verified 88,8, Vals
 LiveCodeBench 87,3, Vals GPQA 89,9 *(pomiary niezależne)*. Własna karta DeepSeeka deklaruje TB2.1 82,7, DeepSWE 54,4
@@ -94,13 +94,13 @@ punktów więcej, niż mierzy Vals:
 | GLM-5.3 | 88,2 | 71,5 | 16,7 |
 | MiMo-V2.6-Pro | 89,9 | 67,8 | 22,1 |
 
-Różnica działa też w drugą stronę: DeepSeek raportuje TB4.0 7,0 dla 0731, a Vals mierzy 18,7. **Zasada jest taka, że modele rankinguję
-wyłącznie według AA oraz kolumn Vals.** Liczb producentów używam do opisania charakteru modelu, nie do ustalania jego miejsca w rankingu.
+Różnica działa też w drugą stronę: DeepSeek raportuje TB4.0 7,0 dla 0731, a Vals mierzy 18,7. **Zasada jest taka, że modele są rankingowane
+wyłącznie według AA oraz kolumn Vals.** Liczby producentów służą do opisania charakteru modelu, nie do ustalania jego miejsca w rankingu.
 
 ## 4. Główna tabela: na poziomie poprzeczki lub powyżej, i tanio
 
 „Tanio” oznacza co najmniej jedną publiczną ścieżkę na poziomie około USD 3 za 1M tokenów wyjścia lub niżej, albo za darmo. Cena to
-najtańsza cena wyjścia, jaką widziałem 13.10.2026. „OR” oznacza endpoint OpenRouter, a „–” oznacza brak opublikowanego wyniku.
+najtańsza cena wyjścia zaobserwowana 13.10.2026. „OR” oznacza endpoint OpenRouter, a „–” oznacza brak opublikowanego wyniku.
 Model-poprzeczka jest w pierwszym wierszu.
 
 | Model | AA | Vals TB4.0 | Vals TB2.1 | Natywny kontekst | Licencja / otwartość | Wydany | Najtańsze wyjście (ścieżka) |
@@ -179,9 +179,9 @@ za USD 0,15 / 0,50 na Z.ai.
   między hostami. Wiele z jego 32 endpointów na OR to FP4. Vercel ogranicza wyjście do 32K. Producent mówi, że wysiłek 60 do 80 daje większość
   maksymalnej dokładności przy mniej niż połowie tokenów *(deklaracja producenta)*. DeepSeek domyślnie trenuje na danych wejściowych API (opt-out).
 
-**DeepSeek V4-Flash-0731 (AA 34, poprzeczka).** To dokładnie te wagi, które działają na moim sprzęcie. Online kosztuje USD 0,06 / 0,18
+**DeepSeek V4-Flash-0731 (AA 34, poprzeczka).** To dokładnie wagi lokalnego punktu odniesienia. Online kosztuje USD 0,06 / 0,18
 w DeepInfra (FP8).
-- Mocne strony: to idealny cel dla nadmiarowego ruchu. Moje prompty zachowują się online tak samo jak lokalnie, mniej więcej w cenie
+- Mocne strony: to idealny cel dla nadmiarowego ruchu. Prompty zachowują się online tak samo jak lokalnie, mniej więcej w cenie
   prądu.
 - Słabe strony: jest słaby w wiedzy, a AA zmierzyło bardzo wysoki odsetek halucynacji, gdy model nie jest pewny (96 % dla
   preview). Jest rozwlekły (ok. 206M w przebiegu v4.1).
@@ -234,7 +234,7 @@ wejściem multimodalnym.
 
 **Mistral Large 4 Preview (AA 38).** Ma 1,05T / 52B parametrów, wejście obrazowe i jest trenowany oraz hostowany w UE.
 - Mocne strony: Vals TB4.0 23,2 jest powyżej poprzeczki. Producent deklaruje AutomationBench 59,9 i DeepSWE 61,7 *(deklaracja producenta)*.
-  Ma znaczenie, jeśli potrzebuję rezydencji danych w UE.
+  Ma znaczenie, gdy wymagana jest rezydencja danych w UE.
 - Słabe strony: zmierzony kontekst to 524K, wobec deklarowanych 1M.
 - Pułapki: **to preview i jest tani tylko podczas promocji startowej** (USD 0,68 / 2,09; cennikowe wyjście 4,18).
   Wagi i licencja mają się pojawić pod koniec października 2026.
@@ -257,7 +257,7 @@ zmienić zachowanie pod tym samym identyfikatorem.
   sufit to xhigh = AA 45 (Muse Spark 1.3 standard przy max = 48). Oficjalny limit 13.10.2026 to 150 RPM / 3M TPM na zespół
   (starsze blogi podają 60 lub 100 RPM). Dostęp z UE jest niepotwierdzony: działa tylko tam, „gdzie Meta włączyła dostęp”,
   bez umowy powierzenia (DPA). Vals wymienia „Muse Spark 1.3” (TB4.0 10,6) i „Muse Spark 1.3 Max” (TB4.0 24,8)
-  osobno. Wysyłałbym do niego tylko niewrażliwy tekst masowy, nigdy nic z kontekstem klienta.
+  osobno. Nadaje się wyłącznie do niewrażliwego tekstu masowego, nigdy do danych z kontekstem klienta.
 
 ## 6. Powyżej poprzeczki, ale nie tanio
 
@@ -280,11 +280,11 @@ i `tool_calls`**. Polityka prywatności Moonshot pozwala trenować na treściach
 
 - **Kimi Code** (Plus USD 19, Pro 39, Max 99, Ultra 199 miesięcznie) obejmuje K3. `k3-256k` jest w Plus, a `k3` z kontekstem 1M
   jest w Pro i wyżej. Ograniczony do obsługiwanych klientów do kodowania, takich jak Claude Code, OpenCode i Codex.
-  Manipulowanie User-Agentem może skończyć się zawieszeniem konta. **Mój własny agent to tu szara strefa, a backend produktu
+  Manipulowanie User-Agentem może skończyć się zawieszeniem konta. **Własny agent to tu szara strefa, a backend produktu
   jest niedozwolony.**
 - **GLM Coding Plan** (Lite USD 18 miesięcznie, cena zewnętrzna) daje GLM-5.3 o wartości mniej więcej USD 65 do 175 miesięcznie
-  w trybie PAYG, według moich obliczeń na podstawie opublikowanych mnożników kredytów. Można go używać **tylko w oficjalnie
-  obsługiwanych narzędziach**, więc surowe wywołania API z mojego własnego agenta odpadają. Dla GLM-5.3-Flash plan jest mało opłacalny; PAYG jest
+  w trybie PAYG, według szacunków na podstawie opublikowanych mnożników kredytów. Można go używać **tylko w oficjalnie
+  obsługiwanych narzędziach**, więc surowe wywołania API z własnego agenta odpadają. Dla GLM-5.3-Flash plan jest mało opłacalny; PAYG jest
   lepszy.
 - **Ollama Cloud Pro** (USD 20 miesięcznie z kredytami za USD 60) serwuje `kimi-k3` i `glm-5.3` po cenach cennikowych, bez
   ograniczeń w używaniu API. To obniża efektywną cenę wyjścia K3 do ok. USD 5, co wciąż przekracza limit.
@@ -294,7 +294,7 @@ i `tool_calls`**. Polityka prywatności Moonshot pozwala trenować na treściach
 
 ## 7. Poniżej poprzeczki, w tym darmowe modele
 
-„Darmowy” zwykle oznacza model słabszy niż ten, który mój sprzęt już uruchamia. Oto te, które są wciąż oferowane, z
+„Darmowy” zwykle oznacza model słabszy niż lokalny punkt odniesienia V4-Flash-0731. Oto te, które są wciąż oferowane, z
 wynikami AA v4.3.2 wobec poprzeczki 34:
 
 | Model | AA | Niezależne liczby agentowe | Gdzie jest darmowy lub tani | Werdykt |
@@ -354,32 +354,32 @@ Co to pokazuje:
   są szybkość i cena, a nie możliwości.
 - Oficjalna tablica tbench.ai potwierdza kolejność: GLM-5.3 41,8, GLM-5.3-Flash 35,8, Gemini 3.8 Flash 19,1, GPT-6 Luna
   16,4.
-- Ling 3.1 Flash, Qwen3.8-Flash-Next i Qwen3.8 27B nie mają jeszcze przebiegu TB4.0, więc traktuję je jako niesprawdzone dla trudnych agentów.
+- Ling 3.1 Flash, Qwen3.8-Flash-Next i Qwen3.8 27B nie mają jeszcze przebiegu TB4.0, więc należy je traktować jako niesprawdzone dla trudnych agentów.
 
 Aby sprawdzić model na własnych zadaniach zamiast na rankingu, zobacz
 [../kurs_aplikacje_agentowe/14-EWALUACJA.md](../kurs_aplikacje_agentowe/14-EWALUACJA.md).
 
-## 9. Moje wybory według roli
+## 9. Wybory według roli
 
 Te wybory dotyczą wyłącznie danych niewrażliwych. Dane klientów i dane zawodowe zostają na lokalnym sprzęcie.
 
 - **Pracownik masowy** (streszczenia, ekstrakcja, klasyfikacja na dużą skalę): **GLM-5.3-Flash** za USD 0,15 / 0,50 na Z.ai,
-  Fireworks, Together lub Parasail, z `reasoning_effort` ustawionym nisko. Z.ai nie trenuje na danych z API. Mój drugi wybór
-  to **V4-Flash-0731 w DeepInfra** (USD 0,06 / 0,18). To mój lokalny model, więc te same prompty działają przy nadmiarowym ruchu
-  bez żadnego ponownego strojenia. **MiMo-V2.6-Flash** (USD 0,28) to alternatywa, gdy potrzebuję pracy w powłoce w stylu TB2.1.
+  Fireworks, Together lub Parasail, z `reasoning_effort` ustawionym nisko. Z.ai nie trenuje na danych z API. Drugim wyborem
+  jest **V4-Flash-0731 w DeepInfra** (USD 0,06 / 0,18). To te same wagi co lokalny punkt odniesienia, więc te same prompty działają przy nadmiarowym ruchu
+  bez żadnego ponownego strojenia. **MiMo-V2.6-Flash** (USD 0,28) to alternatywa, gdy potrzebna jest praca w powłoce w stylu TB2.1.
 - **Podagent do kodowania:** **GLM-5.3** przez wiernego zewnętrznego hosta (USD 1,88 do 2,20 za wyjście) albo przez GLM
   Coding Plan, gdy działa w Claude Code lub OpenCode. GLM-5.3-Flash jest prawie tak samo mocny na TB4.0 za ćwierć
   ceny. Do zadań polegających tylko na poprawkach (napraw ten nieprzechodzący test) **V4-Pro-0813** ma najlepszy wynik SWE-bench Verified (96,4),
-  ale nie pozwoliłbym mu sterować terminalem. Jeśli zamknięty model jest w porządku: **Haiku 5.5** przy wysokim wysiłku, z promptem poniżej
+  ale lepiej nie powierzać mu sterowania terminalem. Jeśli zamknięty model jest w porządku: **Haiku 5.5** przy wysokim wysiłku, z promptem poniżej
   100K.
 - **Router narzędzi** (wybiera narzędzie lub emituje JSON, liczy się opóźnienie): **GLM-5.3-Flash** przy wysiłku `none` lub low. Wciąż
   uzyskuje 35,8 na tbench.ai TB4.0 przy `none`, obsługuje `parallel_tool_calls` i ma 80,75 na ExtractBench *(deklaracja
-  producenta)*. W przeciwnym razie **V4.1-Flash u producenta** przy niskim wysiłku (190 tok/s, TTFT poniżej 1 s). Unikałbym GPT-6 Luna w
+  producenta)*. W przeciwnym razie **V4.1-Flash u producenta** przy niskim wysiłku (190 tok/s, TTFT poniżej 1 s). Lepiej unikać GPT-6 Luna w
   Chat Completions (narzędzia tylko przy wysiłku `none`), darmowego Inklinga (brak `tool_choice`) oraz losowych routerów `openrouter/free` czy
   `kilo-auto/free`.
 - **Czytnik długiego kontekstu** (całe repozytoria, długie logi, od 200K do 1M tokenów): **V4.1-Flash na DeepSeek** ma kontekst 1M i
-  trafienia cache za USD 0,003 poza szczytem, więc utrzymuję stabilny prefiks. **Gemini 3.8 Flash** (darmowy pakiet lub batch) dobrze się sprawdza
-  przy czytaniu wymagającym wiedzy, ale wyjście jest ograniczone do 65K. Unikałbym Ling na OR (262K), Mistral Large 4 (524K
+  trafienia cache za USD 0,003 poza szczytem, więc utrzymanie stabilnego prefiksu mocno się opłaca. **Gemini 3.8 Flash** (darmowy pakiet lub batch) dobrze się sprawdza
+  przy czytaniu wymagającym wiedzy, ale wyjście jest ograniczone do 65K. Lepiej unikać Ling na OR (262K), Mistral Large 4 (524K
   zmierzone) i ograniczonych endpointów 256K w Scaleway. Haiku 5.5 i GPT-6 Luna mają kontekst 1M, ale ich cena
   skacze powyżej 100K i 272K.
 - **Lekki planista** (tania druga opinia poniżej Claude Opus): **MiMo-V2.6-Pro** (AA 46, USD 0,87 za wyjście). Jest wolny,

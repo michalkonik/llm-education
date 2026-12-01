@@ -27,7 +27,7 @@ mkdir -p $KURS      # course working directory (already there if you did part 2)
 | [4](#4-a-vector-database-in-sqlite--from-scratch) | **Vector database** | one file, pure Python |
 | [5](#5-bm25--why-vectors-alone-are-not-enough) | **BM25** | vectors lose invoice numbers |
 | [6](#6-hybrid-search-and-reranking) | **Hybrid + rerank** | rank fusion, then a model as judge |
-| [7](#7-citations-and-grounding) | **Citations** | ⭐ without them an accounting product is worthless |
+| [7](#7-citations-and-grounding) | **Citations** | ⭐ essential whenever answers must be auditable |
 | [8](#8-context-engineering--budget-and-compaction) | **Context budget** | ⭐ the foundation of part 6 |
 | [9](#9-evaluating-rag) | **Evaluation** | two separate metrics, not one |
 
@@ -69,7 +69,7 @@ Remember that proportion — it will save you weeks.
 
 ## 2. Embedding model — download the right one
 
-Part 2 §7 used Bielik and showed that it works poorly (trap **P24**). Now we pick
+Part 2 §7 used Bielik and showed that it works poorly (trap **P24**). Now pick
 the right tool for the job.
 
 ### 2.1 What to choose for Polish
@@ -132,17 +132,17 @@ curl -s http://127.0.0.1:8093/v1/embeddings -H "Content-Type: application/json" 
 ```
 
 🔧 **`--embedding`** switches the server into embedding mode (it does not generate text).
-**A separate port, 8093** — because the generative model will be on 8081, and 8090 is taken on this machine
-by the benchmark orchestrator (`agent-server.sh`). Two servers, two roles.
+**A separate port, 8093** — because the generative model will run on port 8081, keeping ports
+cleanly separated from any other local services (e.g., on 8080 or 8090). Two servers, two roles.
 
 🔧 **No `--pooling`.** The server takes the token-pooling method stored in the model file. For
 bge-m3 that is **CLS** (the vector of the first token), because that is how it was trained. `--pooling mean` would also
 work, but search would be worse. You can check it in the log:
 `grep -m1 pooling /tmp/emb-8093.log`.
 
-⚠️ **On this machine llama-swap (port 8080) may hold a large model on all the cards**
-(DeepSeek takes ~85% of each card's VRAM). In that case free the GPUs before starting the course servers:
-`curl -s -X POST http://127.0.0.1:8080/api/models/unload`
+💡 **Free VRAM if needed:** if another local model manager (such as Ollama, LM Studio, or `llama-swap`)
+already holds a large model in GPU memory, unload or stop it first so both course servers fit comfortably.
+On hardware with 8–16 GB VRAM, you can also run the embedding server on CPU (`-ngl 0`) — `bge-m3` is fast even on CPU.
 
 ### 2.4 Compare: dedicated vs generative
 
@@ -202,7 +202,7 @@ pkill -f "llama-server.*--port 8082"     # the Bielik embedding server is no lon
 ```
 
 ⭐ **Look at the MARGIN, not at the bare numbers.** A good embedding model gives a **clear
-gap** between similar and different pairs. A generative model will give everything ~0.9 (on this machine 0.87–0.95)
+gap** between similar and different pairs. A generative model will give everything ~0.9 (typically 0.87–0.95)
 and separate nothing. **This is the number you measure when choosing an embedding model.**
 
 ---
@@ -405,7 +405,7 @@ def dodaj(con, fragmenty: list[dict], wsad: int = 16):
     """fragmenty: [{tekst, zrodlo, naglowek?, pozycja?}, ...]"""
     for i in range(0, len(fragmenty), wsad):
         grupa = fragmenty[i:i+wsad]
-        # We prepend the heading BEFORE embedding - see P29
+        # Prepend the heading BEFORE embedding - see P29
         do_embed = [((f.get("naglowek") or "") + " | " + f["tekst"]).strip(" |")
                     for f in grupa]
         wektory = embed_wiele(do_embed)
@@ -619,8 +619,8 @@ PYEOF
 
 ⚠️ **Trap P30 (new): vectors are useless for identifiers.**
 Invoice numbers, tax IDs (NIP), symbols, codes — an embedding has no idea that `FV/2025/0143`
-is a different invoice than `FV/2025/0144`. **For accounting data word search is
-ESSENTIAL, not optional.**
+is a different invoice than `FV/2025/0144`. **For business, legal, or accounting data, keyword
+search is ESSENTIAL, not optional.**
 
 ---
 
@@ -681,9 +681,10 @@ at the order** — it works without calibration and is robust to swapping the em
 The search engine gives 20 candidates. The model scores each one and you keep the 5 best.
 **Slower, but clearly more relevant.**
 
-From this point on you need a **generative model on port 8081**. Start Bielik — the embedding
-server on 8093 stays on. **Do not use `pkill -f llama-server` here** from the previous
-parts: it would kill both servers.
+From this point on you need a **generative model on port 8081**. Start `$BIELIK` (any 7B–14B
+Instruct GGUF configured in `rig-env.sh` works as a drop-in — a lighter 7B–8B Q4/Q8 model fits
+comfortably on 8–16 GB VRAM or Apple Silicon) — the embedding server on 8093 stays on.
+**Do not use `pkill -f llama-server` here** from the previous parts: it would kill both servers.
 
 ```bash
 pkill -f "llama-server.*--port 8081"; sleep 2
@@ -716,7 +717,7 @@ SEDZIA = ("Oceniasz trafność fragmentu dokumentu względem pytania. Odpowiadas
 
 def ocen(pytanie: str, fragment: str) -> int:
     # Chat endpoint, not /v1/completions: an instruct model without its chat template
-    # scores "blindly" (it came out as 10 for every fragment).
+    # scores "blindly" (tending to return 10 for every fragment).
     body = {"messages": [{"role": "system", "content": SEDZIA},
                          {"role": "user", "content": f"Pytanie: {pytanie}\n\n"
                                                      f"Fragment: {fragment[:900]}\n\nOcena (0-10):"}],
@@ -758,8 +759,8 @@ model. With `max_tokens: 4` that is a cheap prefill (part 2 §5), but not free.
 
 ## 7. Citations and grounding
 
-⭐ **This is the chapter that decides whether your accounting product can be sold.**
-An answer whose source cannot be checked is worthless in accounting.
+⭐ **This is the chapter that separates a demo from a trustworthy product.**
+In high-stakes domains such as accounting, law, or compliance, an answer whose source cannot be checked is worthless.
 
 ### 7.1 A prompt that enforces grounding
 
@@ -884,7 +885,7 @@ print('23 percent on books:', s('Stawka VAT na książki wynosi 23 procent.', f)
 Expected result: `True`, then `False`.
 
 💡 **When to use it:** for answers that go to a customer without human review.
-It costs one call per sentence. **For an accounting product it is worth it.**
+It costs one call per sentence. **In high-stakes domains like accounting or law, it is well worth the cost.**
 
 ---
 
@@ -901,7 +902,7 @@ cat > $KURS/budzet.py <<'PYEOF'
 """Context budget. Counts tokens with THE tokenizer the model uses (P20)."""
 import os, subprocess
 
-LB = os.path.expanduser("~/llama.cpp/build/bin")
+LB = os.environ.get("LB", os.path.expanduser("~/llama.cpp/build/bin"))
 
 class Budzet:
     def __init__(self, model_sciezka: str, n_ctx: int, rezerwa_wyjscia: int = 1024):
@@ -937,7 +938,7 @@ class Budzet:
         return wybrane
 
 if __name__ == "__main__":
-    b = Budzet("~/models/bielik-11b/Bielik-11B-v3.0-Instruct.Q8_0.gguf", n_ctx=8192)
+    b = Budzet(os.environ.get("BIELIK", "~/models/bielik-11b/Bielik-11B-v3.0-Instruct.Q8_0.gguf"), n_ctx=8192)
     SYS = "Odpowiadasz wyłącznie na podstawie fragmentów. Każde twierdzenie z odnośnikiem."
     PYT = "Jaka jest stawka VAT na książki i czasopisma specjalistyczne?"
     n_sys, n_pyt = b.tokeny(SYS), b.tokeny(PYT)
@@ -1023,7 +1024,7 @@ A summary is a model — it may round an amount or garble an invoice number. **A
 must be exact, store outside the context**: in a file, in a database, in a structure in code.
 Context is short-term memory, not a system of record.
 
-💡 **The pattern we will introduce in part 6:** after every important finding the agent writes it
+💡 **The pattern you will build in part 6:** after every important finding the agent writes it
 to a `USTALENIA.md` file (Polish for "findings"). Compaction may lose a detail from the conversation — the file will not.
 
 ---
@@ -1118,28 +1119,28 @@ in retrieval. **Never guess which side to fix.**
 
 ## Final exercise
 
-1. **Index something real** — copy your own technical notes (`*.md`) into the course folder:
+1. **Index a real corpus** — add a few of your own Markdown documents, project notes, or READMEs (`*.md`) to the course folder (for example, documentation from any project you work on, or the course Markdown files themselves):
    ```bash
    mkdir -p $KURS/dokumenty/projekt
-   cp ~/path/to/your/notes/*.md $KURS/dokumenty/projekt/    # your own notes, any *.md files
+   cp /path/to/your/docs/*.md $KURS/dokumenty/projekt/    # any *.md files you want to search
    cd $KURS && python3 indeksuj.py $KURS/dokumenty/projekt
    ```
-2. **Ask about your own machine.** Example questions — adapt them to what your notes actually contain:
+2. **Ask questions grounded in your test corpus.** Adapt the example queries below to facts actually present in the files you indexed:
    ```bash
-   python3 odpowiedz.py "Jaki limit mocy jest ustawiony na kartach?"
-   python3 odpowiedz.py "Jaki sterownik i jaka wersja ROCm są zainstalowane?"
-   python3 odpowiedz.py "Co zrobić, gdy serwer modelu nie startuje po aktualizacji?"
+   python3 odpowiedz.py "Jakie są główne wymagania instalacyjne projektu?"
+   python3 odpowiedz.py "Gdzie w projekcie przechowywana jest konfiguracja?"
+   python3 odpowiedz.py "Co zrobić, gdy aplikacja nie startuje po aktualizacji?"
    ```
-   (These ask: "What power limit is set on the cards?", "Which driver and ROCm version are installed?",
-   "What do I do when the model server does not start after an update?")
+   (These ask: "What are the project's main installation requirements?", "Where is configuration stored in the project?",
+   "What should you do when the application fails to start after an update?")
 
-   ⭐ **This is the moment when RAG stops being an exercise.** You have a search engine over
-   your own technical documentation, working offline.
+   ⭐ **This is the moment when RAG stops being a toy exercise.** You now have a search engine over
+   real documentation, working completely offline.
 
-   ⚠️ **Check the first answer against the document.** Living notes often contain both an old
-   procedure and a newer correction of the same fact (e.g. a power limit that was later raised).
-   If the model answers with the old value, the search engine gave it only the old fragments, and it
-   correctly cited them. That is a typical flaw of RAG over living documentation: **contradictory versions
+   ⚠️ **Verify the answers against the source documents.** Living documentation often contains both an older
+   procedure and a newer update to the same fact (for example, a default port or config setting that changed later).
+   If the model returns the outdated value, retrieval handed it only the older chunk, and the model
+   faithfully cited it. That is a classic failure mode of RAG over evolving docs: **conflicting versions
    of the same fact**. Good material for exercises 3–4.
 3. **Compare the three chunking strategies** on the same set of questions. Measure recall@4
    for each. Write down the results.
@@ -1170,5 +1171,5 @@ in retrieval. **Never guess which side to fix.**
 
 ---
 
-**Next part: `05-MULTIMODALITY.md`** — an agent that sees images, hears your voice
-and answers by voice. With a list of hardware to buy.
+**Next part: [05-MULTIMODALITY.md](05-MULTIMODALITY.md)** — an agent that sees images, hears your voice
+and answers by voice, with a practical audio hardware guide.

@@ -35,8 +35,8 @@ elementów** — i to nie najtrudniejszym.
 ## 1. Zanim zbudujesz agenta — cztery pytania, które oszczędzają miesiąc
 
 Anthropic w [Building Effective AI Agents](https://www.anthropic.com/engineering/building-effective-agents)
-podaje cztery kryteria. Przepisuję je, bo **trzy z czterech odpowiedzi u Ciebie brzmią
-inaczej niż w firmie z chmurą**.
+podaje cztery kryteria. Warto je przeformułować, bo **trzy z czterech odpowiedzi brzmią
+na lokalnym sprzęcie inaczej niż w firmie z chmurą**.
 
 **1 · Złożoność.** Czy zadanie jest wielokrokowe i trudne do pełnego opisania z góry?
 
@@ -99,7 +99,7 @@ jedno: **kto decyduje o następnym kroku — Twój kod czy model?**
   łatwe testy     łatwe testy    łatwe testy    trudne testy    bardzo trudne
 ```
 
-**Reguła, której trzymam się przez cały kurs:** *schodź w prawo tylko wtedy, gdy lewa
+**Przewodnia reguła tego kursu:** *schodź w prawo tylko wtedy, gdy lewa
 strona udowodniła, że nie wystarcza.* Każdy krok w prawo kupuje elastyczność za
 przewidywalność — a przewidywalność jest tym, co pozwala spać.
 
@@ -127,7 +127,7 @@ Rozdziela je jedno pytanie: **kto dostarcza harness, a kto dostarcza wdrożenie?
 - **3 odpada** z definicji — zarządzany agent oznacza cudzy proces, cudzy stan i cudzą
   dostępność. Cała teza Twojego projektu jest przeciwna.
 - **4 odpada jako cel**, ale **nie jako punkt odniesienia**. Claude Agent SDK jest
-  świetnie zaprojektowany i w częściach 3, 7 i 13 porównuję z nim Twoje rozwiązania.
+  świetnie zaprojektowany, więc części 3, 7 i 13 porównują z nim własne komponenty.
 
 Zostaje **1 z elementami 2**: piszesz pętlę sam, ale nie odrzucasz bibliotek tam, gdzie
 niczego nie ukrywają. Dokładnie to ustaliliśmy jako zasadę kursu.
@@ -187,9 +187,9 @@ maksymalnie podatny na awarię kaskadową.
 
 ## 5. OpenClaw rozłożony na części
 
-Prosiłeś, żebym to sprawdził — i słusznie, bo to najlepiej udokumentowany działający
-system tej klasy. Nie kopiujemy go. **Rozbieramy, żeby zobaczyć, jakie decyzje trzeba
-podjąć**, i część z nich podejmiemy inaczej.
+OpenClaw to jeden z najlepiej udokumentowanych działających systemów tej klasy. Zamiast
+kopiować go w ciemno, **rozbieramy go na części, żeby zobaczyć, jakie decyzje architektoniczne
+trzeba podjąć** — i gdzie w bardziej restrykcyjnym lokalnym systemie warto wybrać inaczej.
 
 ### 5.1 · Cztery bloki
 
@@ -219,7 +219,7 @@ kontekstu **poniżej 100 ms**. Cała reszta to model i narzędzia. To znaczy, ż
 żadnej wymówki, żeby oszczędzać na kontroli dostępu** — jest darmowa w porównaniu do
 tego, co i tak robisz.
 
-### 5.3 · Rozwiązywanie sesji — pomysł, który kradnę w całości
+### 5.3 · Rozwiązywanie sesji — pomysł wart przejęcia w całości
 
 OpenClaw mapuje wiadomość na sesję o **jawnie nazwanym poziomie zaufania**:
 
@@ -252,8 +252,8 @@ estetyczny.
 
 ### 5.5 · Czego OpenClaw uczy przez kontrprzykład
 
-Nie idealizuję go. Trzy udokumentowane problemy, z których każdy jest materiałem do
-części 16:
+Bez idealizowania — trzy udokumentowane problemy (oraz czwarty incydent) to konkretne lekcje
+projektowe do części 16:
 
 | Problem | Czego uczy |
 | :-- | :-- |
@@ -271,7 +271,7 @@ Peter Steinberger, autor OpenClaw, napisał w czerwcu 2026:
 > „Here's your monthly reminder that you shouldn't be prompting coding agents anymore.
 > You should be designing loops that prompt your agents."
 
-**To jest najważniejsze zdanie o agentach, jakie znalazłem w całym researchu**, i warto
+**To jedno z najważniejszych zdań we współczesnej inżynierii agentów**, i warto
 je rozpakować, bo brzmi jak slogan, a nie jest.
 
 **Promptowanie** = optymalizujesz jedno wejście do modelu. Poprawiasz sformułowanie,
@@ -283,22 +283,22 @@ przekazuje pracę następnej sesji. Kto sprawdza wynik.
 Różnica jest taka jak między pisaniem jednego dobrego zapytania SQL a zaprojektowaniem
 schematu bazy. **Pierwsze skaluje się liniowo z Twoim czasem. Drugie skaluje się samo.**
 
-### 6.1 · Reszta tez Steinbergera — i gdzie się z nim nie zgadzam
+### 6.1 · Reszta tez Steinbergera — i gdzie modele lokalne wymagają innego podejścia
 
-| Jego teza | Uzasadnienie | Mój komentarz dla Ciebie |
+| Jego teza | Uzasadnienie | Ocena dla modeli lokalnych |
 | :-- | :-- | :-- |
-| **MCP i RAG to trucizna kontekstu** | GitHub MCP ≈ 23 tys. tokenów. CLI kosztuje **zero**, bo model już go zna i przeczyta `--help` | ⭐ Mocna teza, testowalna — **mierzymy ją w części 9**. U Ciebie kontekst jest droższy niż u niego (mniejsze modele), więc argument jest jeszcze silniejszy |
+| **MCP i RAG to trucizna kontekstu** | GitHub MCP ≈ 23 tys. tokenów. CLI kosztuje **zero**, bo model już go zna i przeczyta `--help` | ⭐ Mocna teza, testowalna — **mierzona w części 9**. Przy mniejszych modelach lokalnych kontekst jest jeszcze cenniejszy, więc argument zyskuje na wadze |
 | **Prompty 1–2 zdania + obrazek** | Dobry model sam przeczyta kod | ⚠️ **To zależy od modelu.** On używa frontier. `gpt-oss-20b` potrzebuje więcej prowadzenia. Nie kopiuj tego bez pomiaru |
-| **Bez trybu planowania** | Dobre modele nie potrzebują teatru | ⚠️ Dla Twoich modeli **jawny plan realnie pomaga** — wróci w części 3 jako lista funkcji |
-| **Bez subagentów** | „Obchodzenie zepsutego systemu" | ⚠️ Nie zgadzam się przy małych modelach: czysty kontekst subagenta to **jedyny sposób na odzyskanie budżetu uwagi**. Rozstrzygasz pomiarem w części 13 |
+| **Bez trybu planowania** | Dobre modele nie potrzebują teatru | ⚠️ Dla mniejszych modeli lokalnych **jawny plan realnie pomaga** — wraca w części 3 jako lista funkcji |
+| **Bez subagentów** | „Obchodzenie zepsutego systemu" | ⚠️ Przy małych modelach czysty kontekst subagenta to często **jedyny sposób na odzyskanie budżetu uwagi**. Rozstrzygasz pomiarem w części 13 |
 | **Promień rażenia** jako jednostka planowania | Ile plików ruszy ta zmiana | ⭐ **Bezdyskusyjnie dobre.** Wchodzi do części 7 i 16 jako kryterium projektowe narzędzia |
-| **3–8 agentów równolegle, atomowe commity** | Bez gałęzi, szybciej | ⭐ Dobre i u Ciebie wykonalne — część 13 |
+| **3–8 agentów równolegle, atomowe commity** | Bez gałęzi, szybciej | ⭐ Dobre i wykonalne również lokalnie — część 13 |
 
 > 🎯 **Jak z tego korzystać.** Steinberger ma rację **w swoim kontekście**: doświadczony
 > inżynier, model frontier, zadania programistyczne, pełne zaufanie do maszyny.
-> **Trzy z tych czterech warunków u Ciebie nie zachodzą.** Dlatego przez cały kurs
-> stawiam jego tezy obok pomiaru i każę Ci rozstrzygać samemu. **Umiejętność
-> rozstrzygnięcia jest cenniejsza niż wybór strony.**
+> **Przy modelach lokalnych i niezaufanych danych wejściowych część tych warunków nie zachodzi.**
+> Dlatego w całym kursie każda teza stoi obok eksperymentu, żeby można ją było rozstrzygnąć na własnych danych.
+> **Umiejętność zmierzenia i rozstrzygnięcia jest cenniejsza niż wybór strony.**
 
 ---
 
@@ -440,7 +440,7 @@ Z1      | 1     | tak    | 2      |   1 840 | 4 s  | —
 | `BŁĄD` | dostał błąd i się poddał zamiast poprawić | 3 |
 | `STAN` | zgubił, co już zrobił | 2, 5 |
 
-**Czego oczekuję** (⚠️ do sprawdzenia u Ciebie, to jest predykcja, nie pomiar):
+**Oczekiwany wynik bazowy** (⚠️ do zmierzenia u siebie — to oczekiwanie bazowe, nie pomiar):
 
 ```
 Z1  ███████████████████████  100 %

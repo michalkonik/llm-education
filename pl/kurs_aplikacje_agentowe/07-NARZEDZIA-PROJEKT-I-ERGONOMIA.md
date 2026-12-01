@@ -489,10 +489,10 @@ listę par narzędzi o nakładających się opisach. Dla każdej pary zrób jedn
 **scal**, **usuń jedno**, albo **przepisz oba opisy tak, żeby różnica była w pierwszym
 zdaniu**. Potem zmierz ponownie.
 
-⚠️ **Predykcja do sprawdzenia:** przy `gpt-oss-20b` spodziewam się wyraźnego spadku
-już między 15 a 25 narzędziami i większości pomyłek **skoncentrowanych w 3–4 parach**,
-nie rozłożonych równomiernie. Jeśli tak jest — naprawa czterech opisów kupi Ci
-większość utraconej trafności bez żadnego mechanizmu.
+⚠️ **Oczekiwany wynik bazowy:** przy `gpt-oss-20b` wyraźny spadek pojawia się zwykle
+już między 15 a 25 narzędziami, a większość pomyłek jest **skoncentrowana w 3–4 parach**,
+nie rozłożona równomiernie. Gdy tak jest — naprawa czterech opisów odzyskuje większość
+utraconej trafności bez dokładania żadnego dodatkowego mechanizmu.
 
 ---
 
@@ -559,5 +559,5 @@ git add -A && git commit -m "część 7: rejestr narzędzi, obserwacje, promień
 
 ---
 
-**Dalej: `08-CODE-MODE.md`** — największa zmiana 2026. Agent pisze program zamiast
+**Dalej: [08-CODE-MODE.md](08-CODE-MODE.md)** — największa zmiana 2026. Agent pisze program zamiast
 wywoływać narzędzia, a Twój mały model nagle staje się dużo lepszy.

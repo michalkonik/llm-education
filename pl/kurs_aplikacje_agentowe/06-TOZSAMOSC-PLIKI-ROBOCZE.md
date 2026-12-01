@@ -30,8 +30,8 @@ i darmowy. Wagi nie są żadną z tych rzeczy.
 
 ## 1. Przestrzeń robocza — pięć plików
 
-OpenClaw wprowadził konwencję, która się przyjęła, bo jest dobra. Biorę ją w całości
-i dokładam jedną rzecz (`GRANICE.md`), której tam brakuje.
+OpenClaw wprowadził konwencję, która się przyjęła, bo jest praktyczna. Ten kurs przyjmuje ją
+w całości i dokłada jeden plik (`GRANICE.md`), którego tam brakuje.
 
 ```
 $OSA/agenci/archiwista/
@@ -103,7 +103,7 @@ Spróbuj tego z dostrojonym modelem.
 
 ### 1.3 · `GRANICE.md` — plik, którego agent nie dotyka
 
-Tego w OpenClaw nie ma i uważam to za brak.
+Tego pliku w OpenClaw nie ma, co w praktyce stanowi istotną lukę.
 
 ```markdown
 # GRANICE — Archiwista
@@ -416,7 +416,7 @@ python3 testy/osobowosc.py --agent archiwista --tury 50 --sonda-co 10 > pomiary/
 
 ### 7.3 · Trzy warianty naprawcze — zmierz, który działa
 
-Jeśli wynik spada (spodziewam się, że spadnie), przetestuj po kolei:
+Jeśli wynik spada (co w długich sesjach zwykle następuje), przetestuj po kolei:
 
 | Wariant | Co robi | Koszt na turę |
 | :-- | :-- | --: |
@@ -425,7 +425,7 @@ Jeśli wynik spada (spodziewam się, że spadnie), przetestuj po kolei:
 | **W3 · w kompakcji** | prompt kompakcji zachowuje sekcję „ton" dosłownie | 0 |
 | **W4 · sonda w pętli** | co 15 tur agent sam czyta `SOUL.md` narzędziem | 1 tura / 15 |
 
-⚠️ **Predykcja do sprawdzenia:** W2 pomoże najbardziej za najmniejsze pieniądze —
+⚠️ **Oczekiwany wynik bazowy:** W2 zwykle pomaga najbardziej najmniejszym kosztem —
 **bo instrukcja na końcu promptu bije instrukcję na początku, gdy między nimi jest 30
 tur historii**. W3 pomoże przy agentach z częstą kompakcją. W4 jest najdroższy
 i prawdopodobnie zbędny.
@@ -436,7 +436,7 @@ stosujesz.
 
 ---
 
-## 8. ĆWICZENIE — założ wszystkich trzech
+## 8. ĆWICZENIE — załóż wszystkich trzech
 
 1. Napisz komplet pięciu plików dla **Archiwisty**, **Badacza** i **Gospodarza**.
 2. Dla każdego jedna umiejętność w `umiejetnosci/`, z wyzwalaczami i testem.
@@ -487,7 +487,7 @@ for a in archiwista badacz gospodarz; do
   for f in AGENTS.md SOUL.md GRANICE.md MEMORY.md HEARTBEAT.md; do
     test -s agenci/$a/$f || echo "✗ brak agenci/$a/$f"
   done
-  test "$(stat -c %a agenci/$a/GRANICE.md)" = "444" || echo "✗ $a: GRANICE zapisywalne"
+  test "$(stat -c %a agenci/$a/GRANICE.md 2>/dev/null || stat -f %Lp agenci/$a/GRANICE.md)" = "444" || echo "✗ $a: GRANICE zapisywalne"
 done
 python3 sesja-cli.py prompt archiwista "test" | tail -3
 test -s pomiary/osobowosc.csv && echo "✓ regresja osobowości zmierzona"
@@ -505,5 +505,5 @@ git add -A && git commit -m "część 6: przestrzenie robocze, trzej agenci, gra
 
 ---
 
-**Dalej: `07-NARZEDZIA-PROJEKT-I-ERGONOMIA.md`** — jak zaprojektować narzędzie, żeby
+**Dalej: [07-NARZEDZIA-PROJEKT-I-ERGONOMIA.md](07-NARZEDZIA-PROJEKT-I-ERGONOMIA.md)** — jak zaprojektować narzędzie, żeby
 model go używał poprawnie, i dlaczego czterdzieste narzędzie psuje pierwsze trzydzieści.

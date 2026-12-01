@@ -3,8 +3,9 @@
 **Poziom:** ⭐⭐⭐⭐⭐ · **Czas:** ~6 h · **Wymaga:** części 7 (narzędzia), kursu 1 cz. 7 (`bwrap`)
 **Produkuje:** środowisko wykonania kodu, API narzędzi, porównanie obu trybów na liczbach
 
-> ⭐ **To jest, obok części 3, najważniejsza część kursu — i najbardziej korzystna
-> akurat dla Ciebie.** Powód wyjaśniam w §2 i jest zaskakująco prosty.
+> ⭐ **To jest, obok części 3, najważniejsza część kursu — i ta, która daje największy
+> zwrot w pracy z modelami lokalnymi.** Powód jest wyjaśniony w §2 i jest zaskakująco
+> prosty.
 
 ---
 
@@ -73,7 +74,7 @@ w ogóle**, niezależnie od cierpliwości.
 
 ---
 
-## 2. Dlaczego to jest dla Ciebie ważniejsze niż dla innych
+## 2. Dlaczego w modelach lokalnych ma to większe znaczenie niż w API frontier
 
 Oto obserwacja, którą warto zapamiętać:
 
@@ -293,15 +294,16 @@ def _przytnij(t, limit):
    informacji zwrotnej i **nie wolno go połykać**.
 4. **Lista plików w wyniku** — model wie, co wyprodukował, bez czytania katalogu.
 
-⚠️ **`sudo` w `cmd` jest tu konieczny na tej maszynie — ale inaczej niż w skrypcie
-powłoki, to jest wywołanie AUTOMATYCZNE, bez człowieka przy klawiaturze.** Ubuntu
-24.04 blokuje `--unshare-all`/`--unshare-net` dla procesów nieuprzywilejowanych
-(brak profilu AppArmor dla `bubblewrap` w tym wydaniu — pełna diagnoza: kurs 1,
-`07-SANDBOX-BEZPIECZENSTWO-MONITORING.md`, §2). Interaktywne `sudo bwrap` wpisane
-ręcznie w terminalu po prostu prosi o hasło. **Ten kod tak nie może** — jest wołany
-wielokrotnie, w pętli, bez nikogo, kto wpisze hasło.
+⚠️ **Uwaga dla Ubuntu 24.04 / AppArmor dotycząca `sudo` w `cmd`:** W dystrybucjach
+Linuksa pozwalających na nieuprzywilejowane przestrzenie nazw użytkowników `bwrap` działa
+bez `sudo` (usuń `"sudo"` z `cmd`). Ubuntu 24.04 domyślnie jednak blokuje
+`--unshare-all`/`--unshare-net` dla procesów nieuprzywilejowanych, ponieważ nie
+dostarcza profilu AppArmor dla `bubblewrap` (pełna diagnoza: kurs 1,
+`07-SANDBOX-BEZPIECZENSTWO-MONITORING.md`, §2). W odróżnieniu od interaktywnego
+`sudo bwrap` wpisanego ręcznie w terminalu, **ten kod działa automatycznie w pętli, bez
+człowieka przy klawiaturze, który wpisze hasło**.
 
-Zanim uruchomisz to w pętli agenta, zrób jedno z dwóch:
+Zanim uruchomisz to w pętli agenta na Ubuntu 24.04, zrób jedno z dwóch:
 
 ```bash
 # Wariant A (szybszy, węższy) — bezhasłowe sudo TYLKO dla bwrap, dla Twojego użytkownika
@@ -311,8 +313,8 @@ sudo visudo -c        # ⭐ zawsze sprawdź składnię PRZED wylogowaniem się
 ```
 
 ```bash
-# Wariant B (czystszy, ale poza zakresem tego kursu) — zainstaluj wlasciwy profil
-# AppArmor dla /usr/bin/bwrap, zamiast omijac restrykcje przez sudo. Szukaj:
+# Wariant B (czystszy, ale poza zakresem tego kursu) — zainstaluj właściwy profil
+# AppArmor dla /usr/bin/bwrap, zamiast omijać restrykcje przez sudo. Szukaj:
 # "apparmor bubblewrap unprivileged_userns ubuntu 24.04".
 ```
 
@@ -453,12 +455,12 @@ To jest część, która da Ci decyzję do routera z części 17:
 | `gpt-oss-20b` | /3 | /3 | /3 |
 | `qwen3-32b` | /3 | /3 | /3 |
 
-⚠️ **Predykcja do sprawdzenia:**
+⚠️ **Oczekiwany wynik bazowy:**
 
-- Z1–Z2: klasyczny wygrywa albo remis. **Code-mode nie jest darmowy** — pisanie
+- Z1–Z2: klasyczny wygrywa albo remisuje. **Code-mode nie jest darmowy** — pisanie
   programu kosztuje tokeny wyjściowe.
-- Z3–Z5: code-mode wygrywa coraz wyraźniej; przy Z5 spodziewam się, że **klasyczny
-  w ogóle nie skończy** w limicie tur.
+- Z3–Z5: code-mode wygrywa coraz wyraźniej; przy Z5 **tryb klasyczny zwykle
+  w ogóle nie kończy zadania** w limicie tur.
 - Największa niewiadoma to ostatnia kolumna. Jeśli `gpt-oss-20b` pisze poprawny
   składniowo kod w mniej niż 2/3 przypadków — potrzebujesz pętli naprawczej z §9.
 
@@ -567,9 +569,10 @@ python3 sesja-cli.py tryby archiwista --ostatnie 20
 ```bash
 cd $OSA
 python3 - <<'EOF'
+import os
 from kod.wykonanie import uruchom
 w = uruchom('print(len(znajdz("faktury/**/*.txt")))',
-            korzen_archiwum="/home/USER/os-agenta/pomiary/codemode/archiwum")
+            korzen_archiwum=os.path.expandvars("$OSA/pomiary/codemode/archiwum"))
 print("✓ wykonanie:", w["wyjscie"].strip())
 
 z = uruchom('open("/etc/passwd").read()', korzen_archiwum="/tmp")
@@ -597,5 +600,5 @@ git add -A && git commit -m "część 8: code-mode, API narzędzi, wykonanie w p
 
 ---
 
-**Dalej: `09-PROTOKOLY-MCP-CLI-A2A.md`** — czy MCP jest wart swoich tokenów. Mierzymy
+**Dalej: [09-PROTOKOLY-MCP-CLI-A2A.md](09-PROTOKOLY-MCP-CLI-A2A.md)** — czy MCP jest wart swoich tokenów? Zmierz
 tezę Steinbergera zamiast się o nią spierać.

@@ -22,8 +22,9 @@ The variable over which you have **full control** — the system around the mode
 the variable over which you have **none** — the weights. That is why this course has no part
 on fine-tuning models, and has six parts on measurement.
 
-⭐ **In part 14 you will verify this thesis on your own hardware.** If it does not hold up, the
-course tells you outright: fix the course.
+⭐ **In part 14 you will verify this thesis on your own hardware.** If your
+measurements contradict it, trust your own numbers — they describe your machine,
+not a textbook average.
 
 ---
 
@@ -89,26 +90,26 @@ of this course.
 
 | # | File | Level | What you will learn | Time |
 | :-- | :-- | :-- | :-- | :-- |
-| 01 | `01-AGENT-ARCHITECTURES.md` | ⭐⭐ | when **not** to build an agent, four topologies, **OpenClaw taken apart**, loop engineering | ~5 h |
-| 02 | `02-SKELETON-SESSIONS-CONFIG.md` | ⭐⭐⭐ | a loopback gateway, configuration as data, **an event log with replay and branches** | ~5 h |
-| 03 | `03-HARNESS-LONG-RUNNING-TASKS.md` | ⭐⭐⭐⭐ | ⭐⭐ **the most important part.** The task registry, the progress file, git as memory, five stop conditions, the error ladder | ~6 h |
-| 04 | `04-CONTEXT-ENGINEERING.md` | ⭐⭐⭐⭐ | the attention budget, **a measured degradation curve of your models**, compaction in four moves | ~5 h |
-| 05 | `05-LONG-TERM-MEMORY.md` | ⭐⭐⭐⭐ | three schools of memory, ⭐ **a bi-temporal graph from scratch**, fact extraction, quarantine | ~6 h |
-| 06 | `06-IDENTITY-WORKING-FILES.md` | ⭐⭐⭐ | `SOUL/AGENTS/GRANICE/MEMORY/SKILL`, on-demand skills, a personality regression test | ~4 h |
-| 07 | `07-TOOL-DESIGN-AND-ERGONOMICS.md` | ⭐⭐⭐⭐ | descriptions, lenient input, **the error as a prompt**, idempotency, blast radius, an ablation of the number of tools | ~5 h |
-| 08 | `08-CODE-MODE.md` | ⭐⭐⭐⭐⭐ | ⭐⭐ the agent writes a program instead of calling tools. **Why this helps small models in particular** | ~6 h |
-| 09 | `09-PROTOCOLS-MCP-CLI-A2A.md` | ⭐⭐⭐ | fixed cost vs discovery cost, MCP 2026-07-28, **Steinberger's thesis measured** | ~4 h |
-| 10 | `10-PRODUCTION-SANDBOX.md` | ⭐⭐⭐⭐ | five rungs of isolation, **what each one stops**, proxy, secrets, 16 escape attempts | ~5 h |
-| 11 | `11-SCHEDULING-PROACTIVITY.md` | ⭐⭐⭐⭐ | ⭐ `HEARTBEAT.md`, silence suppression, precision of nudges, night work, the circuit breaker | ~5 h |
-| 12 | `12-CHANNELS-INTERFACES.md` | ⭐⭐⭐ | a channel as a trust boundary, pairing, routing, streaming | ~4 h |
-| 13 | `13-MULTI-AGENT-FLEET.md` | ⭐⭐⭐⭐⭐ | ⭐ supervisor and fan-out, **the trust boundary between agents**, four circuit breakers, cascade | ~6 h |
-| 14 | `14-EVALUATION.md` | ⭐⭐⭐⭐ | ⭐⭐ golden set, trajectory, `pass^k`, **a judge in an isolated context**, regression gate | ~5 h |
-| 15 | `15-OBSERVABILITY.md` | ⭐⭐⭐⭐ | OTel GenAI traces, six metrics, **prompt replay from any turn**, investigation | ~4 h |
-| 16 | `16-SECURITY-OWASP-ASI.md` | ⭐⭐⭐⭐⭐ | ⭐ ASI01–ASI10 on your system, sequence policy, **20 attacks on your own fleet** | ~5 h |
-| 17 | `17-HYBRID-AND-ROUTER.md` | ⭐⭐⭐ | privacy → capability → cost, **the boundary in code**, output audit, offline test | ~4 h |
-| 18 | `18-RELEASE-AND-MAINTENANCE.md` | ⭐⭐⭐⭐ | seven components of a release, rollback <5 min, memory migration, **runbook** | ~4 h |
-| 19 | `19-CAPSTONE.md` | ⭐⭐⭐⭐⭐ | putting it all together + ⭐ **the repeated measurement from part 1 — the grade for the course** | ~10 h |
-| — | `SOURCES.md` | — | the full annotated bibliography: **what came from where and went where** | — |
+| 01 | [`01-AGENT-ARCHITECTURES.md`](01-AGENT-ARCHITECTURES.md) | ⭐⭐ | when **not** to build an agent, four topologies, **OpenClaw taken apart**, loop engineering | ~5 h |
+| 02 | [`02-SKELETON-SESSIONS-CONFIG.md`](02-SKELETON-SESSIONS-CONFIG.md) | ⭐⭐⭐ | a loopback gateway, configuration as data, **an event log with replay and branches** | ~5 h |
+| 03 | [`03-HARNESS-LONG-RUNNING-TASKS.md`](03-HARNESS-LONG-RUNNING-TASKS.md) | ⭐⭐⭐⭐ | ⭐⭐ **the most important part.** The task registry, the progress file, git as memory, five stop conditions, the error ladder | ~6 h |
+| 04 | [`04-CONTEXT-ENGINEERING.md`](04-CONTEXT-ENGINEERING.md) | ⭐⭐⭐⭐ | the attention budget, **a measured degradation curve of your models**, compaction in four moves | ~5 h |
+| 05 | [`05-LONG-TERM-MEMORY.md`](05-LONG-TERM-MEMORY.md) | ⭐⭐⭐⭐ | three schools of memory, ⭐ **a bi-temporal graph from scratch**, fact extraction, quarantine | ~6 h |
+| 06 | [`06-IDENTITY-WORKING-FILES.md`](06-IDENTITY-WORKING-FILES.md) | ⭐⭐⭐ | `SOUL/AGENTS/GRANICE/MEMORY/SKILL`, on-demand skills, a personality regression test | ~4 h |
+| 07 | [`07-TOOL-DESIGN-AND-ERGONOMICS.md`](07-TOOL-DESIGN-AND-ERGONOMICS.md) | ⭐⭐⭐⭐ | descriptions, lenient input, **the error as a prompt**, idempotency, blast radius, an ablation of the number of tools | ~5 h |
+| 08 | [`08-CODE-MODE.md`](08-CODE-MODE.md) | ⭐⭐⭐⭐⭐ | ⭐⭐ the agent writes a program instead of calling tools. **Why this helps small models in particular** | ~6 h |
+| 09 | [`09-PROTOCOLS-MCP-CLI-A2A.md`](09-PROTOCOLS-MCP-CLI-A2A.md) | ⭐⭐⭐ | fixed cost vs discovery cost, MCP 2026-07-28, **Steinberger's thesis measured** | ~4 h |
+| 10 | [`10-PRODUCTION-SANDBOX.md`](10-PRODUCTION-SANDBOX.md) | ⭐⭐⭐⭐ | five rungs of isolation, **what each one stops**, proxy, secrets, 16 escape attempts | ~5 h |
+| 11 | [`11-SCHEDULING-PROACTIVITY.md`](11-SCHEDULING-PROACTIVITY.md) | ⭐⭐⭐⭐ | ⭐ `HEARTBEAT.md`, silence suppression, precision of nudges, night work, the circuit breaker | ~5 h |
+| 12 | [`12-CHANNELS-INTERFACES.md`](12-CHANNELS-INTERFACES.md) | ⭐⭐⭐ | a channel as a trust boundary, pairing, routing, streaming | ~4 h |
+| 13 | [`13-MULTI-AGENT-FLEET.md`](13-MULTI-AGENT-FLEET.md) | ⭐⭐⭐⭐⭐ | ⭐ supervisor and fan-out, **the trust boundary between agents**, four circuit breakers, cascade | ~6 h |
+| 14 | [`14-EVALUATION.md`](14-EVALUATION.md) | ⭐⭐⭐⭐ | ⭐⭐ golden set, trajectory, `pass^k`, **a judge in an isolated context**, regression gate | ~5 h |
+| 15 | [`15-OBSERVABILITY.md`](15-OBSERVABILITY.md) | ⭐⭐⭐⭐ | OTel GenAI traces, six metrics, **prompt replay from any turn**, investigation | ~4 h |
+| 16 | [`16-SECURITY-OWASP-ASI.md`](16-SECURITY-OWASP-ASI.md) | ⭐⭐⭐⭐⭐ | ⭐ ASI01–ASI10 on your system, sequence policy, **20 attacks on your own fleet** | ~5 h |
+| 17 | [`17-HYBRID-AND-ROUTER.md`](17-HYBRID-AND-ROUTER.md) | ⭐⭐⭐ | privacy → capability → cost, **the boundary in code**, output audit, offline test | ~4 h |
+| 18 | [`18-RELEASE-AND-MAINTENANCE.md`](18-RELEASE-AND-MAINTENANCE.md) | ⭐⭐⭐⭐ | seven components of a release, rollback <5 min, memory migration, **runbook** | ~4 h |
+| 19 | [`19-CAPSTONE.md`](19-CAPSTONE.md) | ⭐⭐⭐⭐⭐ | putting it all together + ⭐ **the repeated measurement from part 1 — the grade for the course** | ~10 h |
+| — | [`SOURCES.md`](SOURCES.md) | — | the full annotated bibliography: **what came from where and went where** | — |
 
 **Total: ~102 hours at the keyboard.** This is not a course to read.
 
@@ -130,27 +131,29 @@ Pitfalls — numbered, with the symptom and the remedy
 Checkpoint — a script that MUST pass before the next part
 ```
 
-⭐ **The EXPERIMENT section is the heart of this course.** Each one has a **prediction** — what I
-expect to see — and an **empty table** for your result. When they diverge,
-**your measurement wins, and you fix the course.** The files are yours.
+⭐ **The EXPERIMENT section is the heart of this course.** Each one pairs a
+**baseline expectation** (typical behaviour on local models) with an **empty
+table** for your own results. Whenever your measurements diverge from the
+baseline, **trust your own data** — every threshold in `$OSA/` should reflect
+your hardware and models, not reference averages.
 
 ---
 
-## The rules I keep throughout the course
+## Core principles of the course
 
-1. **The mechanism from scratch, then the library.** First you write it yourself (~80 lines), then
-   I show the ready-made ones: what they add, what they cost, when it is worth switching.
+1. **The mechanism from scratch, then the library.** First you build it yourself (~80 lines), then
+   the course compares ready-made options: what they add, what they cost, and when switching pays off.
 2. **Nothing without a measurement.** Every threshold in your system comes from an experiment, not
-   from this course. Other people's numbers are a starting point, not a conclusion.
+   from this course. External numbers are a starting point, not a conclusion.
 3. **At least three runs.** Agents are non-deterministic; a single run is
    an anecdote (P61).
 4. **Narrowest by default.** No rule = least privilege. Everywhere (P66).
 5. **Security in code, not in the prompt.** The prompt is the last line of defence,
    never the first.
 6. **Every decision gets an ADR** with a falsification condition:
-   *"how will I know this was a bad decision"*.
-7. **Pitfalls are numbered on from course 1.** Hardware P1–P18 (pitfalls of the reference rig),
-   software in course 1: P20–P52, **course 2: P60–P139**.
+   *"what signal will prove this decision wrong?"*.
+7. **Pitfalls continue the numbering from course 1.** Hardware pitfalls P1–P18 (course 1),
+   software pitfalls in course 1: P20–P52, **course 2: P60–P139**.
 
 ---
 
@@ -169,20 +172,22 @@ expect to see — and an **empty table** for your result. When they diverge,
 
 ```bash
 cd ~/llm-education   # the repository directory (yours may differ)
-source rig-env.sh
-$LB/llama-cli --version                     # expect: a build from commit 987498f
-rocm-smi --showid                           # 2× R9700 + iGPU as GPU[2]
-python3 --version                           # expect ≥ 3.12
-which bwrap systemd-run sqlite3 git         # all four required
-test -f $AGENT/agent.py && echo "✓ the loop from course 1 — the starting point"
+source rig-env.sh    # sets $LB, $AGENT, $OSA, and model paths
+$LB/llama-cli --version              # local inference binary (e.g. llama.cpp)
+python3 --version                    # expect ≥ 3.12
+which sqlite3 git                    # required on all platforms
+which bwrap systemd-run              # required on Linux for sandboxing & services
+test -f "$AGENT/agent.py" && echo "✓ the loop from course 1 — the starting point"
 ```
 
-⚠️ **`HIP_VISIBLE_DEVICES=0,1` must be set** (P12/P32 from course 1) — otherwise small
-models land on the iGPU with 2 GB.
+**Verify your accelerator** (run the command matching your hardware):
+- **NVIDIA:** `nvidia-smi`
+- **AMD (ROCm):** `amd-smi list` (or `rocm-smi --showid`)
+- **Apple Silicon:** `system_profiler SPDisplaysDataType | grep -E "Chipset|VRAM|Total Number"` (or check Metal support in `llama-cli --version`)
 
-⚠️ **After you add cards 3 and 4 the numbering will change (P13).** Remap through `amd-smi
-list`, update `rig-env.sh` and **repeat experiments 4, 7, 8, 13 and 17** — all
-the thresholds come from measurements on two cards.
+> **Platform note (Linux vs macOS / WSL2):** Parts 1–9 and 11–19 work on Linux, macOS, and WSL2 with Python ≥ 3.12, `sqlite3`, and `git`. The OS-level sandboxing and service units (`bwrap`, `systemd-run`) used in parts 10, 11, and 18 target Linux; on macOS or WSL2, run those labs inside a Linux VM or rootless Docker container.
+>
+> **AMD ROCm note:** On machines with an integrated GPU alongside discrete cards, exclude the iGPU via `HIP_VISIBLE_DEVICES` (or `ROCR_VISIBLE_DEVICES`) in `rig-env.sh` so small models do not accidentally load into low-VRAM integrated memory (course 1 pitfalls P12/P32). Whenever you add or reorder GPUs, check device indices with `amd-smi list`, update `rig-env.sh`, and re-run the benchmark experiments (parts 4, 7, 8, 13, and 17) so thresholds reflect the new setup.
 
 ---
 
@@ -279,12 +284,14 @@ Eighty pitfalls. Each has its symptom and remedy in its own part.
 
 | Path | Role |
 | :-- | :-- |
-| `00-INDEX.md` | this file — the map and the pitfall registry |
-| `01`–`19` | the parts of the course, in order |
-| [`SOURCES.md`](SOURCES.md) | **the annotated bibliography** — what was taken from what and where it was used |
+| [`00-INDEX.md`](00-INDEX.md) | this file — the map and the pitfall registry |
+| `01`–`19` | the parts of the course, in order (linked in the Files table above) |
+| [`SOURCES.md`](SOURCES.md) | **the annotated bibliography** — what was drawn from where and where it is applied |
 | [`skeleton/`](skeleton/) | the starter skeleton of `$OSA/` to copy |
 | [`../course_local_models/00-COURSE-INDEX.md`](../course_local_models/00-COURSE-INDEX.md) | ⬅️ **course 1** — the model from the inside |
-| `../../rig-env.sh` | paths to models and binaries, visible cards |
+| [`../../rig-env.sh`](../../rig-env.sh) | paths to models, binaries, and GPU environment settings |
+
+> **Naming note:** The starter skeleton keeps identical module and directory names (`brama.py`, `konfig.py`, `sesje.py`, etc.) across both the English and Polish tracks so `rig-env.sh`, checkpoints, and scripts work identically without renaming.
 
 **What will come into being along the way:**
 
@@ -320,13 +327,13 @@ Nobody else knows them, because they come from your machine:
 1. **Where the synthesis of your models breaks down** — the real context limit, not the
    declared one (part 4).
 2. **How many tools they withstand** — before the choice starts to degrade (part 7).
-3. **By how much the harness beats the model** — and whether it is worth buying a bigger one (part 14).
+3. **By how much the harness beats the model** — and whether upgrading the model or hardware pays off (part 14).
 
 ⭐ **The third is the most important.** If you know it, you stop guessing and start
 engineering.
 
 ---
 
-**Start: `01-AGENT-ARCHITECTURES.md`.**
+**Start: [`01-AGENT-ARCHITECTURES.md`](01-AGENT-ARCHITECTURES.md).**
 The first experiment will find five places where your current loop breaks.
 **That is the programme for the rest of the course.**

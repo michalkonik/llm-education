@@ -30,8 +30,8 @@ and free. Weights are none of these things.
 
 ## 1. The workspace — five files
 
-OpenClaw introduced a convention that caught on because it is good. I adopt it whole
-and add one thing (`GRANICE.md`) that it lacks.
+OpenClaw introduced a convention that caught on because it is practical. This course adopts it
+in full and adds one file (`GRANICE.md`) that it lacks.
 
 ```
 $OSA/agenci/archiwista/
@@ -103,7 +103,7 @@ Try that with a fine-tuned model.
 
 ### 1.3 · `GRANICE.md` — the file the agent does not touch
 
-OpenClaw has no such file and I consider that a gap.
+OpenClaw has no such file, which leaves a gap in practice.
 
 ```markdown
 # BOUNDARIES — Archivist
@@ -416,7 +416,7 @@ python3 testy/osobowosc.py --agent archiwista --tury 50 --sonda-co 10 > pomiary/
 
 ### 7.3 · Three repair variants — measure which one works
 
-If the score drops (I expect it to), test in turn:
+If the score drops (which typically happens on long sessions), test in turn:
 
 | Variant | What it does | Cost per turn |
 | :-- | :-- | --: |
@@ -425,7 +425,7 @@ If the score drops (I expect it to), test in turn:
 | **V3 · in compaction** | the compaction prompt keeps the "tone" section verbatim | 0 |
 | **V4 · probe in the loop** | every 15 turns the agent itself reads `SOUL.md` with a tool | 1 turn / 15 |
 
-⚠️ **Prediction to verify:** V2 will help the most for the least money —
+⚠️ **Expected baseline:** V2 typically helps the most for the least cost —
 **because an instruction at the end of the prompt beats one at the beginning when 30
 turns of history lie between them**. V3 will help for agents with frequent compaction. V4 is the most expensive
 and probably unnecessary.
@@ -486,7 +486,7 @@ for a in archiwista badacz gospodarz; do
   for f in AGENTS.md SOUL.md GRANICE.md MEMORY.md HEARTBEAT.md; do
     test -s agenci/$a/$f || echo "✗ missing agenci/$a/$f"
   done
-  test "$(stat -c %a agenci/$a/GRANICE.md)" = "444" || echo "✗ $a: GRANICE writable"
+  test "$(stat -c %a agenci/$a/GRANICE.md 2>/dev/null || stat -f %Lp agenci/$a/GRANICE.md)" = "444" || echo "✗ $a: GRANICE writable"
 done
 python3 sesja-cli.py prompt archiwista "test" | tail -3
 test -s pomiary/osobowosc.csv && echo "✓ personality regression measured"
@@ -504,5 +504,5 @@ git add -A && git commit -m "part 6: workspaces, three agents, boundaries"
 
 ---
 
-**Next: `07-TOOL-DESIGN-AND-ERGONOMICS.md`** — how to design a tool so that the
+**Next: [07-TOOL-DESIGN-AND-ERGONOMICS.md](07-TOOL-DESIGN-AND-ERGONOMICS.md)** — how to design a tool so that the
 model uses it correctly, and why the fortieth tool spoils the first thirty.

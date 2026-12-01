@@ -153,7 +153,7 @@ def wolno(self, w):
 ```
 
 ⚠️ **`secrets.compare_digest`, nie `==`.** Porównanie `==` kończy się na pierwszej
-różnicy i **wycieka długość wspólnego prefiksu przez czas wykonania**. Przy lokalnym
+różnicy i **ujawnia długość wspólnego prefiksu przez czas wykonania**. Przy lokalnym
 atakującym jest to praktycznie wykorzystywalne.
 
 ### 3.3 · Wysyłanie — dzielenie i formatowanie
@@ -318,7 +318,7 @@ python3 sesja-cli.py kanaly
 
 ```bash
 cd $OSA
-stat -c '%a' ~/.local/run/osa.sock | grep -q 600 && echo "✓ gniazdo 0600"
+stat -c '%a' ~/.local/run/osa.sock | grep -q 600 && echo "✓ gniazdo 0600"   # macOS: stat -f '%Lp'
 python3 - <<'EOF'
 from kanaly.bazowy import Kanal
 from routing import rozstrzygnij
@@ -344,5 +344,5 @@ git add -A && git commit -m "część 12: kanały, parowanie, routing, strumieni
 
 ---
 
-**Dalej: `13-FLOTA-WIELU-AGENTOW.md`** — trzej agenci zaczynają współpracować, a Ty
+**Dalej: [13-FLOTA-WIELU-AGENTOW.md](13-FLOTA-WIELU-AGENTOW.md)** — trzej agenci zaczynają współpracować, a Ty
 uczysz się, kiedy to jest gorsze niż jeden.

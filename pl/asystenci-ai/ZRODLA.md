@@ -1,8 +1,8 @@
 # Źródła — na czym stoi ten przegląd
 
-**Sprawdzone 11 października 2026.** Przy każdej pozycji: co z niej wziąłem. Źródła pierwotne (strony produktów,
+**Sprawdzone 11 października 2026.** Kluczowe informacje wykorzystane z każdego źródła. Źródła pierwotne (strony produktów,
 cenniki, dokumentacja, ogłoszenia firm, akty prawne) mają pierwszeństwo; dane podawane przez same firmy i szacunki prasy
-oznaczam w tekście. Każdy profil w [01-PROFILE.md](01-PROFILE.md) ma też własne linki źródłowe.
+są oznaczone w tekście. Każdy profil w [01-PROFILE.md](01-PROFILE.md) ma też własne linki źródłowe.
 
 ## Liczby z GitHuba
 
@@ -12,7 +12,7 @@ oznaczam w tekście. Każdy profil w [01-PROFILE.md](01-PROFILE.md) ma też wła
 
 ## Profile 1, 2, 5, 6, 13
 
-| Źródło | Co wziąłem |
+| Źródło | Wykorzystane informacje |
 |---|---|
 | [OpenClaw — GitHub](https://github.com/openclaw/openclaw) | licencja MIT, gwiazdki, wydania, porady bezpieczeństwa 2026 (API GitHuba, 11.10.2026) |
 | [OpenClaw — wprowadzenie](https://openclaw.ai/blog/introducing-openclaw) | zmiana nazwy na OpenClaw, >100 tys. gwiazdek i 2 mln odwiedzin w tydzień, finansowanie opiekunów |
@@ -132,7 +132,7 @@ oznaczam w tekście. Każdy profil w [01-PROFILE.md](01-PROFILE.md) ma też wła
 
 ## Profile 3, 4, 9–12, 14
 
-| Źródło | Co wziąłem |
+| Źródło | Wykorzystane informacje |
 |---|---|
 | [Fortune, 11.06.2026 — Abridge](https://fortune.com/2026/06/11/abridge-operating-system-medicine-nvidia-eli-lilly-artsight/) | zwrot Abridge w „platformę”, Lilly, NVIDIA, Artisight, 100 mln+ rozmów rocznie, wycena 5,3 mld USD |
 | [Sacra: Abridge](https://sacra.com/c/abridge/) | szacunek ceny ok. 2 500 USD na lekarza rocznie, ARR 2024–2025, Best in KLAS II 2026 |
@@ -225,9 +225,9 @@ oznaczam w tekście. Każdy profil w [01-PROFILE.md](01-PROFILE.md) ma też wła
 ## Profile 7, 8, 15 i „warto znać”
 
 Stan na 11 października 2026. Strony openai.com, chatgpt.com i perplexity.ai blokowały pobieranie, więc część faktów o
-OpenAI i Perplexity pochodzi z prasy, karty systemowej (PDF) i Wikipedii; oznaczyłem to w tekście.
+OpenAI i Perplexity pochodzi z prasy, karty systemowej (PDF) i Wikipedii; zaznaczono to w tekście.
 
-| Źródło | Co wziąłem |
+| Źródło | Wykorzystane informacje |
 |---|---|
 | [Engadget — DevDay 2026](https://www.engadget.com/2271985/openai-dev-day-live-blog-chatgpt-news/) | 1,2 mld użytkowników tygodniowo, dots, Pro 500 (29.09.2026) |
 | [Decrypt — DevDay 2026](https://decrypt.co/379584/openai-ai-agents-computers-devday-2026-everything-announced) | 1,2 mld użytkowników, otwarcie harnessu Codex |
@@ -346,7 +346,7 @@ OpenAI i Perplexity pochodzi z prasy, karty systemowej (PDF) i Wikipedii; oznacz
 
 ## Rynek (02-RYNEK.md)
 
-| Źródło | Co wziąłem |
+| Źródło | Wykorzystane informacje |
 |---|---|
 | [menlovc.com](https://menlovc.com/perspective/2025-the-state-of-generative-ai-in-the-enterprise/) | Menlo Ventures (analityk), 9.12.2025: 37 mld USD wydatków firm na genAI, kodowanie 55% wydatków działowych |
 | [menlovc.com](https://menlovc.com/perspective/2025-the-state-of-ai-in-healthcare/) | Menlo Ventures, 21.10.2025: AI w ochronie zdrowia 1,4 mld USD, skryby 600 mln, udziały DAX/Abridge/Ambience |
@@ -527,7 +527,7 @@ OpenAI i Perplexity pochodzi z prasy, karty systemowej (PDF) i Wikipedii; oznacz
 
 Sprawdzone przez zespół researchu 11.10.2026 (pliki `research/2–6`); dane firm oznaczone w tekście *(dane firmy)*.
 
-| Źródło | Co wziąłem |
+| Źródło | Wykorzystane informacje |
 |---|---|
 | [Manus: Context Engineering for AI Agents](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus) | sześć reguł kontekstu, KV-cache jako główna metryka, `todo.md`, stosunek wejścia do wyjścia ~100:1 |
 | [Manus: Browser Operator](https://manus.im/blog/manus-browser-operator) · [Cloud Browser](https://manus.im/docs/features/cloud-browser.md) | lokalna przeglądarka jako aktuator, logowanie każdej akcji, „Take Over", bankowość przez lokalną przeglądarkę |
@@ -600,11 +600,11 @@ Sprawdzone przez zespół researchu 11.10.2026 (pliki `research/2–6`); dane fi
 | [arXiv 2608.30929](https://arxiv.org/abs/2608.30929) · [arXiv 2511.04205](https://arxiv.org/abs/2511.04205) · [arXiv 2606.12250](https://arxiv.org/abs/2606.12250) · [arXiv 2608.12928](https://arxiv.org/abs/2608.12928) | wyszukiwanie przepisów 72,3% / BM25 61,7%; egzamin KIO; −31 pp na egzaminach medycznych; słaba wizja w polskich pytaniach medycznych |
 | [arXiv 2606.29537: OSWorld 2.0](https://arxiv.org/abs/2606.29537) | 20,6% ukończonych długich zadań, przyczyny porażek |
 | [Bielik-11B-v3](https://huggingface.co/speakleash/Bielik-11B-v3.0-Instruct) · [Bielik-Guard](https://huggingface.co/speakleash/Bielik-Guard-0.5B-v1.1) · [gpt-oss-20b](https://huggingface.co/openai/gpt-oss-20b) | licencja Apache-2.0, rozmiary, precyzja klasyfikatora 75,28% |
-| [Przegląd harnessów: 02-KLOCKI](../harnessy-agentowe/02-KLOCKI.md) · [03-ARCHITEKTURA](../harnessy-agentowe/03-ARCHITEKTURA.md) · [01-PROFILE](../harnessy-agentowe/01-PROFILE.md) | narzędzia lokalne (głos, obraz, piaskownice, kanały), liczby rigu (1 186 tok/s, 13,6 tok/s, 104,2 GB, powtarzalność 83), Moltis, ZeroClaw, OpenCode, Hermes TTS |
+| [Przegląd harnessów: 02-KLOCKI](../harnessy-agentowe/02-KLOCKI.md) · [03-ARCHITEKTURA](../harnessy-agentowe/03-ARCHITEKTURA.md) · [01-PROFILE](../harnessy-agentowe/01-PROFILE.md) | narzędzia lokalne (głos, obraz, piaskownice, kanały), liczby stacji referencyjnej (1 186 tok/s, 13,6 tok/s, 104,2 GB, powtarzalność 83), Moltis, ZeroClaw, OpenCode, Hermes TTS |
 
 ## Polska i suwerenność (04-POLSKA-I-SUWERENNOSC.md)
 
-| Źródło | Co wziąłem |
+| Źródło | Wykorzystane informacje |
 |---|---|
 | [18 U.S.C. § 2713 (Cornell LII)](https://www.law.cornell.edu/uscode/text/18/2713) | Treść CLOUD Act: „possession, custody, or control" niezależnie od lokalizacji |
 | [EDPB–EDPS, odpowiedź dla LIBE (12.07.2019)](https://www.edpb.europa.eu/sites/default/files/files/file2/edpb_edps_joint_response_us_cloudact_annex.pdf) | Żądanie z CLOUD Act bez umowy międzynarodowej nie jest podstawą z RODO |
@@ -686,7 +686,7 @@ Sprawdzone przez zespół researchu 11.10.2026 (pliki `research/2–6`); dane fi
 
 ## Uzupełnienie: luka europejska i retencja agentów (02-RYNEK.md)
 
-| Źródło | Co wziąłem |
+| Źródło | Wykorzystane informacje |
 |---|---|
 | [cryptobriefing.com](https://cryptobriefing.com/meta-muse-app-store-retention/) | prasa: Muse — 5 mln pobrań w USA w 22 dni, ok. 700 tys. dziennych użytkowników pod koniec IX 2026 (02-RYNEK, 9. Luka europejska) |
 | [about.fb.com](https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/) | Meta (dane firmy): Muse z 8.09.2026, chmurowa maszyna wirtualna, dostępność USA i Kanada |

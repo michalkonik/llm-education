@@ -2,7 +2,7 @@
 
 **As of 11 October 2026.** Each profile has nine areas: open or closed, purpose, features, advantage, architecture,
 how it makes money, offline, what to adopt, and worth knowing. Figures carry a date and a source; data supplied
-by the companies themselves I mark *(company data)*. Ranking and weights: [README.md](README.md#how-i-chose). Score legend:
+by the companies themselves are marked *(company data)*. Ranking and weights: [README.md](README.md#selection-methodology). Score legend:
 T — traction (35%), I — idea (25%), L — learning value (25%), A — architectural transparency (15%), each 1–5.
 
 ## Table of contents
@@ -85,7 +85,7 @@ cron · webhook · IMAP · heartbeat ──────────┼─► Gat
 - **Commercial distributions**: Microsoft Autopilot (an evolution of Microsoft Scout, part of Copilot; announced 25 September 2026,
   private preview since the end of Sep 2026, price unknown); NVIDIA NemoClaw (NVIDIA sells GPUs and DGX); Tencent
   and Z.ai services in China (Mar 2026, *per the press*). OpenClaw Enterprise (29 September 2026, with OpenAI, Red Hat and NVIDIA) "will always
-  be free" *(foundation data)*. In ClawHub I found no paid listings or revenue sharing.
+  be free" *(foundation data)*. No paid listings or revenue sharing were found in ClawHub.
 - The creator, Peter Steinberger, moved to OpenAI on 14–15 February 2026 and runs "Claw Labs" there; Sam Altman announced that the
   project will stay in the foundation as open source supported by OpenAI.
 
@@ -103,9 +103,9 @@ cache ([pitfall H4](../agent-harnesses/01-PROFILES.md#seven-pitfalls-common-to-a
   firm; you escalate a court letter to me immediately". Four fields: scope, trigger, gate, escalation.
 - **Trust per session:** the owner's console — full permissions; a message from an external channel — a session with no
   shell and no case files. For professions bound by professional secrecy this is a requirement, not an option.
-- **Heartbeat is just a scheduled turn** with a short checklist and anti-spam limits. On the rig, reserve
-  one of the 4 DeepSeek-V4-Flash slots for heartbeat and cron so the background does not block the conversation; consolidate memory at night
-  (`DREAMS.md`), when all slots are free.
+- **Heartbeat is just a scheduled turn** with a short checklist and anti-spam limits. On a multi-slot local server, reserve
+  one concurrent slot for heartbeat and cron so the background does not block interactive conversations; consolidate memory at night
+  (`DREAMS.md`), when slots are free.
 - **What not to copy:** an open skill marketplace without verification, an "optional" sandbox and unencrypted secrets.
   OpenClaw in a law firm — only in a wrapper like NemoClaw (sandbox, allowlist of addresses,
   operator approvals).
@@ -131,7 +131,7 @@ cache ([pitfall H4](../agent-harnesses/01-PROFILES.md#seven-pitfalls-common-to-a
   prompts). China in Mar 2026 restricted OpenClaw in banks and government offices, while Shenzhen was subsidizing it at the same time.
 - **The same project, a different rating:** in the [harness survey](../agent-harnesses/01-PROFILES.md#remaining-candidates-ranks-2164)
   OpenClaw ranks 47th (64 pts), because what counted there was working with a local model, hybrid setups and security.
-  Here I rate the assistant as a product and a market lesson — and here it wins on traction and idea. Both conclusions agree:
+  Here the assistant is rated as a product and a market lesson — and here it wins on traction and idea. Both conclusions agree:
   an excellent architecture case study, a risky production base.
 
 **Sources:** [GitHub](https://github.com/openclaw/openclaw) · [introduction](https://openclaw.ai/blog/introducing-openclaw) · [foundation](https://openclaw.ai/blog/introducing-openclaw-foundation) · [OpenClaw Enterprise](https://openclaw.ai/blog/openclaw-enterprise) · [Microsoft Autopilot](https://openclaw.ai/blog/microsoft-autopilot-openclaw) · [security in public](https://openclaw.ai/blog/openclaw-security-in-public) · [rough week](https://openclaw.ai/blog/openclaw-rough-week) · [VirusTotal](https://openclaw.ai/blog/virustotal-partnership) · [NVIDIA SkillSpector](https://openclaw.ai/blog/openclaw-nvidia-skill-security) · [ClawScan](https://openclaw.ai/blog/tencent-aig-joins-clawscan) · [heartbeat](https://docs.openclaw.ai/gateway/heartbeat) · [standing orders](https://docs.openclaw.ai/automation/standing-orders) · [dreaming](https://docs.openclaw.ai/concepts/dreaming) · [workspace](https://docs.openclaw.ai/concepts/agent-workspace) · [local models](https://docs.openclaw.ai/gateway/local-models) · [Ollama](https://docs.openclaw.ai/providers/ollama) · [security](https://docs.openclaw.ai/gateway/security) · [TechCrunch: Steinberger at OpenAI](https://techcrunch.com/2026/02/15/openclaw-creator-peter-steinberger-joins-openai/) · [The Register on 2.0](https://www.theregister.com/ai-and-ml/2026/08/31/openclaw-20-pours-glitter-on-slow-burning-security-dumpster-fire/5293492) · [Cloudflare Moltworker](https://blog.cloudflare.com/moltworker-self-hosted-ai-agent/) · [Cisco](https://blogs.cisco.com/ai/personal-ai-agents-like-openclaw-are-a-security-nightmare) · [InsiderLLM: ClawHub audits](https://insiderllm.com/guides/openclaw-clawhub-security-alert/) · [Wiz: Moltbook](https://www.wiz.io/blog/exposed-moltbook-database-reveals-millions-of-api-keys) · [Wikipedia: OpenClaw](https://en.wikipedia.org/wiki/OpenClaw) · [Wikipedia: Moltbook](https://en.wikipedia.org/wiki/Moltbook)
@@ -337,13 +337,13 @@ cannot hear — speech has to go through a separate STT model (see [Voice](../ag
 - **Linked Evidence as a principle, not a feature.** STT returns segments with an ID and a time (`[s12] 03:41–03:52`), the prompt
   forces every sentence of the note to end with a list of source IDs, and the interface turns them into a clickable replay
   of the fragment. A sentence without an ID = a red underline.
-- **A verification pass on a separate slot.** The rig has 4 slots: slot 1 writes the draft, slot 2 checks sentence by sentence
+- **A verification pass on a separate slot.** On a multi-slot local server (e.g., 4 concurrent slots): slot 1 writes the draft, slot 2 checks sentence by sentence
   "does the transcript support this?" (yes/no/partially + a quote). It costs time, not money — the marginal cost of
   local inference is close to zero.
 - **Your own ASR test on Polish drug names** (a list from the ChPL, the Summary of Product Characteristics) — that is where the biggest risk lies and the best
   sales argument.
 - **Scope: documentation only.** The Kodeks Etyki Lekarskiej (Code of Medical Ethics, KEL) Art. 12 requires patient consent and a certified algorithm
-  for AI in diagnosis or treatment; a note and letters without a diagnostic suggestion are — in my reading — outside the scope of Art. 12 KEL (the NIL, the Polish Chamber of Physicians and Dentists, has taken no position on scribes)
+  for AI in diagnosis or treatment; a note and letters without a diagnostic suggestion appear to fall outside the scope of Art. 12 KEL (the NIL, the Polish Chamber of Physicians and Dentists, has taken no position on scribes)
   (details in [04-POLAND-AND-SOVEREIGNTY.md](04-POLAND-AND-SOVEREIGNTY.md); this is not legal advice).
 - **Deleting the recording after the note is signed** and technical support without access to the data: a vendor with
   remote access to a clinic's computer becomes a processor (GDPR Art. 28) bound by confidentiality
@@ -691,7 +691,7 @@ Ollama and a Docker sandbox).
   review, and CEO Xiao Hong and chief scientist Ji Yichao were reportedly barred from leaving China in Mar 2026
   (per TechCrunch). Offshore restructuring does not protect against jurisdiction over people and data.
 - **Data:** after announcing its return to independence (11 August 2026, formally 1 September 2026), Manus deleted on 23–24 August 2026 the data of
-  "certain users" from "specific jurisdictions"; it keeps data in the USA and Singapore, and I found no EU residency declaration
+  "certain users" from "specific jurisdictions"; it keeps data in the USA and Singapore, with no EU residency declaration found
   — it is not suitable for data covered by Polish professional secrecy.
 - **The GAIA benchmark:** at launch Manus claimed to beat OpenAI Deep Research; the often cited per-level results
   (86.5 / 70.1 / 57.7) could not be confirmed on the primary source.
@@ -791,17 +791,17 @@ user ─▶ model router: Luna (small, Free/Go) · Sol (medium) · Astra (larges
 **Offline.** **No.** Every query and every agent step goes to OpenAI's servers; the desktop app works on local
 files, but the model is in the cloud. A local equivalent needs: a model with tool calling, a VM or container with a
 browser, a scheduler and memory in files. The OpenAI building blocks you can run yourself: gpt-oss-20b (about 16 GB)
-and gpt-oss-120b (one 80 GB card) — sizes from the 2025 model card, unverified — and privacy-filter. On my
-rig the brain is DeepSeek-V4-Flash, but text-only: a visual browser requires a separate vision model or working on the
+and gpt-oss-120b (one 80 GB card) — sizes from the 2025 model card, unverified — and privacy-filter. With a text-only local backbone
+like DeepSeek-V4-Flash, a visual browser requires a separate vision model or working on the
 DOM and the accessibility tree (see [browser-use](#13-browser-use)).
 
 **What to adopt.**
 - **Four consent levels for each type of action** + a hard "always ask" list (money, passwords, deletion, sending to the
-  client) + a second reviewer model before an irreversible step. On the rig the reviewer can be one of the 4 DeepSeek slots,
+  client) + a second reviewer model before an irreversible step. Locally, the reviewer can be a separate concurrent slot (or a small sidecar model),
   which sees only the plan and the goal, not the raw documents.
 - **Measure "confirmation recall"** with a separate 100% target for critical actions — on a test set built from real tasks of a
   law firm or an accounting office ([evaluation](../course_agentic_apps/14-EVALUATION.md)).
-- **Nightly "dreaming":** a cron at 3:00 rewrites one editable profile file and removes expired facts. The rig sits idle at night anyway
+- **Nightly "dreaming":** a cron at 3:00 rewrites one editable profile file and removes expired facts. Local hardware sits idle at night anyway
   ([long-term memory](../course_agentic_apps/05-LONG-TERM-MEMORY.md)).
 - **"Speak up only on change" monitors** with a frequency limit and auto-pause instead of a heavy morning
   report — Pulse was shut down after about 9 months ([scheduling](../course_agentic_apps/11-SCHEDULING-PROACTIVITY.md)).
@@ -846,7 +846,7 @@ DOM and the accessibility tree (see [browser-use](#13-browser-use)).
 > of a browser agent: planner + critic + origin sets.
 
 **Open or closed.** The app, the Gemini models and the agent in Chrome are closed. Open alongside: the **Gemma 4** family
-(April 2026; E2B, E4B, 12B, 26B, 31B — I have not verified the Gemma 4 licence; earlier Gemmas had the "Gemma Terms of Use"),
+(April 2026; E2B, E4B, 12B, 26B, 31B — the Gemma 4 licence is unverified here; earlier Gemmas used the "Gemma Terms of Use"),
 a reference implementation of the computer use tool in the Gemini API with a Docker sandbox and, of course, Chromium. Gemini Nano
 on the phone is closed, but Android apps get it through AICore and ML Kit GenAI. Self-hosting Gemini: no.
 
@@ -921,12 +921,12 @@ For developers Google sells a computer use model for automating interfaces.
 - Alphabet does not break out AI subscriptions: the "subscriptions, platforms and devices" segment brought 12.9 bn USD in Q2 2026
   (+15% y/y).
 
-**Offline.** **No.** Gemini Nano on supported phones does only simple things offline (summarising, proofreading, transcription) and is not an assistant. The app, Live, Spark, Agent and auto browse work only in the cloud. Gemma 4 can be set up locally, but on the rig only after freeing a card from DeepSeek (the licence has to be checked). The local counterpart of Spark is a scheduler + a task queue
-with a concurrency limit (4 slots on mine) + a browser in a container + a planner and a critic.
+**Offline.** **No.** Gemini Nano on supported phones does only simple things offline (summarising, proofreading, transcription) and is not an assistant. The app, Live, Spark, Agent and auto browse work only in the cloud. Gemma 4 can be self-hosted (the licence has to be checked; on a shared multi-GPU box, only when VRAM is freed or via model swapping). The local counterpart of Spark is a scheduler + a task queue
+with a concurrency limit (e.g. 4 slots on a large workstation, 1–2 on a single GPU) + a browser in a container + a planner and a critic.
 
 **What to adopt.**
 - **Planner + critic.** The critic gets only the proposed action and the user's goal, never the content of a page or document —
-  an injection from an opposing party's pleading has no way to convince it. On the rig that is the second DeepSeek slot with a short prompt
+  an injection from an opposing party's pleading has no way to convince it. Locally, that can be a dedicated concurrent slot or a small sidecar model with a short prompt
   ([agent security](../course_agentic_apps/16-SECURITY-OWASP-ASI.md)).
 - **Per-task origin sets:** read-only domains (ISAP, SAOS, the VAT whitelist) and write domains (e.g. KSeF — only
   after confirmation).
@@ -1025,7 +1025,7 @@ Teams 40 USD/user/month, Enterprise custom; in July 2026 Pro+ 60 USD and Ultra 2
   transaction closed on 14 August 2026 — 389,289,254 SpaceX Class A shares.
 
 **Offline.** **No.** Every request passes through Cursor's backend, even with your own API key. Self-Hosted
-Machines keep code and tool execution at the customer, I found no local model inference. A fully local
+Machines keep code and tool execution at the customer, no local model inference was found in the documentation. A fully local
 counterpart is open harnesses with a local model (Cline, OpenCode, Kilo Code — see
 [the harness overview](../agent-harnesses/README.md)).
 
@@ -1119,18 +1119,18 @@ Enterprise 35 USD per user per month.
 
 **Offline.** **No.** Capture is local, but ASR and the LLM run in the cloud. The local counterpart is
 simple: two audio channels → local STT (Whisper/Parakeet, see [Voice](../agent-harnesses/02-BUILDING-BLOCKS.md#voice)) →
-a local LLM. An hour-long conversation after transcription is, by my estimate, a dozen-odd to twenty-odd thousand tokens —
-it fits in the 131k context of a single DeepSeek slot with room to spare for notes and the template.
+a local LLM. An hour-long conversation after transcription is roughly a dozen-odd to twenty-odd thousand tokens —
+it fits in a 131k context slot with room to spare for notes and the template.
 
 **What to adopt.**
 - **Free diarization from two channels:** microphone = the professional, system audio = the client on a video call.
   For a meeting in the office you already need real diarization (pyannote offline).
 - **The user's notes as scaffolding.** The lawyer jots "deadline? / amount of the contractual penalty / witness Kowalski",
   the model expands each point and adds a quote from the transcript with a timestamp.
-- **Delete the audio, keep the text** — an argument for lawyers and doctors; on the rig you can go further: a transcript
+- **Delete the audio, keep the text** — an argument for lawyers and doctors; locally you can go further: a transcript
   encrypted in the case directory, with a retention policy.
 - **Templates per meeting type** (first conversation with a client, a case conference, a tax consultation)
-  and an **MCP server with the notes** — other agents on the rig (e.g. the pleadings agent) use what was agreed at the meeting.
+  and an **MCP server with the notes** — other local agents (e.g. the pleadings agent) use what was agreed at the meeting.
 - **Consent by design:** a clear notice to all participants before recording and a record of that consent in the note.
   Treat voiceprints as biometric data (Art. 9 GDPR). This is not legal advice.
 
@@ -1167,7 +1167,7 @@ it fits in the 131k context of a single DeepSeek slot with room to spare for not
 > gave the market a measure of agent reliability (pass^k) and a protocol for personal agents.
 
 **Open or closed.** A closed product (cloud). Open are the **τ-bench** benchmark and the **Personal Agent Protocol**
-(with Meta). The model providers the agents run on are not described in my sources; Sierra's own is "fleming-1" —
+(with Meta). The model providers the agents run on are not described in the reviewed sources; Sierra's own is "fleming-1" —
 a model that detects calling AIs (8 October 2026).
 
 **Purpose.** Large B2C companies: 25% of the Fortune 20, half of the customers have revenue above 1 bn USD (February 2026), over 40% of the Fortune 50
@@ -1301,7 +1301,7 @@ guidelines of scientific societies (e.g. PTK, PTD), Summaries of Product Charact
 recommendations. What is hard is content licences and keeping the content up to date, not the model.
 
 **What to adopt.**
-- **Sources matter more than the model.** On the rig: an index of ChPL and guidelines in a read-only directory, every answer
+- **Sources matter more than the model.** In a local deployment: an index of ChPL and guidelines in a read-only directory, every answer
   with a citation (document, section, version date), and no source = "I don't know", not a guess.
 - **Corpus versioning:** with every answer the release date of the guideline; a separate scheduled task checks
   for new versions (that is the "hard part" — not the model's knowledge).
@@ -1553,7 +1553,7 @@ You cannot reproduce Legalis/LEX commentaries locally — and you do not need to
 
 > A search engine that answers with footnotes, the Comet browser with an agent and — since 25 August 2026 — **Portable Computer**:
 > the first product from a major player in which the whole agent (a 27B model, harness, sandbox, tools) runs on the user's
-> desk. In the top tier mainly for this move: it is the closest public pattern to what I want to build myself.
+> desk. In the top tier mainly for this move: it is the closest commercial pattern to a local desk-box assistant.
 
 **Open or closed.** The apps, Comet and the harness are closed. The local Portable Computer runs **open
 models**: Qwen 3.8 27B and "PPLX 27B" fine-tuned by Perplexity (Nvidia Nemotron 3.5 Lightning announced). Also open
@@ -1574,7 +1574,7 @@ send data away — a fully local agent.
   tasks, GPT-5.2 for long context).
 - **"Personal Computer"** on the user's device — the sources diverge: a native macOS agent with access to files
   (April 2026, Wikipedia with a "citation needed" annotation, and XDA) and a Windows version routing about 20 models (28 July 2026,
-  only an MSN teaser). I treat it as unverified.
+  only an MSN teaser); treat as unverified.
 - **Portable Computer** (25 August 2026): the model, harness, inference engine, tools, connectors and sandbox — all on the
   user's machine. Linux at launch, Windows from September 2026; requires an Nvidia DGX Spark or an RTX card with **≥ 24 GB VRAM**;
   Apple Silicon not yet.
@@ -1630,12 +1630,12 @@ send data away — a fully local agent.
 - A cloud deal with Azure: 750 million USD over 3 years (January 2026). Share of the assistant app market: below 5% (May 2026).
 
 **Offline.** **Partially.** The search engine, Comet (reasoning on servers) and Computer are the
-cloud. Portable Computer does inference and tools locally (a 27B model, a sandbox), but the product is closed and included in the Pro/Max price; I have not verified operation without a network (subscription activation, model downloads, updates) — the only source is the press. Connectors (Gmail, Drive) and optional escalation to the cloud require a network. The catch for me: it requires Nvidia, so on 4× AMD
-Radeon AI PRO R9700 the ready-made product will not run. The pattern, however, transfers entirely — since Perplexity runs a 27B model on 24 GB, that size will fit on a single 32 GB card, but only after freeing it: with DeepSeek-V4-Flash on 4 cards about 1.4 GB of VRAM per card stays free (see [harness architecture](../agent-harnesses/03-ARCHITECTURE.md)); for tests — swapping the model in llama-swap or a separate machine.
+cloud. Portable Computer does inference and tools locally (a 27B model, a sandbox), but the product is closed and included in the Pro/Max price; fully network-free operation (subscription activation, model downloads, updates) is unverified — the only source is the press. Connectors (Gmail, Drive) and optional escalation to the cloud require a network. Hardware catch: it requires Nvidia, so on Apple Silicon or AMD ROCm
+workstations (such as Radeon AI PRO R9700) the ready-made product will not run. The pattern, however, transfers entirely — since Perplexity runs a 27B model on 24 GB, that size fits comfortably on any 24–32 GB GPU (or unified-memory machine); on a multi-GPU server running a large backbone like DeepSeek-V4-Flash, running a second 27B model requires freeing VRAM via `llama-swap` or using a separate machine (see [harness architecture](../agent-harnesses/03-ARCHITECTURE.md)).
 
 **What to adopt.**
-- **A desk-box specification confirmed by the market:** a ~27B model + vLLM + 24–32 GB VRAM. On the rig a 27B agent (Q4 about 18.5 GB) will fit on a single card only after freeing it from DeepSeek; Qwen3.8-27B claims 84.3% on OSWorld-Verified (model card, August
-  2026, not independently verified) — a complement to the text-only DeepSeek in on-screen tasks.
+- **A desk-box specification confirmed by the market:** a ~27B model + vLLM / llama.cpp + 24–32 GB VRAM. A 27B agent (Q4 about 18.5 GB) fits on a single 24–32 GB card; Qwen3.8-27B claims 84.3% on OSWorld-Verified (model card, August
+  2026, not independently verified) — a complement to text-only models in on-screen tasks.
 - **Fail closed:** no sandbox — the agent does not start
   ([sandbox](../course_local_models/07-SANDBOX-SECURITY-MONITORING.md)).
 - **Skills loaded on demand and MCP rewritten as concise CLI.** At 13.6 tok/s per slot every unnecessary token
@@ -1657,7 +1657,7 @@ Radeon AI PRO R9700 the ready-made product will not run. The pattern, however, t
 - **Content disputes:** Dow Jones / NY Post, Reddit, NYT (a cease-and-desist), Japanese publishers; Cloudflare (August 2025)
   accused it of stealth crawlers and removed Perplexity from the list of verified bots.
 - **Bielik:** with the letter of intent with NVIDIA (VivaTech, June 2025) it was announced that the Polish Bielik would be added to Perplexity
-  (money.pl, 11 June 2025); I have not confirmed the deployment.
+  (money.pl, 11 June 2025); deployment unconfirmed.
 - **Bought reach does not stay:** after the free year in India users left — the same lesson as the Qwen subsidies in China.
 
 **Sources:** [Portable Computer — VentureBeat](https://venturebeat.com/infrastructure/perplexity-partners-with-nvidia-to-launch-portable-computer-a-fully-local-ai-agent-with-zero-token-costs) ·
@@ -1696,7 +1696,7 @@ row with one number and a date, if the research confirmed it. GitHub API stars a
 | Genspark (72) | executor | closed | About 250 million USD ARR in mid-2026 *(company data)* and a valuation of 2.6 bn USD (17 June 2026); a "mixture of agents" across 30+ models, phone calls for a flat 500 credits, Claw with a local mode limited to a single folder. A duplicate of [Manus](01-PROFILES.md#6-manus). | [Yahoo Finance](https://finance.yahoo.com/technology/ai/articles/genspark-ai-extends-series-b-131000248.html) |
 | Poke (72) | everyday, via SMS/iMessage | closed | Over 100 million messages in 3 months, the first agent approved in Apple Messages for Business (4 June 2026), acquired by Cognition on 23 July 2026. The interface is an ordinary messaging app, and the automations are shared text "recipes". | [Cognition](https://cognition.com/blog/interaction) |
 | NVIDIA NemoClaw (71, with Ghost) | living, local | open, Apache-2.0, ⭐ <!-- gh:NVIDIA/NemoClaw -->22.7k | One command installs [OpenClaw](01-PROFILES.md#1-openclaw) in an OpenShell sandbox with local Nemotron models and operator approval of outbound traffic. Probably the fastest route to a pilot in a law firm; "alpha" status. | [repo](https://github.com/NVIDIA/NemoClaw) |
-| Ghost (71, with NemoClaw) | living, hardware | licence unknown | A 3499 USD box (pre-order from 5 October 2026) with an RTX Pro 4000, preinstalled Qwen-3.8-27B and Gemma-4-31B, and an egress firewall meant to block exfiltration; 11 million USD from a16z. Almost exactly my target format — USA only. | [TechCrunch](https://techcrunch.com/2026/10/05/at-19-ghost-founder-raises-11-million-to-build-a-3499-computer-for-your-personal-ai/) |
+| Ghost (71, with NemoClaw) | living, hardware | licence unknown | A 3499 USD box (pre-order from 5 October 2026) with an RTX Pro 4000, preinstalled Qwen-3.8-27B and Gemma-4-31B, and an egress firewall meant to block exfiltration; 11 million USD from a16z. Close to the turnkey desk-box format — USA only. | [TechCrunch](https://techcrunch.com/2026/10/05/at-19-ghost-founder-raises-11-million-to-build-a-3499-computer-for-your-personal-ai/) |
 | Nabla (70) | professional, medicine (France) | closed | In a UCLA RCT (NEJM AI, December 2025) it cut note-writing time by 9.5% (p=0.02), while Dragon made no significant difference. Whisper-based ASR fine-tuned on 7000 h of medical audio; audio is not stored. | [PubMed](https://pubmed.ncbi.nlm.nih.gov/41497288/) · [Nabla](https://nabla.com/blog/assessing-the-reliability-of-nablas-speech-to-text-engine) |
 | Basis (70) | professional, accounting and tax (USA) | closed | "Behavior specs" (29 July 2026): an open standard for evaluating the **process** of an agent's work, not just the outcome — the agent never sees the specification. Series B 100 million USD at a valuation of 1.15 bn USD (24 February 2026). | [specifications](https://www.getbasis.ai/blogs/behavior-specs-an-open-standard-for-supervising-long-horizon-agents) |
 | Hebbia (70) | professional, finance | closed | Invented the "Matrix" interface (the same questions × hundreds of documents, with a citation in every cell), later copied by Legora and CoCounsel; every cell is a small, parallel task — ideal for 4 local slots. 130 million USD at a 700 million valuation (July 2024). | [Matrix 2.0](https://www.hebbia.com/blog/introducing-matrix-2-0) |
@@ -1716,7 +1716,7 @@ row with one number and a date, if the research confirmed it. GitHub API stars a
 | Grok | everyday | closed (old weights open) | Mostly negative lessons: the deepfake crisis (December 2025 – January 2026), patching the system prompt in production, chat leaks through indexed links. Grok Bot had 418 thousand users on 14 September 2026. | [Wikipedia](https://en.wikipedia.org/wiki/Grok_(chatbot)) · [Finbold](https://finbold.com/spacexais-grok-bot-agent-surpasses-400000-users-after-the-first-month/) |
 | Doubao (ByteDance) | everyday, China | closed | Over 200 million DAU (September 2026, LatePost via TechNode); skills learned from screen recording and handing a task over from the phone to a PC. Since 15 July 2026 Chinese regulations closed down agents created by users. | [TechNode](https://technode.com/2026/09/23/bytedance-doubao-general-session-team-cuts/) |
 | Qwen app (Alibaba) | everyday, China | app closed, models open | A campaign worth about 6 bn RMB gave a DAU jump, but a session lasts about 1.3 min — bought users do not stay. 167 million MAU (May–June 2026). The model matters more: Qwen 3.8 27B powers the local Portable Computer of [Perplexity](01-PROFILES.md#15-perplexity). | [TechTimes](https://www.techtimes.com/articles/323907/20260811/qwen-sells-paid-office-subscriptions-users-it-bought-with-free-bubble-tea.htm) |
-| DeepSeek app | everyday | app closed, weights MIT | 130 million MAU (May 2026). The app is weak as an agent, but the V4-Flash weights under MIT are the engine of my rig. The Berlin data protection authority demanded the app's removal from stores in Germany (27 June 2025) — what counts is where the data is processed. | [Hugging Face](https://huggingface.co/api/models?author=deepseek-ai&sort=lastModified) · [netzpolitik](https://netzpolitik.org/2025/datenschutzbehoerde-greift-ein-deepseek-fliegt-aus-den-app-stores/) |
+| DeepSeek app | everyday | app closed, weights MIT | 130 million MAU (May 2026). The app is weak as an agent, but the V4-Flash weights under MIT are a strong engine for local workstations. The Berlin data protection authority demanded the app's removal from stores in Germany (27 June 2025) — what counts is where the data is processed. | [Hugging Face](https://huggingface.co/api/models?author=deepseek-ai&sort=lastModified) · [netzpolitik](https://netzpolitik.org/2025/datenschutzbehoerde-greift-ein-deepseek-fliegt-aus-den-app-stores/) |
 | Mistral Vibe (formerly Le Chat) | everyday + corporate (EU) | app closed, many models open | Proof that "sovereign AI" is a paying market: 3 bn EUR at a valuation of over 21 bn EUR (8 September 2026), Pro 14.99 EUR excl. VAT (the USD version of the page gives 14.99 USD), on-premise for companies, 100+ connectors with full MCP. | [TechCrunch](https://techcrunch.com/2026/09/08/mistral-raises-e3b-as-sovereign-ai-becomes-big-business/) · [pricing](https://mistral.ai/pricing) |
 | Instinct | everyday, via iMessage | closed | A concierge in iMessage: calls businesses, has its own email addresses, uses temporary credentials and isolated sandboxes. Series C 1 bn USD at a valuation of 10 bn USD (28 September 2026). | [Pulse 2.0](https://pulse2.com/instinct-raises-1-billion-series-c-at-10-billion-valuation/) |
 
@@ -1745,7 +1745,7 @@ row with one number and a date, if the research confirmed it. GitHub API stars a
 | Doximity GPT, ChatGPT for Clinicians | medicine, clinical knowledge | closed | Competitors of [OpenEvidence](01-PROFILES.md#12-openevidence): Doximity brings together over 80% of doctors in the USA (2021) and gives AI away for free, financed by pharmaceutical marketing; OpenAI entered with ChatGPT for Clinicians in April 2026 (per Sacra). | [Wikipedia](https://en.wikipedia.org/wiki/Doximity) · [Sacra](https://sacra.com/c/openevidence/) |
 | Devin / Devin Desktop (Cognition) | programmers | closed | A run rate of 1 bn USD passed on 25 September 2026, a valuation of 48 bn USD (8 September 2026); combines an IDE (the former Windsurf) with an agent to which whole tasks are handed off, and bought Poke. A complement to [Cursor](01-PROFILES.md#9-cursor). | [Cognition](https://cognition.com/blog/1b-run-rate) |
 | Lovable | programmers and non-programmers (Sweden) | closed | A European company winning globally: ARR on track for about 600 million USD (August 2026), a valuation of 13.3 bn USD. A warning: badly set access rules in Supabase in generated apps exposed data (March 2025). | [VKTR](https://www.vktr.com/ai-platforms/lovable-raises-400-million-at-133-billion-valuation/) · [Wikipedia](https://en.wikipedia.org/wiki/Lovable_(company)) |
-| Decagon | customer service | closed | "Agent Operating Procedures": procedures written in natural language by the service team, without development sprints — on my side "when the client sends a demand, first check the deadline…". A valuation of 4.5 bn USD (27 January 2026). | [Decagon](https://decagon.ai/blog/series-d-announcement) |
+| Decagon | customer service | closed | "Agent Operating Procedures": procedures written in natural language by the service team, without development sprints — e.g. for a law firm: "when the client sends a demand, first check the deadline…". A valuation of 4.5 bn USD (27 January 2026). | [Decagon](https://decagon.ai/blog/series-d-announcement) |
 | Products on the Claude Agent SDK | pattern | SDK closed, products vary | CoCounsel (law) and NanoClaw (a living agent) stand on a lab's harness instead of their own — a fast route to a vertical product. See [Claude](01-PROFILES.md#2-claude). | [LawNext](https://www.lawnext.com/2026/06/thomson-reuters-opens-early-access-to-the-next-generation-of-cocounsel-legal-saying-beta-users-fing-loved-the-product.html) · [NanoClaw](https://github.com/nanocoai/nanoclaw) |
 
 ### Why not in the top tier

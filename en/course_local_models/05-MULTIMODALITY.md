@@ -6,7 +6,7 @@
 > **sees an invoice scan**, **listens as you dictate**, and **answers by voice** — that is
 > a working tool. Everything in this chapter works **completely offline** on your hardware.
 >
-> We start low: every modality is a separate model, a separate file, a separate command. First
+> This chapter builds from the ground up: every modality is a separate model, a separate file, a separate command. First
 > you will understand each piece, then you will join them into a single loop.
 
 ```bash
@@ -20,106 +20,104 @@ source rig-env.sh
 
 | § | Topic | Tool |
 | :-- | :-- | :-- |
-| [1](#1-what-you-have-and-what-is-missing) | **Inventory** | what is on the machine, what to buy |
-| [2](#2-hardware--what-to-buy-and-why) | **Hardware** | ⭐ shopping list: microphone, camera, speaker |
+| [1](#1-prerequisites-and-inventory) | **Inventory** | what comes from `llama.cpp`, what to install or buy |
+| [2](#2-hardware--what-to-buy-and-why) | **Hardware** | ⭐ buying guide: microphone, camera, audio |
 | [3](#3-vision--a-model-that-reads-images) | **Vision** | `llama-mtmd-cli` + a VL model |
-| [4](#4-listening--whispercpp-from-scratch) | **Listening** | `whisper.cpp` built on ROCm |
+| [4](#4-listening--whispercpp-from-scratch) | **Listening** | `whisper.cpp` built from source |
 | [5](#5-speaking--two-routes) | **Speaking** | `llama-tts` vs Piper |
 | [6](#6-the-full-voice-loop) | **Voice loop** | speak → agent → you hear the answer |
 | [7](#7-exercise--an-assistant-that-reads-invoice-scans) | **Exercise** | scan → data → voice |
 
 ---
 
-## 1. What you have and what is missing
+## 1. Prerequisites and inventory
 
-Checked on your machine on 22 September 2026:
+Here is what is already available after building `llama.cpp` in part 1, and what you will add in this chapter:
 
-| Item | Status | Note |
+| Item | Where it comes from | Role |
 | :-- | :-- | :-- |
-| **`llama-mtmd-cli`** | ✅ **present** | vision + audio input, built |
-| **`llama-tts`** | ✅ **present** | speech synthesis, built |
-| `libmtmd.so` | ✅ present | multimodal library |
-| `arecord` / `aplay` | ✅ present | ALSA — recording and playback |
-| `pw-cat` | ✅ present | PipeWire — an alternative to ALSA |
-| **audio input** | ✅ **present** | `card 3: ALC1220 Analog` (the board's line/microphone input) |
-| **`whisper.cpp`** | ❌ **missing** | §4 — you need to clone and build it |
-| **VL models (`mmproj`)** | ❌ **missing** | §3 — you need to download them |
-| camera | ❌ no `/dev/video*` | §2 — you need to buy one |
-| `ffmpeg`, `sox` | ❌ missing | §4.1 — `apt install` |
-| Piper (TTS) | ❌ missing | §5.2 — optional, but recommended for Polish |
+| **`llama-mtmd-cli`** | built with `llama.cpp` (part 1) | vision + audio input CLI |
+| **`llama-tts`** | built with `llama.cpp` (part 1) | built-in speech synthesis CLI |
+| `libmtmd` | built with `llama.cpp` (part 1) | multimodal library |
+| `arecord` / `aplay` / `pw-cat` | Linux audio stack (ALSA / PipeWire) | recording and playback (on macOS, use `sox` + `afplay`) |
+| **VL models (`mmproj` + `.gguf`)** | download in §3 | vision-language model + vision projector |
+| **`whisper.cpp`** | build from source in §4 | local speech-to-text (STT) |
+| `ffmpeg`, `sox`, `v4l-utils` | install in §4.1 | audio conversion, silence detection, camera inspection |
+| Piper (TTS) | install in §5.2 | optional, strongly recommended for fast CPU TTS and Polish voices |
+| Microphone / camera | see §2 | optional for file-based tests; needed for the live voice/camera loop |
 
-⚠️ **Trap P32 (new): the iGPU is now `GPU[2]`.**
-`rocm-smi` shows three devices: `GPU[0]` and `GPU[1]` are the R9700 cards (34.2 GB each),
-`GPU[2]` is the **integrated graphics with 2 GB**. Multimodal models are small and **may land
-on the iGPU by mistake** — then they work, but 50× slower. This is trap **P12** in new
-clothes. **Always set `HIP_VISIBLE_DEVICES=0,1`** for tasks that are meant to run on the cards:
+⚠️ **Trap P32 (new): integrated GPUs (iGPU) can steal small multimodal workloads.**
+**AMD ROCm note:** on systems with both discrete GPUs and an integrated GPU (for example, a desktop APU or CPU with built-in graphics), `rocm-smi` exposes the iGPU alongside your discrete cards (often with only ~512 MB–2 GB of VRAM). Because multimodal models (Whisper, smaller VL models, embeddings) are compact, the runtime may place them on the iGPU by mistake — they still run, just 20–50× slower (trap **P12** in a new guise).
+
+If your system exposes an iGPU under ROCm, pin your discrete GPU indices once in `$LLMEDU/rig-env.sh` (check indices with `rocm-smi`, e.g. `0` or `0,1`):
 
 ```bash
+# AMD ROCm only (adjust indices to match your discrete GPUs from `rocm-smi`):
 export HIP_VISIBLE_DEVICES=0,1
 echo 'export HIP_VISIBLE_DEVICES=0,1' >> $LLMEDU/rig-env.sh
 ```
 
-⚠️ **Check this after adding cards 3 and 4** — the numbering will change again (trap **P13**).
+Re-check those indices whenever you add or rearrange GPUs (trap **P13**). On NVIDIA CUDA systems, the equivalent selector is `CUDA_VISIBLE_DEVICES`. Once set in `rig-env.sh`, running `source rig-env.sh` handles GPU selection for every command in this chapter.
 
 ---
 
 ## 2. Hardware — what to buy and why
 
-You have an audio input on the board (`ALC1220`), but **you have no microphone or camera**.
+You can complete the vision, transcription, and TTS exercises using sample files on disk without buying any hardware. To run the live voice loop and camera capture, a basic USB headset and an optional UVC webcam are all you need.
 
 ### 2.1 Microphone — the most important purchase
 
-| Option | Price | Why |
+| Option | Approx. price | Why |
 | :-- | --: | :-- |
-| ⭐ **USB condenser microphone** (Fifine K669B, Trust GXT 232) | PLN 120–200 | **recommended to start.** USB = its own sound card, bypasses the board's noise. Sufficient for dictation |
-| **USB headset** (Logitech H390, Jabra Evolve) | PLN 150–350 | ⭐ **better for the voice loop** — microphone at your mouth, no echo from speakers |
-| XLR microphone + interface (Rode PodMic + Focusrite) | PLN 900–1500 | studio quality; **overkill** for STT |
-| **Microphone array** (ReSpeaker 4-Mic Array, Anker PowerConf) | PLN 350–700 | for voice control **from the other end of the room**; buy once the voice loop already works |
+| ⭐ **USB condenser microphone** (Fifine K669B, Trust GXT 232) | $30–50 | **recommended to start.** USB = its own sound card, bypasses motherboard noise. Sufficient for dictation |
+| **USB headset** (Logitech H390, Jabra Evolve) | $40–90 | ⭐ **better for the voice loop** — microphone at your mouth, no echo from speakers |
+| XLR microphone + interface (Rode PodMic + Focusrite) | $220–380 | studio quality; **overkill** for STT |
+| **Microphone array** (ReSpeaker 4-Mic Array, Anker PowerConf) | $90–180 | for voice control **from across the room**; buy once the voice loop already works |
 
 💡 **The key technical tip:** Whisper works on **16 kHz mono**. You do not need
-a studio microphone — you need a **clean signal without background noise**. A USB
-headset for PLN 200 will give better STT results than a condenser microphone for PLN 800 standing a metre from
-the fans of four graphics cards. **And a multi-GPU machine is loud.**
+a studio microphone — you need a **clean signal without background noise**. A $50 USB
+headset will give better STT results than a $200 condenser microphone sitting a metre from
+loud GPU cooling fans. **And high-wattage or multi-GPU workstations run loud under sustained load.**
 
-⚠️ **This is a real problem, not theory.** Four R9700 cards under load make serious
-noise. An omnidirectional microphone on the desk will record the fans and Whisper will hallucinate.
-**Get a headset or a directional microphone.**
+⚠️ **This is a real problem, not theory.** Workstations with powerful or multiple GPUs under
+sustained inference load generate constant fan noise. An omnidirectional microphone on the desk
+will pick up the fans and cause Whisper to hallucinate. **Get a headset or a directional (cardioid) microphone.**
 
 ### 2.2 Camera
 
-| Option | Price | What for |
+| Option | Approx. price | What for |
 | :-- | --: | :-- |
-| ⭐ **Logitech C920 / C922** | PLN 250–400 | **recommended.** 1080p, great Linux support (UVC, zero drivers) |
-| Logitech Brio 4K | PLN 700–900 | 4K — useful if the camera is to **read documents** |
-| **Document camera / visualizer** (IPEVO, Aver) | PLN 600–1200 | ⭐ if the goal is **scanning invoices on the desk** — an arm above the desk, focus on paper |
-| USB camera with autofocus and macro | PLN 200–300 | budget option for documents |
+| ⭐ **Logitech C920 / C922** | $60–100 | **recommended.** 1080p, great Linux support (UVC, zero drivers) |
+| Logitech Brio 4K | $170–220 | 4K — useful if the camera is to **read documents** |
+| **Document camera / visualizer** (IPEVO, Aver) | $150–300 | ⭐ if the goal is **scanning documents on the desk** — an arm above the desk, focus on paper |
+| USB camera with autofocus and macro | $50–75 | budget option for documents |
 
-💡 **For reading invoices a document camera beats a webcam.** A webcam is optimized for
-a face at 50 cm; a document on the desk comes out crooked and with glare. If
-multimodality is to serve **accounting**, a camera on an arm is the right tool.
+💡 **For reading paper documents, a document camera beats a webcam.** A webcam is optimized for
+a face at 50 cm; a sheet on the desk comes out crooked and with glare. If your main use case is
+**scanning invoices or paperwork**, a camera on an overhead arm is the right tool.
 
 ⚠️ **Check UVC support before buying.** A "UVC-compatible" camera works in Linux without
 drivers. Everything else is a lottery.
 
 ### 2.3 Audio output
 
-You have an output on the board. It is enough. If you want a dedicated one:
+Your computer's built-in audio output (or a USB headset) is plenty to start. If you want dedicated speakers or headphones:
 
-| Option | Price |
+| Option | Approx. price |
 | :-- | --: |
-| USB speakers / active speakers on a jack | PLN 100–300 |
-| USB DAC + headphones | PLN 200–500 |
+| USB speakers / active speakers on a 3.5 mm jack | $25–75 |
+| USB DAC + headphones | $50–125 |
 
 ### 2.4 Minimal starter kit
 
 ```
-USB headset (Logitech H390)              ~PLN 170   ← microphone + speaker in one
-Logitech C920 camera                     ~PLN 300
-─────────────────────────────────────────────────
-TOTAL                                    ~PLN 470
+USB headset (Logitech H390)              ~$45   ← microphone + speaker in one
+Logitech C920 camera                     ~$75
+─────────────────────────────────────────────
+TOTAL                                    ~$120
 ```
 
-That is enough to get through **this whole chapter**. You will buy the document camera and the microphone array
+That is enough to get through **this whole chapter**. Only invest in a document camera or microphone array
 once you know you need them.
 
 ### 2.5 Check the hardware after connecting it
@@ -128,8 +126,8 @@ once you know you need them.
 # Is the microphone visible?
 arecord -l
 
-# Record 5 seconds as a test (substitute the right card number)
-arecord -D plughw:3,0 -f S16_LE -r 16000 -c 1 -d 5 $KURS/test-mic.wav
+# Record 5 seconds as a test (use default, or substitute plughw:X,0 from arecord -l)
+arecord -D default -f S16_LE -r 16000 -c 1 -d 5 $KURS/test-mic.wav
 aplay $KURS/test-mic.wav
 
 # Is the camera visible?
@@ -187,7 +185,7 @@ it is part of a specific model. **Download both files from the same repository.*
 
 ### 3.2 Download a vision model
 
-For Polish + reading documents I recommend **Qwen2.5-VL-7B**:
+For multilingual text and document reading (including Polish), **Qwen2.5-VL-7B** is a strong default (fits comfortably on 8 GB+ VRAM or Apple Silicon):
 
 ```bash
 mkdir -p ~/models/vl && cd ~/models/vl
@@ -229,10 +227,8 @@ wrecks image understanding drastically more than `Q4` on the language model.
 mkdir -p $KURS/obrazy
 # If you have a camera:
 #   sudo apt install -y fswebcam && fswebcam -r 1280x720 $KURS/obrazy/test.jpg
-# Or use a file you already have (e.g. a photo of the F43SG board):
+# Or copy any existing .jpg (a screenshot, receipt photo, or printed page) to $KURS/obrazy/test.jpg:
 ls $KURS/obrazy/ 2>/dev/null || echo "put some .jpg into $KURS/obrazy/"
-
-export HIP_VISIBLE_DEVICES=0,1
 
 # The prompt is Polish: "Describe exactly what you see in this image. Answer in Polish."
 $LB/llama-mtmd-cli \
@@ -277,8 +273,8 @@ done
 ⭐ **See how the token count grows with resolution.** This is a direct cost —
 of context, of time and (in part 10, with Claude) of money.
 
-💡 **A practical rule for invoices:** scale the long edge to **1024–1280 px**. Below that
-Whisper... sorry, the VL model stops reading fine print; above it you pay in tokens with no
+💡 **A practical rule for invoices:** scale the long edge to **1024–1280 px**. Below that,
+the VL model stops reading fine print; above it, you pay in tokens with no
 gain in accuracy. **Measure it on your own scans** — it takes three minutes and saves half
 of the context.
 
@@ -286,7 +282,6 @@ of the context.
 
 ```bash
 pkill -f llama-server; sleep 2
-export HIP_VISIBLE_DEVICES=0,1
 
 $LB/llama-server -m $VL --mmproj $VLMM \
   -ngl 999 -c 16384 \
@@ -372,8 +367,8 @@ PYEOF
 ```
 
 ⭐ **This is the grammar from part 3 laid over the vision from part 5.** A scan goes in, guaranteed
-JSON comes out, and the `czytelnosc` ("legibility") field is your escalation mechanism. **This is a real
-piece of an accounting product.**
+JSON comes out, and the `czytelnosc` ("legibility") field is your escalation mechanism. **This is a
+production-ready building block for automated document processing.**
 
 ---
 
@@ -392,24 +387,27 @@ sudo apt install -y ffmpeg sox libsox-fmt-all v4l-utils
 🔧 `ffmpeg` for format conversion, `sox` for processing (normalization, silence detection),
 `v4l-utils` for the camera.
 
-### 4.2 Clone and build on ROCm
+### 4.2 Clone and build from source
 
-⚠️ **These are the same HIP build flags you used for llama.cpp** (part 1).
-**Do not change them**, or you will end up with a CPU build.
+Use the same acceleration backend you chose when building `llama.cpp` in part 1:
 
 ```bash
-cd ~
+mkdir -p "$NARZEDZIA" && cd "$NARZEDZIA"
 git clone https://github.com/ggml-org/whisper.cpp
 cd whisper.cpp
-git log -1 --format='%h %ad %s' --date=short   # write down the commit!
+git log -1 --format='%h %ad %s' --date=short   # note the commit hash for reproducibility
 
-# Build with HIP for gfx1201 (RDNA4)
-cmake -B build \
-  -DGGML_HIP=ON \
-  -DGPU_TARGETS=gfx1201 \
-  -DCMAKE_BUILD_TYPE=Release
+# Choose ONE CMake configuration matching your hardware:
+# 1. CPU (Linux/x86) or Apple Silicon (Metal is enabled automatically on macOS):
+cmake -B build -DCMAKE_BUILD_TYPE=Release
 
-cmake --build build -j $(nproc)
+# 2. NVIDIA GPU (CUDA):
+# cmake -B build -DGGML_CUDA=1 -DCMAKE_BUILD_TYPE=Release
+
+# 3. AMD GPU (ROCm / HIP — replace <your-arch> with your GPU target, e.g. from rocminfo):
+# cmake -B build -DGGML_HIP=1 -DGPU_TARGETS=<your-arch> -DCMAKE_BUILD_TYPE=Release
+
+cmake --build build -j $(nproc 2>/dev/null || sysctl -n hw.ncpu)
 
 ls -la build/bin/
 ```
@@ -420,12 +418,12 @@ echo 'export WB=$NARZEDZIA/whisper.cpp/build/bin' >> $LLMEDU/rig-env.sh
 $WB/whisper-cli --help | head -20
 ```
 
-⚠️ **If the build fails on HIP** — check that `ROCM_PATH` is set:
-```bash
-export ROCM_PATH=/opt/rocm
-export HIP_PATH=/opt/rocm
-```
-and repeat `cmake`. Write down what worked in your own machine notes — just as with llama.cpp.
+> **AMD ROCm note:** if the HIP build cannot locate ROCm, export the toolkit paths and re-run `cmake`:
+> ```bash
+> export ROCM_PATH=/opt/rocm
+> export HIP_PATH=/opt/rocm
+> ```
+> You can check your GPU's architecture target (`gfx...`) with `rocminfo | grep -m1 'Name:.*gfx'`.
 
 ### 4.3 Download a Whisper model
 
@@ -447,16 +445,15 @@ echo 'export WMODEL=$NARZEDZIA/whisper.cpp/models/ggml-large-v3-turbo.bin' >> $L
 | **`large-v3-turbo`** | ~1.6 GB | ⭐ **very good** | **fast** — recommended |
 | `large-v3` | ~3.1 GB | ⭐ best | slower |
 
-💡 **`large-v3-turbo` is the right choice.** It has nearly the quality of `large-v3` at ~4× the
-speed. With your cards it will fit without any problem anyway.
+💡 **`large-v3-turbo` is the right default.** It has nearly the quality of `large-v3` at ~4× the
+speed. At ~1.6 GB it fits easily alongside a generative model on most modern GPUs and Apple Silicon
+(use `small` at 466 MB if VRAM is tight or you run on CPU).
 
 ### 4.4 The first transcription
 
 ```bash
-export HIP_VISIBLE_DEVICES=0,1
-
-# Record 8 seconds (substitute the right card from arecord -l)
-arecord -D plughw:3,0 -f S16_LE -r 16000 -c 1 -d 8 $KURS/nagranie.wav
+# Record 8 seconds (use default, or substitute plughw:X,0 from arecord -l)
+arecord -D default -f S16_LE -r 16000 -c 1 -d 8 $KURS/nagranie.wav
 echo "Recorded. Transcribing..."
 
 $WB/whisper-cli -m $WMODEL -f $KURS/nagranie.wav -l pl --output-txt
@@ -497,7 +494,7 @@ $WB/whisper-cli -m $WMODEL -f $KURS/nagranie.wav -l pl \
   --prompt "Terminologia księgowa: faktura VAT, KPiR, amortyzacja, NIP, ryczałt, JPK_V7M, PKPiR, środek trwały."
 ```
 
-💡 **For your product this is key.** Without the hint Whisper will write "kapir",
+💡 **For specialized domains this is key.** Without the hint Whisper will write "kapir",
 "jotpekawusiedem". With the hint — correctly. **Build a vocabulary for your domain and always
 pass it.**
 
@@ -509,7 +506,7 @@ cat > $KURS/sluchaj.sh <<'EOF'
 # Records while you speak. Stops after 2 s of silence. Transcribes.
 set -euo pipefail
 
-KARTA="${KARTA:-plughw:3,0}"
+KARTA="${KARTA:-default}"
 WAV=$(mktemp /tmp/sluchaj-XXXXXX.wav)
 SLOWNIK="Terminologia księgowa: faktura VAT, KPiR, amortyzacja, NIP, ryczałt, JPK, środek trwały, przychód, koszt."
 
@@ -541,7 +538,7 @@ dictation.**
 
 ## 5. Speaking — two routes
 
-### 5.1 Route A: `llama-tts` (you already have it)
+### 5.1 Route A: `llama-tts` (built with `llama.cpp`)
 
 ```bash
 $LB/llama-tts --help 2>&1 | head -30
@@ -613,11 +610,11 @@ aplay $KURS/mowa-piper.wav
 | Polish | ⚠️ foreign accent | ✅ **natural** |
 | where it runs | GPU | CPU (~50 MB RAM) |
 | speed | slower | ⭐ **faster than real time** |
-| dependencies | you already have it | a separate binary |
+| dependencies | bundled with `llama.cpp` | a separate binary |
 | PL voices | — | several to choose from |
 
 ⭐ **Recommendation: Piper.** It runs on the CPU, so it **does not compete with the language model
-for VRAM** — and in your system that is worth more than the elegance of a single stack.
+for VRAM** — and in a local setup that is worth more than keeping everything in a single stack.
 
 💡 **Other Polish Piper voices to try:** `pl_PL-gosia-medium` (female),
 `pl_PL-mc_speech-medium`. You download them the same way — you only change the path in the URL.
@@ -731,7 +728,7 @@ in a domain where amounts are the content.
 
 ## 6. The full voice loop
 
-Now we join it all up: **microphone → Whisper → model → Piper → speaker.** All offline.
+Now connect all the pieces: **microphone → Whisper → model → Piper → speaker.** All offline.
 
 ```bash
 cat > $KURS/glos.py <<'PYEOF'
@@ -746,11 +743,11 @@ import json, os, subprocess, sys, tempfile, urllib.request
 
 WB      = os.path.join(os.environ["NARZEDZIA"], "whisper.cpp/build/bin")
 WMODEL  = os.path.join(os.environ["NARZEDZIA"], "whisper.cpp/models/ggml-large-v3-turbo.bin")
-KARTA   = os.environ.get("KARTA", "plughw:3,0")
+KARTA   = os.environ.get("KARTA", "default")
 LLM     = "http://127.0.0.1:8081"
 
 sys.path.insert(0, os.environ["KURS"])
-from mow import mow          # our TTS with normalization
+from mow import mow          # TTS with normalization
 
 SLOWNIK = ("Terminologia księgowa: faktura VAT, KPiR, amortyzacja, NIP, "
            "ryczałt, JPK, środek trwały, przychód, koszt, bilans.")
@@ -833,7 +830,7 @@ Run it:
 
 ```bash
 pkill -f llama-server; sleep 2
-export HIP_VISIBLE_DEVICES=0,1
+# Uses $BIELIK (or any 7B-14B Instruct GGUF set in rig-env.sh)
 $LB/llama-server -m $BIELIK -ngl 999 -c 8192 --port 8081 --host 127.0.0.1 --no-warmup &
 sleep 25
 
@@ -876,9 +873,9 @@ PYEOF
 cd $KURS && python3 pomiar-glos.py
 ```
 
-⭐ **Almost always the language model will turn out to be the most expensive.** This is exactly the
-measurement that justifies part 8 (optimization) — and that will show that **speculative
-decoding with your `eagle3` model is the best investment**.
+⭐ **Almost always, the language model turns out to be the bottleneck.** This measurement is
+the direct motivation for part 8 (optimization), where techniques such as **prompt caching and
+speculative decoding (with a small draft model)** deliver the biggest latency wins.
 
 ### 6.2 Three real problems of the voice loop
 
@@ -1053,7 +1050,7 @@ cd $KURS && python3 asystent-faktur.py $KURS/obrazy/faktura.jpg
 
 | ID | Trap | § |
 | :-- | :-- | :-- |
-| **P32** | the iGPU as `GPU[2]` — small models land on 2 GB and slow down 50× | §1 |
+| **P32** | Integrated GPU (iGPU) steals small models — they land on ~2 GB VRAM and slow down 20–50× (pin GPUs via `HIP_VISIBLE_DEVICES` / `CUDA_VISIBLE_DEVICES`) | §1 |
 | **P33** | `mmproj` mismatched with the model — vision does not work or raves | §3.1 |
 | **P34** | OuteTTS speaks Polish poorly — use Piper | §5.1 |
 | **P35** | TTS without number normalization sounds like a malfunction | §5.3 |
@@ -1061,5 +1058,5 @@ cd $KURS && python3 asystent-faktur.py $KURS/obrazy/faktura.jpg
 
 ---
 
-**Next part: `06-AGENT-LOOP-FROM-SCRATCH.md`** — the heart of the course. You build a loop that
-reads files, writes code and runs commands. Your own OpenClaw.
+**Next part: [06-AGENT-LOOP-FROM-SCRATCH.md](06-AGENT-LOOP-FROM-SCRATCH.md)** — the heart of the course. You build a loop that
+reads files, writes code and runs commands — your own local coding agent.

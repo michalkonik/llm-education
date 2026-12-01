@@ -400,9 +400,9 @@ leży **istotnie poniżej** deklarowanej długości kontekstu.
 ### 8.1 · Zadanie testowe — dwa typy, bo mierzą co innego
 
 ```bash
-mkdir -p $OSA/pomiary/kontekst && cd $OSA/pomiary/kontekst
 cd ~/llm-education   # katalog repozytorium (u Ciebie może być inny)
 source rig-env.sh
+mkdir -p $OSA/pomiary/kontekst && cd $OSA/pomiary/kontekst
 ```
 
 ```python
@@ -514,13 +514,13 @@ k["kontekst"] = {
     "qwen3-32b":   {"okno": 32768, "zalamanie_igla": 0, "zalamanie_synteza": 0, "prog_kompakcji": 0},
 }
 p.write_text(json.dumps(k, indent=2, ensure_ascii=False))
-print("uzupełnij zerami zmierzonymi wartościami")
+print("zastąp zera zmierzonymi wartościami")
 EOF
 ```
 
-⚠️ **Predykcja do sprawdzenia:** igła utrzyma się długo — modele są trenowane pod
+⚠️ **Oczekiwany wynik bazowy:** igła utrzyma się długo — modele są trenowane pod
 wyszukiwanie i „needle in a haystack" jest łatwy. **Synteza załamie się dużo wcześniej**,
-prawdopodobnie w okolicach 40–60 % okna. Ponieważ Twój agent robi syntezę (czyta wynik
+zwykle w okolicach 40–60 % okna. Ponieważ Twój agent robi syntezę (czyta wynik
 narzędzia, łączy z celem, decyduje), **to ta druga krzywa jest Twoim realnym limitem** —
 i dlatego nie wolno ufać deklarowanej długości kontekstu.
 
@@ -601,9 +601,9 @@ git add -A && git commit -m "część 4: budżet kontekstu, kompakcja, krzywa de
 - [ ] Stosujesz doładowanie w ostatniej chwili zamiast wstępnego ładowania
 - [ ] Kompaktujesz w kolejności 1 → 2 → 3, a nie od razu streszczeniem
 - [ ] Kompakcja zostawia ślad w dzienniku; oryginał nigdy nie znika
-- [ ] ⭐ **Masz zmierzoną krzywą degradacji obu modeli i próg wpisany do konfiguracji**
+- [ ] ⭐ **Masz zmierzoną krzywą degradacji swoich przetestowanych modeli i próg wpisany do konfiguracji**
 
 ---
 
-**Dalej: `05-PAMIEC-DLUGOTERMINOWA.md`** — trzy szkoły pamięci agentowej i graf
+**Dalej: [05-PAMIEC-DLUGOTERMINOWA.md](05-PAMIEC-DLUGOTERMINOWA.md)** — trzy szkoły pamięci agentowej i graf
 bi-temporalny, który wie, **kiedy** coś było prawdą.

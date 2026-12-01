@@ -1,21 +1,21 @@
 # Jak używać tanich i darmowych modeli online w aplikacjach agentowych (październik 2026)
 
 Ten plik to praktyczna połowa przeglądu. [01-PROFILE.md](01-PROFILE.md) opisuje, co oferuje każda trasa, a
-[02-MODELE.md](02-MODELE.md) mówi, które modele są wystarczająco mądre. Tutaj opisuję, jak wpinam je w moje agenty: która
-praca trafia dokąd, konfiguracja routera, rachunek kosztów, pułapki, krótki test akceptacyjny, warunki korzystania i to, jak to
-wszystko monitoruję.
+[02-MODELE.md](02-MODELE.md) mówi, które modele są wystarczająco mądre. Ten przewodnik pokazuje, jak wpiąć je w aplikacje agentowe: która
+praca trafia dokąd, konfiguracja routera, rachunek kosztów, pułapki, krótki test akceptacyjny, warunki korzystania i sposób
+monitorowania całości.
 
 **AA** w tym pliku oznacza **Artificial Analysis Intelligence Index v4.3.2, stan na 13.10.2026** (pomiar strony
-trzeciej). Mój lokalny model, DeepSeek-V4-Flash-0731, uzyskuje **AA 34** i to jest poprzeczka. Ceny podaję w USD za 1M
-tokenów (wejście / wyjście) według stanu z 13.10.2026. Ceny wejścia z cache podaję osobno.
+trzeciej). Referencyjny lokalny model bazowy, DeepSeek-V4-Flash-0731, uzyskuje **AA 34** i to jest poprzeczka. Ceny podano w USD za 1M
+tokenów (wejście / wyjście) według stanu z 13.10.2026. Ceny wejścia z cache podano osobno.
 
 ## 1. Najkrótsza odpowiedź
 
-- **Jeden router, cztery ścieżki.** Moje agenty rozmawiają z jednym endpointem zgodnym z OpenAI (proxy LiteLLM). Router
-  to warstwa pośrednia, która decyduje, do którego modelu i hosta trafia każde żądanie. Za nim stoją: lokalny rig
-  (moja domowa maszyna), darmowe plany (free tiers), tani hosting pay-as-you-go i Claude Opus jako planista. Agenty
+- **Jeden router, cztery ścieżki.** Agenty rozmawiają z jednym endpointem zgodnym z OpenAI (proxy LiteLLM). Router
+  to warstwa pośrednia, która decyduje, do którego modelu i hosta trafia każde żądanie. Za nim stoją: lokalny serwer,
+  darmowe plany (free tiers), tani hosting pay-as-you-go i Claude Opus jako planista. Agenty
   proszą o nazwę grupy, a nie o konkretnego dostawcę.
-- **Dane klientów nigdy nie przechodzą przez router.** Prywatne zadania wołają llama-swap na rigu bezpośrednio. Fallback
+- **Dane klientów nigdy nie przechodzą przez router.** Prywatne zadania wołają lokalny serwer inferencji (np. `llama-swap`) bezpośrednio. Fallback
   (automatyczne przełączenie na zapasową trasę, gdy główna zawiedzie) to dokładnie ta droga, którą prywatne dane
   wyciekłyby przez przypadek.
 - **Darmowe plany służą do eksperymentów i małych partii, nie do pętli produkcyjnych.** Liczą żądania (Gemini około
@@ -25,7 +25,7 @@ tokenów (wejście / wyjście) według stanu z 13.10.2026. Ceny wejścia z cache
   V4.1-Flash (AA 39) jako fallbackiem. 1000 dziesięciokrokowych zadań agentowych kosztuje około USD 20 do 40 z cache.
 - **Cache i poziom wysiłku rozumowania (reasoning effort) liczą się bardziej niż cena z cennika.** Zepsuty prompt
   cache (pamięć podręczna wspólnego początku promptu po stronie dostawcy) sprawia, że ten sam przebieg kosztuje 3 do 7
-  razy więcej. Maksymalny wysiłek kosztuje w moich przykładach 1,7 do 2,4 razy więcej niż niski.
+  razy więcej. Maksymalny wysiłek kosztuje w poniższych przykładach 1,7 do 2,4 razy więcej niż niski.
 - **Ten sam model u innego hosta to nie ten sam model.** Skuteczność tool calli (wywołań narzędzi przez model) dla
   GLM-5.3-Flash wahała się w jednym teście od 99,5% (Fireworks) do 84,8% (Nebius) *(pomiar strony trzeciej)*. Przypinaj
   hosty, które zmierzyłeś.
@@ -38,7 +38,7 @@ tokenów (wejście / wyjście) według stanu z 13.10.2026. Ceny wejścia z cache
 
 Pomysł opiera się na [../kurs_aplikacje_agentowe/17-HYBRYDA-I-ROUTER.md](../kurs_aplikacje_agentowe/17-HYBRYDA-I-ROUTER.md)
 oraz [../kurs_lokalne_modele/10-HYBRYDA-LOKALNY-PLUS-CLAUDE.md](../kurs_lokalne_modele/10-HYBRYDA-LOKALNY-PLUS-CLAUDE.md).
-Ten przegląd dodaje dwie ścieżki online między rigiem a Claude.
+Ten przegląd dodaje dwie ścieżki online między lokalną stacją roboczą a Claude.
 
 | Ścieżka | Co to jest | Mocna strona | Słaba strona |
 |---|---|---|---|
@@ -65,24 +65,24 @@ czegokolwiek interaktywnego.
 | Planowanie i dekompozycja | Claude Opus | MiMo-V2.6-Pro jako tania druga opinia | mało wywołań, wysoka stawka |
 | Nadmiar, gdy lokalna kolejka jest pełna (tylko dane niewrażliwe) | V4-Flash-0731 na DeepInfra (USD 0,06 / 0,18) | V4.1-Flash | te same wagi, więc działają te same prompty i parsery |
 
-**Moja zasada:** fallbacki idą od darmowych do tanich i od tanich do tanich. Nic nie przełącza się automatycznie na
+**Kluczowa zasada routingu:** fallbacki idą od darmowych do tanich i od tanich do tanich. Nic nie przełącza się automatycznie na
 ścieżkę lokalną, bo jej 4 sloty należą do prywatnej pracy. Nic też nigdy nie przełącza się ze ścieżki lokalnej na
 zewnątrz.
 
 ## 3. Konkretna konfiguracja routera LiteLLM
 
 LiteLLM działa jako proxy (domyślnie port 4000) przed wszystkim innym. Każde `model_name` to grupa, a wdrożenia
-(deployments) o tej samej nazwie dzielą między siebie ruch (load balancing). Trzymam **jeden model na grupę**, więc
-fallback nigdy po cichu nie podmieni GLM na DeepSeek w środku zadania. Robią to fallbacki między grupami, i robią to
+(deployments) o tej samej nazwie dzielą między siebie ruch (load balancing). Warto trzymać **jeden model na grupę**, żeby
+fallback nigdy po cichu nie podmienił GLM na DeepSeek w środku zadania. Robią to fallbacki między grupami, i robią to
 jawnie.
 
 **Wszystkie ID modeli i slugi dostawców OpenRouter poniżej są aktualne na 13.10.2026. Przed użyciem sprawdź bieżące
-ID.** Wartości `rpm` to moje własne ograniczenia ustawione poniżej opublikowanych lub zmierzonych limitów.
+ID.** Wartości `rpm` to konserwatywne ograniczenia po stronie klienta ustawione poniżej opublikowanych lub zmierzonych limitów.
 
 ```yaml
 # litellm-config.yaml: cztery ścieżki, jeden router. Klucze wyłącznie ze zmiennych środowiskowych.
 model_list:
-  # ---- ścieżka 1: lokalny rig. Prywatne zadania wołają llama-swap bezpośrednio; ten wpis jest tylko dla danych niewrażliwych.
+  # ---- ścieżka 1: serwer lokalny. Prywatne zadania wołają llama-swap bezpośrednio; ten wpis jest tylko dla danych niewrażliwych.
   - model_name: local
     litellm_params:
       model: openai/DeepSeek-V4-Flash-0731          # nazwa zdefiniowana w llama-swap
@@ -174,7 +174,7 @@ model_list:
           quantizations: ["fp8"]
           data_collection: "deny"
 
-  - model_name: cheap-0731                          # te same wagi co na rigu, na nadmiar niewrażliwej pracy
+  - model_name: cheap-0731                          # dokładne wagi lokalnego modelu bazowego, na nadmiar niewrażliwej pracy
     litellm_params:
       model: openai/deepseek-ai/DeepSeek-V4-Flash-0731
       api_base: https://api.deepinfra.com/v1/openai
@@ -222,37 +222,37 @@ Uwagi do konfiguracji:
 - **Blok `provider` OpenRoutera** jest przekazywany przez `extra_body`. `order` razem z `allow_fallbacks: false` przypina
   hosty. `require_parameters: true` odrzuca hosty, które nie obsługują każdego parametru z żądania, na przykład `tools`
   czy `response_format`. `quantizations` filtruje według precyzji. `data_collection: "deny"` pomija endpointy, które
-  mogą przechowywać dane lub na nich trenować. Jeśli nie mam pomiaru dla danego modelu, pomijam `order` i pozwalam
+  mogą przechowywać dane lub na nich trenować. Bez pomiarów dla danego modelu warto pominąć `order` i pozwolić
   wybierać **Auto Exacto**: od 12.03.2026 dla każdego żądania z `tools` ustala ono na nowo ranking dostawców na
   podstawie telemetrii tool calli. Nigdy nie używaj `:floor` dla agentów, bo wybiera najtańszy host bez względu na
   jakość.
 - **Filtr kwantyzacji może też usunąć endpointy, których kwantyzacja jest „unknown”** (tak na OpenRouterze pokazują ją
-  sam DeepSeek, Fireworks i Together). Test akceptacyjny z sekcji 7 mówi mi, który host faktycznie odpowiedział.
+  sam DeepSeek, Fireworks i Together). Test akceptacyjny z sekcji 7 pokaże, który host faktycznie odpowiedział.
 - **Timeouty są celowo długie.** NVIDIA kolejkuje popularne modele, DeepSeek trzyma żądania w kolejce do 10 minut,
   a darmowe Gemini odpowiadało we wrześniowym pomiarze w 27 do 354 s. Krótki timeout po stronie klienta plus ponowienie
   po prostu podwajają obciążenie i rachunek.
 - **Cooldowny po 429.** Cooldown to okres, przez który router omija wdrożenie po błędzie. Jedno 429 wysyła wdrożenie
-  na cooldown i używane jest następne w grupie. Dla darmowych planów z limitem *dziennym* ustawiam długie
-  `cooldown_time` na poziomie wdrożenia. O ile wiem, LiteLLM nie ma limitu żądań na dobę dla pojedynczego wdrożenia,
+  na cooldown i używane jest następne w grupie. Dla darmowych planów z limitem *dziennym* warto ustawić długie
+  `cooldown_time` na poziomie wdrożenia. LiteLLM nie wymusza limitu żądań na dobę dla pojedynczego wdrożenia,
   więc po wyczerpaniu dziennego limitu router będzie próbował dalej raz na każdy cooldown. Na darmowych modelach
   OpenRoutera nawet nieudane żądania mogą się wliczać do dziennego limitu *(pomiar strony trzeciej)*.
-- **Wysiłek rozumowania ustawiam dla każdego wywołania w aplikacji**, nie w routerze (sekcja 5). Kroki masowe idą na
+- **Wysiłek rozumowania ustawia się dla każdego wywołania w aplikacji**, nie w routerze (sekcja 5). Kroki masowe idą na
   niskim wysiłku, a trudne kroki na wysokim.
 - **Prompt cache żyje u jednego dostawcy.** Gdy router rozkłada jedno zadanie na kilka hostów, każda zmiana hosta
-  oznacza ponowne zapłacenie pełnej ceny za prefiks. Przy długich zadaniach wolę grupę z jednym wdrożeniem i grupą
-  zapasową niż grupę, która tasuje ruch między trzema hostami.
+  oznacza ponowne zapłacenie pełnej ceny za prefiks. Przy długich zadaniach lepiej użyć grupy z jednym wdrożeniem i grupą
+  zapasową niż grupy, która tasuje ruch między trzema hostami.
 
 ## 4. Uczciwe żonglowanie darmowymi planami
 
-**Jedno konto na usługę, używane tak, jak usługa to przewiduje.** Nie łączę kont w pule. GLM Coding Plan zakazuje
+**Jedno konto na usługę, używane tak, jak usługa to przewiduje.** Nie należy łączyć kont w pule. GLM Coding Plan zakazuje
 współdzielenia kont (ponad 3 naruszenia oznaczają bana). Google zawieszał konta Antigravity, które zużywały limit
 przez inne narzędzia. Repozytoria z pulami kont Puter łamią ducha warunków Puter. NVIDIA wymaga weryfikacji SMS dla
-każdego konta. Ban zwykle trafia w tożsamość, a razem z nią w płatne konto, od którego zależę. Darmowe plany to
-próbki; gdy któryś zaczyna dźwigać realne obciążenie, płacę za niego.
+każdego konta. Ban zwykle trafia w tożsamość, a razem z nią w powiązane konto płatne. Darmowe plany to
+próbki; gdy któryś zaczyna dźwigać realne obciążenie, przejdź na plan płatny.
 
 ### Limity liczone w żądaniach a limity liczone w tokenach
 
-Krok agenta wysyła ponownie całą historię, więc jednostka limitu decyduje o wszystkim. Mój standardowy krok ma
+Krok agenta wysyła ponownie całą historię, więc jednostka limitu decyduje o wszystkim. Standardowy krok referencyjny ma
 **60K tokenów kontekstu, z czego 54K trafia w cache, 6K jest nowych, a 1,5K to wyjście** (łącznie z rozumowaniem).
 
 | Trasa | Limit liczy | Darmowy wolumen (13.10.2026) | Reset | Zakres | Kroki z kontekstem 60K na dobę |
@@ -271,11 +271,11 @@ Co to oznacza w praktyce:
 
 - **Plany liczone w żądaniach faworyzują kroki z długim kontekstem.** Krok z 60K tokenów kosztuje w Requesty jedno
   żądanie z 200. Ten sam krok kosztuje w Groq 30% dziennych tokenów.
-- **Zadanie z dziesięcioma krokami kosztuje 10 żądań plus ponowienia.** Requesty daje mi około 20 takich zadań
+- **Zadanie z dziesięcioma krokami kosztuje 10 żądań plus ponowienia.** Requesty daje około 20 takich zadań
   dziennie, Gemini około dwóch.
 - **Godziny resetu w czasie polskim:** północ czasu pacyficznego to przez większą część roku 09:00, ale między
   25.10.2026 a 1.11.2026 jest to 08:00, bo Europa przeszła już na czas zimowy, a USA jeszcze nie. Cloudflare
-  dokumentuje 00:00 UTC. Większość pozostałych tego nie podaje, więc czytam nagłówki `x-ratelimit-*` i treść
+  dokumentuje 00:00 UTC. Większość pozostałych tego nie podaje, więc sprawdzaj nagłówki `x-ratelimit-*` i treść
   odpowiedzi 429 (Gemini podaje nazwę limitu, na przykład `GenerateRequestsPerDayPerProjectPerModel-FreeTier`).
 - **Inne okna czasowe:** Ollama Free resetuje się co miesiąc, licząc od daty rejestracji. Okno poza szczytem w Z.ai
   zmniejsza o połowę zużycie kredytów Coding Plan. Okno szczytu w DeepSeek (01:00 do 04:00 i 06:00 do 10:00 UTC w dni
@@ -293,8 +293,8 @@ Ceny użyte w tej sekcji (13.10.2026, wejście / wejście z cache / wyjście):
 - **OpenRouter V4.1-Flash, host fp8 (DeepInfra):** 0,14 / 0,004 / 0,42. To cena promocyjna (−30%).
 
 Wiersze OpenRouter uwzględniają jego 5,5% opłaty od zakupu kredytów. W Ollama Pro (USD 20 miesięcznie z kredytami za
-USD 60) V4.1-Flash kosztuje 0,15 / 0,60 poza szczytem. Moje źródła nie podają ceny Ollamy za wejście z cache, więc
-zakładam brak zniżki za cache. To najgorszy przypadek i warto go sprawdzić.
+USD 60) V4.1-Flash kosztuje 0,15 / 0,60 poza szczytem. Publiczna dokumentacja nie podaje ceny Ollamy za wejście z cache, więc
+w tabeli założono brak zniżki za cache. To najgorszy przypadek i warto go sprawdzić.
 
 ### Przykład 1: masowa ekstrakcja, 1000 zadań × 3 kroki
 
@@ -309,7 +309,7 @@ z cache, 9M bez cache i 3M tokenów wyjścia.
 | OpenRouter fp4 (Decart) | V4.1-Flash (39) | USD 1,60 |
 | OpenRouter fp8 (DeepInfra) | V4.1-Flash (39) | USD 2,70 |
 | Ollama Pro, poza szczytem | V4.1-Flash (39) | USD 4,50 z kredytów (7,5% miesiąca) |
-| Lokalny rig | V4-Flash-0731 (34) | USD 0, około 15 godzin na 4 slotach |
+| Lokalna stacja robocza | V4-Flash-0731 (34) | USD 0, około 15 godzin na 4 slotach |
 | Requesty za darmo | Ling 3.1 Flash (41) | USD 0, 15 dni przy 200 RPD |
 
 **Przy tej skali pieniądze niczego nie rozstrzygają. Rozstrzygają jakość, opóźnienie i warunki dotyczące danych.**
@@ -317,9 +317,9 @@ Oszczędność USD 1,10 dzięki przejściu na mikrohosta fp4 bez żadnych danych
 
 ### Przykład 2: pętla narzędziowa, 1000 zadań × 10 kroków, kontekst 60K
 
-To mój standardowy krok: 54K z cache, 6K nowych tokenów i 1,5K wyjścia. 10 000 kroków daje 540M tokenów z cache, 60M
+Standardowy krok referencyjny: 54K z cache, 6K nowych tokenów i 1,5K wyjścia. 10 000 kroków daje 540M tokenów z cache, 60M
 bez cache i 15M tokenów wyjścia. Druga kolumna to wariant z zepsutym cache (wszystkie 600M tokenów wejścia bez cache).
-Trzecia to Przykład 3: ta sama pętla przy maksymalnym poziomie rozumowania (max effort), który modeluję jako 6K
+Trzecia to Przykład 3: ta sama pętla przy maksymalnym poziomie rozumowania (max effort), modelowanym jako 6K
 wyjścia na krok zamiast 1,5K (łącznie 60M wyjścia).
 
 | Trasa | Prz. 2, cache działa | Prz. 2, cache zepsuty | Prz. 3, max effort | Czas generowania na krok (1,5K / 6K wyjścia) |
@@ -330,8 +330,8 @@ wyjścia na krok zamiast 1,5K (łącznie 60M wyjścia).
 | MiMo-V2.6-Pro, Xiaomi | USD 41,09 | USD 274,05 (6,7×) | USD 80,24 (2,0×) | 32 s / 128 s przy 46,8 tok/s |
 | OpenRouter V4.1-Flash fp4 (Decart) | USD 18,80 | USD 59,82 | USD 27,35 | zależy od hosta |
 | OpenRouter V4.1-Flash fp8 (DeepInfra) | **USD 17,79** | USD 95,27 | USD 37,73 | zależy od hosta |
-| Ollama Pro, V4.1-Flash poza szczytem (zakładam brak zniżki za cache) | USD 99 z kredytów | USD 99 z kredytów | USD 126 z kredytów | zależy od hosta |
-| Lokalny rig, V4-Flash-0731 | USD 0 | USD 0 | USD 0 | 110 s / 441 s przy 13,6 tok/s |
+| Ollama Pro, V4.1-Flash poza szczytem (bez założonej zniżki za cache) | USD 99 z kredytów | USD 99 z kredytów | USD 126 z kredytów | zależy od hosta |
+| Lokalna stacja robocza, V4-Flash-0731 | USD 0 | USD 0 | USD 0 | 110 s / 441 s przy 13,6 tok/s |
 
 Jak sumuje się główny wiersz, dla DeepSeek poza szczytem: 540M × 0,003 = 1,62, plus 60M × 0,15 = 9,00, plus
 15M × 0,60 = 9,00.
@@ -347,11 +347,11 @@ Co pokazują liczby:
 - **Kredyty Ollama Pro za USD 60 wystarczają na około 600 takich zadań miesięcznie**, jeśli tokeny z cache są liczone
   w pełnej cenie. Plan błyszczy przy GLM-5.3 (AA 45) na krótkich kontekstach. Przy efektywnych około USD 0,47 / 1,47
   GLM-5.3 mieści się tam w paśmie.
-- **Lokalny rig jest darmowy, ale 10 000 kroków po 110 s każdy na 4 slotach to około 76 godzin** generowania. To
+- **Lokalny sprzęt jest darmowy w przeliczeniu na token, ale 10 000 kroków po 110 s każdy na 4 slotach to około 76 godzin** generowania. To
   w porządku dla nocnej kolejki prywatnych zadań, a nie nadaje się do niczego innego.
 - **Co psuje cache:** znacznik czasu lub ID żądania na początku system promptu, listy narzędzi w zmiennej kolejności,
   router przełączający hosty i przepisywanie historii (podsumowania, które zmieniają wcześniejsze wiadomości).
-  Utrzymuję prefiks stabilny co do bajtu i tylko dopisuję na końcu.
+  Utrzymuj prefiks stabilny co do bajtu i tylko dopisuj na końcu.
 
 ### Pokrętła poziomu rozumowania (reasoning effort)
 
@@ -360,16 +360,16 @@ przy mniej niż połowie tokenów *(deklaracja producenta)*. AA uznaje DeepSeek 
 jaki zmierzyło: 250M tokenów wyjścia na indeksie wobec mediany 140M *(pomiar zewnętrzny)*. Niski effort może też
 obniżyć wynik modelu do progu albo poniżej niego.
 
-| Model | Pokrętło | Wartości | Domyślnie | Moje ustawienie |
+| Model | Pokrętło | Wartości | Domyślnie | Zalecane ustawienie |
 |---|---|---|---|---|
 | DeepSeek V4.1-Flash (u producenta) | `reasoning_effort` | low / high / max (NVIDIA build: od 1 do 100) | thinking włączone | low dla rutynowych kroków, high dla trudnych |
 | GLM-5.3 (Z.ai) | `reasoning_effort` | low / high / max; thinking nie da się wyłączyć | **max** | low w pętlach; AA to 34 przy low i 45 przy max |
 | GLM-5.3-Flash | `reasoning_effort` | od low w górę | rozumowanie włączone | low; tbench.ai TB4.0 to 35,8 nawet przy effort `none` *(pomiar zewnętrzny)* |
-| Step 5 Preview | `reasoning_effort` | low / medium / high | brak w moich źródłach | medium |
-| Gemini 3.8 Flash | thinking level | low / medium / high („minimal” zwraca błąd) | brak w moich źródłach | medium; AA 33 przy low (poniżej progu), 41 przy high |
+| Step 5 Preview | `reasoning_effort` | low / medium / high | brak w publicznej dokumentacji | medium |
+| Gemini 3.8 Flash | thinking level | low / medium / high („minimal” zwraca błąd) | brak w publicznej dokumentacji | medium; AA 33 przy low (poniżej progu), 41 przy high |
 | Kimi K3 | brak | thinking zawsze włączone | włączone | i tak poza pasmem; AA 30 przy low |
 | Qwen3.8-27B (Groq, Cerebras) | `reasoning_effort` | none / low / medium / high | high na Cerebras | AA 34 dopiero przy xhigh |
-| MiMo-V2.6-Pro | nie znalazłem w moich źródłach | rozumowanie włączone | włączone | zostawiam, używam do nielicznych wywołań |
+| MiMo-V2.6-Pro | nieudokumentowane w źródłach | rozumowanie włączone | włączone | zostaw włączone, używaj do nielicznych wywołań |
 
 ## 6. Pułapki jakościowe
 
@@ -392,7 +392,7 @@ obniżyć wynik modelu do progu albo poniżej niego.
   narzędzi GLM-5 z 8% do około 1%, a gpt-oss-120b z 5,6% do 3,5% *(deklaracja producenta)*. Wcześniej odsetek błędów
   narzędzi od 5 do 8% na dostawcę był normą dla popularnych modeli.
 - **V4-Flash nie ma szablonu czatu Jinja**, więc każdy host pisze własny parser narzędzi. To jedno ze znanych źródeł
-  różnic i dotyczy też dostępnych online kopii mojego lokalnego modelu.
+  różnic i dotyczy też dostępnych online kopii lokalnego modelu bazowego.
 
 **Ciche podmiany modeli i aliasy ID.**
 
@@ -421,7 +421,7 @@ obniżyć wynik modelu do progu albo poniżej niego.
 
 **Echo rozumowania.** Kimi K3 na NVIDIA build wymaga odsyłania `reasoning_content` i `tool_calls` w każdej turze.
 Endpoint Xiaomi zgodny z API Anthropic zwraca 400 w wieloturowych tool callach, jeśli treść rozumowania nie zostanie
-odesłana. Gemini 3.x wymaga zwracania thought signatures (nie weryfikowałem tego ponownie). Moja pętla agenta trzyma
+odesłana. Gemini 3.x wymaga zwracania thought signatures (do samodzielnej weryfikacji). Pętla agenta powinna trzymać
 w historii pełną, niezmienioną wiadomość asystenta.
 
 **Narzędzia i structured output, które są ignorowane lub odrzucane:**
@@ -446,19 +446,19 @@ w historii pełną, niezmienioną wiadomość asystenta.
   Lista darmowych modeli skurczyła się z 24 do 16 między 21.09.2026 a 13.10.2026, a wśród usuniętych były
   `glm-5.2:free` i `deepseek-v4-flash-0731:free`.
 
-## 7. 15-minutowy test akceptacyjny, zanim zaufam trasie
+## 7. 15-minutowy test akceptacyjny przed zaufaniem trasie
 
-**Uruchamiam go bezpośrednio u dostawcy, nie przez router, bo inaczej fallbacki ukryją błędy.**
+**Uruchamiaj go bezpośrednio u dostawcy, nie przez router, bo inaczej fallbacki ukryją błędy.**
 
-| Test | Co sprawdzam | Niepowodzenie oznacza |
+| Test | Co sprawdzać | Niepowodzenie oznacza |
 |---|---|---|
 | Tool call | wymuszone `tool_choice: "required"`, właściwa nazwa, argumenty parsują się jako JSON | host gubi lub psuje narzędzia |
 | Druga tura narzędzia | pełna wiadomość asystenta odesłana, wynik narzędzia dołączony, sensowna odpowiedź | zasady echa rozumowania (Kimi K3, MiMo) albo zepsuty parser |
 | JSON schema | ścisły `json_schema`, wynik się parsuje i pasuje do enum | brak structured output: waliduj i ponawiaj w kodzie albo porzuć trasę |
 | Igła w długim kontekście | fakt na 70% głębokości w około 100K tokenów; `prompt_tokens` bliskie oczekiwanym | ciche obcięcie albo limit kontekstu |
 | Burst | 20 równoległych żądań: liczba kodów 200 / 429 / 5xx, opóźnienie p50 i p95 | RPM lub współbieżność dużo niższe niż w dokumentacji |
-| Tożsamość | zwrócone pole `model`, a na OpenRouter także pole `provider` | cicha podmiana albo host, którego nie przypiąłem |
-| Moje własne zadania | od 10 do 20 zadań z mojego zestawu ewaluacyjnego, w porównaniu z lokalnym 0731 | trasa nie jest lepsza od tego, co już mam |
+| Tożsamość | zwrócone pole `model`, a na OpenRouter także pole `provider` | cicha podmiana albo nieprzypięty host |
+| Własne zadania domenowe | od 10 do 20 zadań z własnego zestawu ewaluacyjnego, w porównaniu z lokalnym 0731 | trasa nie jest lepsza od lokalnego modelu bazowego |
 
 ```python
 #!/usr/bin/env python3
@@ -531,17 +531,17 @@ async def main():
 asyncio.run(main())
 ```
 
-Przed testem sprawdzam, co o hostach raportuje sam OpenRouter:
+Przed testem sprawdź, co o hostach raportuje sam OpenRouter:
 
 ```bash
 curl -s https://openrouter.ai/api/v1/models/z-ai/glm-5.3-flash/endpoints \
   | jq '.data.endpoints[]|{provider_name,quantization,pricing,uptime_last_1d}'
 ```
 
-**Moja reguła akceptacji:** wszystkie cztery testy przechodzą, burst nie pokazuje żadnego 5xx, a na moich własnych
-zadaniach trasa ma co najmniej taki odsetek zaliczonych zadań jak lokalny 0731. Część dotyczącą ewaluacji opisuję w
-[../kurs_aplikacje_agentowe/14-EWALUACJA.md](../kurs_aplikacje_agentowe/14-EWALUACJA.md). W produkcji chcę, żeby
-odsetek błędów parsowania tool calli był poniżej około 2%. Najlepsze hosty z tabeli wyżej zawiodły w 0,5 do 2,5% zadań
+**Reguła akceptacji:** wszystkie cztery testy przechodzą, burst nie pokazuje żadnego 5xx, a na własnym zestawie
+ewaluacyjnym trasa ma co najmniej taki odsetek zaliczonych zadań jak lokalny 0731. Część dotyczącą ewaluacji opisano w
+[../kurs_aplikacje_agentowe/14-EWALUACJA.md](../kurs_aplikacje_agentowe/14-EWALUACJA.md). W produkcji warto utrzymywać
+odsetek błędów parsowania tool calli poniżej około 2%. Najlepsze hosty z tabeli wyżej zawiodły w 0,5 do 2,5% zadań
 GLM-5.3-Flash, a Nebius w 14,8%.
 
 ## 8. Warunki i dane
@@ -559,8 +559,8 @@ GLM-5.3-Flash, a Nebius w 14,8%.
 | Ollama Cloud Pro | USD 20 miesięcznie, w tym kredyty za USD 60 | **Tak** | w dokumentacji brak ograniczenia do narzędzi programistycznych |
 | StepFun Step Plan | od USD 6,99 do 99 miesięcznie (źródło zewnętrzne) | deklarowane tak | post premierowy: „works with Cursor, Windsurf, Cline, and your own stack” (działa z Cursor, Windsurf, Cline i twoim własnym stosem); sprawdź ToS, przelicznik kredytów nieznany |
 
-Rachunek na planie z ograniczeniami może wyglądać świetnie. GLM Coding Plan Lite wychodzi na około 590 moich
-standardowych kroków tygodniowo. To nie ma znaczenia, bo plan zabrania takiego użycia. **Do własnych agentów używam
+Rachunek na planie z ograniczeniami może wyglądać świetnie. GLM Coding Plan Lite wychodzi na około 590
+standardowych kroków tygodniowo. To nie ma znaczenia, bo plan zabrania takiego użycia. **Do własnych agentów używaj
 kluczy PAYG albo Ollama Cloud.** Plany z ograniczeniami są w porządku w narzędziach, które same wymieniają, takich jak
 Claude Code czy OpenCode na GLM.
 
@@ -588,10 +588,10 @@ Claude Code czy OpenCode na GLM.
 **Uwagi dotyczące EOG.**
 
 - **Gemini:** w EOG, Szwajcarii i Wielkiej Brytanii warunki dotyczące danych z usług płatnych obejmują też darmowy
-  tier, więc moje darmowe prompty nie są używane do trenowania. Te same warunki mówią jednak: „You may use only Paid
+  tier, więc darmowe prompty nie są używane do trenowania. Te same warunki mówią jednak: „You may use only Paid
   Services when making API Clients available to users in the European Economic Area” (udostępniając klientów API
   użytkownikom w Europejskim Obszarze Gospodarczym, możesz korzystać wyłącznie z usług płatnych). Darmowy tier służy
-  więc do mojego własnego developmentu i testów, a aplikacja z użytkownikami z UE musi działać na płatnym tierze.
+  więc wyłącznie do wewnętrznego developmentu i testów, a aplikacja z użytkownikami z UE musi działać na płatnym tierze.
 - **Mistral:** od 5.08.2026 (7.08.2026 w UE) API jest ograniczone do klientów biznesowych. Osoby prywatne nie mogą już
   używać go do projektów osobistych.
 - **Nebius:** publiczny serverless działa w regionie „Global”, a lokalizacja przetwarzania może się zmienić bez
@@ -601,7 +601,7 @@ Claude Code czy OpenCode na GLM.
   Mistral na `api.eu.mistral.ai` (+10%).
 
 **Dane klientów zostają lokalnie.** Nie ma znaczenia, że trasa deklaruje „no training” (brak trenowania). Dane klientów
-i dane zawodowe nie opuszczają riga, a prywatny pipeline nawet nie wie, że router istnieje. Szersze zasady są w
+i dane zawodowe nie opuszczają lokalnego serwera, a prywatny pipeline nawet nie wie, że router istnieje. Szersze zasady są w
 [../asystenci-ai/README.md](../asystenci-ai/README.md). Prompt injection przez wynik narzędzia to osobne ryzyko na
 każdym odcinku: zobacz
 [../kurs_aplikacje_agentowe/16-BEZPIECZENSTWO-OWASP-ASI.md](../kurs_aplikacje_agentowe/16-BEZPIECZENSTWO-OWASP-ASI.md).
@@ -610,16 +610,16 @@ każdym odcinku: zobacz
 
 **Budżety, w trzech warstwach:**
 
-1. **Salda prepaid to twardy limit.** Doładowuję DeepSeek, Z.ai, Xiaomi, DeepInfra i OpenRouter małymi kwotami i mam
+1. **Salda prepaid to twardy limit.** Doładowuj DeepSeek, Z.ai, Xiaomi, DeepInfra i OpenRouter małymi kwotami i trzymaj
    wyłączone automatyczne doładowanie. Together, Kimi i StepFun i tak działają na prepaid. Budżety Vercel zwracają 402
    `quota_for_entity_exceeded`. `curl -s https://openrouter.ai/api/v1/key -H "Authorization: Bearer $OPENROUTER_API_KEY"`
    pokazuje limity klucza.
 2. **Budżety w routerze.** Każda aplikacja dostaje własny wirtualny klucz LiteLLM z `max_budget` i `budget_duration`,
    więc jeden agent, który wymknął się spod kontroli, nie przepali budżetu całego miesiąca.
-3. **Limity na zadanie w aplikacji.** Ustawiam maksymalną liczbę kroków, `max_tokens` na wywołanie i limit czasu
+3. **Limity na zadanie w aplikacji.** Ustaw maksymalną liczbę kroków, `max_tokens` na wywołanie i limit czasu
    rzeczywistego na zadanie. Pętla, która nie zbiega, kosztuje pieniądze na każdym odcinku poza lokalnym.
 
-**Co śledzę dla każdej trasy (dla każdego deploymentu, nie dla grupy):**
+**Co śledzić dla każdej trasy (dla każdego deploymentu, nie dla grupy):**
 
 - Odsetek udanych odpowiedzi HTTP i rozkład kodów błędów.
 - Odsetek błędów parsowania tool calli i odsetek wyników zgodnych ze schematem.
@@ -628,9 +628,9 @@ każdym odcinku: zobacz
 - Tokeny wyjścia na zadanie, co wyłapuje dryf rozwlekłości po cichej aktualizacji modelu.
 - Współczynnik trafień cache z `usage`. Jeśli spada, rachunek rośnie od 3 do 7 razy.
 - Koszt na zadanie.
-- Zwrócone pole `model` (i `provider` na OpenRouter) w porównaniu z tym, co przypiąłem.
+- Zwrócone pole `model` (i `provider` na OpenRouter) w porównaniu z przypiętym celem.
 
-**Moje progi alertów:**
+**Progi alertów:**
 
 | Sygnał | Alert, gdy | Typowa przyczyna |
 |---|---|---|
@@ -643,17 +643,17 @@ każdym odcinku: zobacz
 | Błędy parsowania narzędzi | powyżej 2% na 100 wywołań | zmiana hosta albo skwantyzowany endpoint |
 | Tokeny wyjścia na zadanie | +50% tydzień do tygodnia | model podmieniony za aliasem |
 
-**Wyłączniki awaryjne.** Każdą grupę można wyłączyć bez deployu. Usuwam deployment przez admin API LiteLLM albo
-komentuję go i przeładowuję konfigurację. Fallback, któremu już nie ufam, usuwam, a nie tylko ignoruję. Każdy klucz
+**Wyłączniki awaryjne.** Każdą grupę można wyłączyć bez deployu. Usuń deployment przez admin API LiteLLM albo
+zakomentuj go i przeładuj konfigurację. Fallback, któremu już nie ufasz, usuwaj, a nie tylko ignoruj. Każdy klucz
 dostawcy da się unieważnić osobno, więc jeden wyciek nie kładzie reszty.
 
 **Rytm ponownych kontroli:**
 
-- **Co miesiąc**, dla każdej trasy, której używam: test akceptacyjny i mój zestaw ewaluacyjny, dane `/endpoints`
+- **Co miesiąc**, dla każdej aktywnej trasy: uruchom test akceptacyjny i własny zestaw ewaluacyjny, sprawdź dane `/endpoints`
   z OpenRouter (kwantyzacja, uptime, cena), strony z wycofaniami modeli (Groq, Cerebras, Nebius, changelog Fireworks)
   i warunki dotyczące danych.
 - **Co tydzień**, dla darmowych promocji: darmowy Step 5 Preview, lista darmowych modeli OpenRouter, OpenCode Zen.
-- **Daty, które już mam w kalendarzu:**
+- **Nadchodzące daty do obserwowania:**
   - Otwarte wagi Step 5 Preview: zapowiedziane na 15.10.2026.
   - Poolside Laguna S 2.1 za darmo w Vercel: wycofanie 31.10.2026.
   - GLM-5.2 w Mistral: wycofanie 31.10.2026.
@@ -663,7 +663,7 @@ dostawcy da się unieważnić osobno, więc jeden wyciek nie kładzie reszty.
   darmową kwotę 7.10.2026. Hugging Face usunął darmowe kredyty 7.10.2026, a Mistral tego samego dnia wycofał
   deklarowany darmowy kredyt.
 
-**Wszystko w tym pliku się zmienia. Zanim znów zaufam liczbom i testom, przeliczam je i uruchamiam ponownie.**
+**Wszystko w tym pliku się zmienia. Przelicz liczby i powtórz testy akceptacyjne, zanim ponownie im zaufasz.**
 
 **Źródła:** [Limity OpenRouter](https://openrouter.ai/docs/api/reference/limits) · [Routing dostawców w OpenRouter](https://openrouter.ai/docs/guides/routing/provider-selection) ·
 [Cennik OpenRouter](https://openrouter.ai/pricing) · [API modeli OpenRouter](https://openrouter.ai/api/v1/models) · [Zbieranie danych w OpenRouter](https://openrouter.ai/docs/guides/privacy/data-collection) ·

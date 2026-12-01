@@ -340,7 +340,7 @@ is weak.
 | Robustness | | | |
 | **`pass^3` (all 3 runs)** | | | |
 
-⭐ **I expect the biggest difference to be in "multi-step" and in `pass^3`** —
+⭐ **Expect the biggest difference in "multi-step" and in `pass^3`** —
 because those are exactly the two things the harness fixes: finishing a long
 task and repeatability.
 
@@ -444,5 +444,5 @@ git add -A && git commit -m "part 14: golden set, trajectory, judge, regression 
 
 ---
 
-**Next: `15-OBSERVABILITY.md`** — seeing what the agent does, and being able to answer the
+**Next: [15-OBSERVABILITY.md](15-OBSERVABILITY.md)** — seeing what the agent does, and being able to answer the
 question "why did it do that" from the traces alone.

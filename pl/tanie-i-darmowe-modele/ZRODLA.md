@@ -1,8 +1,8 @@
 # Źródła
 
-Każde źródło użyte w tym przeglądzie wraz z tym, co z niego wziąłem. Wszystkie odczytane 13.10.2026, chyba że notatka mówi inaczej.
+Każde źródło użyte w tym przeglądzie wraz z kluczowymi wykorzystanymi informacjami. Wszystkie odczytane 13.10.2026, chyba że notatka mówi inaczej.
 
-| Źródło | Co wziąłem |
+| Źródło | Wykorzystane informacje |
 |---|---|
 | [36kr MiMo price cut](https://eu.36kr.com/en/p/3826964226691972) | obniżka do 99 % 27.05.2026 |
 | [AA 0731 at v4.1](https://artificialanalysis.ai/articles/deepseek-v4-flash-0731-scores-50-on-the-artificial-analysis-intelligence-index-10-points-above-previous-deepseek-v4-flash) | 0731 = 50 na v4.1, preview 40 na v4.1 |

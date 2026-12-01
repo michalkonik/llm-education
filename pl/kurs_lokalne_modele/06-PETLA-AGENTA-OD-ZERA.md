@@ -169,7 +169,6 @@ Uruchom:
 
 ```bash
 pkill -f llama-server; sleep 2
-export HIP_VISIBLE_DEVICES=0,1
 $LB/llama-server -m $OSS20 -ngl 999 -c 16384 --port 8081 --host 127.0.0.1 --no-warmup &
 sleep 25
 
@@ -1238,7 +1237,6 @@ chmod +x $AGENT/agent.py
 
 ```bash
 pkill -f llama-server; sleep 2
-export HIP_VISIBLE_DEVICES=0,1
 $LB/llama-server -m $OSS20 -ngl 999 -c 16384 --port 8081 --host 127.0.0.1 --no-warmup &
 sleep 25
 

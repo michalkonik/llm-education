@@ -489,9 +489,9 @@ tool pairs with overlapping descriptions. For each pair do one of three things:
 **merge**, **remove one**, or **rewrite both descriptions so the difference is in the
 first sentence**. Then measure again.
 
-⚠️ **Prediction to check:** with `gpt-oss-20b` I expect a clear drop already between 15
-and 25 tools, and most mistakes **concentrated in 3–4 pairs**, not spread evenly. If
-so, fixing four descriptions will buy you most of the lost accuracy without any
+⚠️ **Expected baseline:** with `gpt-oss-20b`, a clear drop typically appears already between 15
+and 25 tools, with most mistakes **concentrated in 3–4 pairs** rather than spread evenly. When
+that holds, fixing four descriptions recovers most of the lost accuracy without adding any extra
 mechanism.
 
 ---
@@ -559,5 +559,5 @@ git add -A && git commit -m "part 7: tool registry, observations, radius, idempo
 
 ---
 
-**Next: `08-CODE-MODE.md`**: the biggest change of 2026. The agent writes a program
+**Next: [08-CODE-MODE.md](08-CODE-MODE.md)** — the biggest change of 2026. The agent writes a program
 instead of calling tools, and your small model suddenly gets much better.

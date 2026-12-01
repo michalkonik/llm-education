@@ -400,9 +400,9 @@ lies **significantly below** the declared context length.
 ### 8.1 · The test task — two types, because they measure different things
 
 ```bash
-mkdir -p $OSA/pomiary/kontekst && cd $OSA/pomiary/kontekst
 cd ~/llm-education   # the repository directory (yours may differ)
 source rig-env.sh
+mkdir -p $OSA/pomiary/kontekst && cd $OSA/pomiary/kontekst
 ```
 
 ```python
@@ -518,9 +518,9 @@ print("replace the zeros with the measured values")
 EOF
 ```
 
-⚠️ **Prediction to verify:** the needle will hold up for a long time — models are trained for
+⚠️ **Expected baseline:** the needle will hold up for a long time — models are trained for
 retrieval and "needle in a haystack" is easy. **Synthesis will break down much earlier**,
-probably around 40–60 % of the window. Because your agent does synthesis (reads a tool
+typically around 40–60 % of the window. Because your agent performs synthesis (reads a tool
 result, combines it with the goal, decides), **it is the second curve that is your real limit** —
 and that is why you must not trust the declared context length.
 
@@ -601,9 +601,9 @@ git add -A && git commit -m "part 4: context budget, compaction, degradation cur
 - [ ] You use just-in-time loading instead of up-front loading
 - [ ] You compact in the order 1 → 2 → 3, not straight to a summary
 - [ ] Compaction leaves a trace in the journal; the original never disappears
-- [ ] ⭐ **You have a measured degradation curve for both models and the threshold entered in the configuration**
+- [ ] ⭐ **You have a measured degradation curve for your tested models and the threshold entered in the configuration**
 
 ---
 
-**Next: `05-LONG-TERM-MEMORY.md`** — three schools of agent memory and a bi-temporal
+**Next: [05-LONG-TERM-MEMORY.md](05-LONG-TERM-MEMORY.md)** — three schools of agent memory and a bi-temporal
 graph that knows **when** something was true.

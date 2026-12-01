@@ -1,13 +1,16 @@
 # Tanie i darmowe modele online dla agentów — 20 najlepszych tras (październik 2026)
 
-Moje aplikacje agentowe stoją na trzech nogach: komercyjne API klasy frontier (Claude Opus jako planista), mój lokalny
-zestaw (4× AMD Radeon AI PRO R9700 z DeepSeek-V4-Flash-0731) oraz **tanie lub darmowe modele online**. Ten przegląd
-dotyczy trzeciej nogi: gdzie za niewielkie pieniądze albo za darmo dostać inferencję online na modelach **co najmniej
-tak mądrych jak mój lokalny DeepSeek-V4-Flash** i na ile można jej zaufać w pętli agenta.
+Produkcyjne systemy agentowe łączą zazwyczaj trzy poziomy inferencji: komercyjne API klasy frontier (np. Claude Opus do
+planowania), lokalnie hostowane modele open-weight (od pojedynczego GPU 16–32 GB lub komputera z Apple Silicon po
+wielokartową stację roboczą z dużą pamięcią VRAM) oraz **tanie lub darmowe hostowane API modeli open-weight**. Ten
+przegląd dotyczy trzeciego poziomu: gdzie za niewielkie pieniądze lub za darmo uzyskać inferencję online na modelach
+**co najmniej tak zdolnych jak mocny lokalny model open-weight (np. DeepSeek-V4-Flash-0731, AA 34)** i na ile można
+tym trasom zaufać w pętli agenta.
 
-Wszystkie fakty, ceny i limity sprawdziłem **13.10.2026**. Ten rynek zmienia się co tydzień: sprawdź ponownie, zanim
-oprzesz się na którejkolwiek liczbie z tego tekstu. Do tych tras trafiają wyłącznie dane niewrażliwe. Dane klientów i
-dane służbowe zostają na modelach lokalnych (zob. [../asystenci-ai/README.md](../asystenci-ai/README.md)).
+Stan na: **13.10.2026**. Wszystkie fakty, ceny i limity zostały zweryfikowane tego dnia; ten rynek zmienia się co
+tydzień, więc sprawdź je ponownie przed oparciem wdrożenia na którejkolwiek liczbie z tego tekstu. Przyjęto założenie,
+że do hostowanych tras trafiają wyłącznie dane niewrażliwe. Dane klientów i poufne dane służbowe powinny pozostawać na
+sprzęcie lokalnym (zob. [../asystenci-ai/README.md](../asystenci-ai/README.md)).
 
 ## Najkrótsza odpowiedź
 
@@ -27,7 +30,7 @@ dane służbowe zostają na modelach lokalnych (zob. [../asystenci-ai/README.md]
   ([03-UZYCIE-W-AGENTACH.md](03-UZYCIE-W-AGENTACH.md)).
 - **Płaskie plany do kodowania przeważnie nie są dla własnych agentów.** GLM Coding Plan, Kimi Code, Alibaba Coding
   Plan i MiMo Token Plan ograniczają użycie do obsługiwanych narzędzi do kodowania. Ollama Cloud pozwala na użycie przez API.
-- **Mój domyślny wybór:** OpenRouter jako router z przypiętymi dostawcami, GLM-5.3-Flash i DeepSeek V4.1-Flash jako
+- **Zalecany stos domyślny:** OpenRouter jako router z przypiętymi dostawcami, GLM-5.3-Flash i DeepSeek V4.1-Flash jako
   tani wykonawcy, MiMo-V2.6-Pro albo GLM-5.3 do trudniejszych kroków, darmowe plany tylko jako przelew nadmiaru i do ewaluacji.
 
 ## Ranking: 20 najlepszych
@@ -58,7 +61,7 @@ Wynik na 100 punktów (metoda poniżej). Cena = USD za 1M tokenów, wejście / w
 | 19 | [Groq (free tier)](01-PROFILE.md#19-groq-free-tier) | darmowy plan | Qwen3.8-27B (34) | za darmo, 1000 żądań/dzień, 200K tokenów/dzień | domyślnie bez retencji | 66 |
 | 20 | [Cerebras Inference](01-PROFILE.md#20-cerebras-inference) | okres próbny + płatność za użycie | Qwen3.8-27B (34) przy ~1850 tok/s | 0,99 / 1,49; okres próbny 1M tokenów/dzień | bez retencji | 66 |
 
-## Jak oceniałem
+## Metodologia punktacji
 
 | Kryterium | Punkty | Co się liczy |
 |---|---|---|
@@ -69,7 +72,7 @@ Wynik na 100 punktów (metoda poniżej). Cena = USD za 1M tokenów, wejście / w
 | Niezawodność | 15 | dane o dostępności, rotacja katalogu, status preview, jak często zmieniały się limity lub warunki |
 
 „W paśmie” oznacza wyjście najwyżej około 3 USD za 1M tokenów albo trasę darmową lub płaską. Warunki dotyczące danych
-pokazuję jako flagę, bo wysyłam tu tylko dane niewrażliwe.
+są pokazane wyłącznie jako flaga, przy założeniu, że do hostowanych API trafiają wyłącznie obciążenia niewrażliwe.
 
 ## Która trasa do jakiego zadania
 
@@ -81,7 +84,7 @@ pokazuję jako flagę, bo wysyłam tu tylko dane niewrażliwe.
 | Czytanie długiego kontekstu (do 1M) | DeepSeek V4.1-Flash (kontekst 1M, wyjście 384K) | darmowy plan Gemini 3.8 Flash do okazjonalnych zadań |
 | Ewaluacja i eksperymenty za darmo | NVIDIA build.nvidia.com, Kilo Gateway, Requesty | próbne tokeny Alibaba |
 | Trudne kroki bez płacenia cen Opusa | MiMo-V2.6-Pro (AA 46) | GLM-5.3 przez kredyty Ollama Cloud |
-| Wszystko z danymi klientów | tylko lokalny zestaw | — |
+| Wszystko z danymi klientów | tylko sprzęt lokalny | — |
 
 ## Co się nie zmieściło
 
@@ -92,7 +95,7 @@ pokazuję jako flagę, bo wysyłam tu tylko dane niewrażliwe.
   darmowe kredyty Hugging Face (7.10), godzinowe darmowe kredyty Pollinations (10.07), plany Cerebras Code (wyprzedane).
 - **Powyżej poprzeczki, ale nie tanie:** Kimi K3 (AA 44, wyjście od 9,50 USD), Qwen3.8-Max, Grok 4.7, duże modele GPT.
 - **Tanie modele zamknięte:** Claude Haiku 5.5 (AA 34 przy domyślnym wysiłku, 43 przy max), GPT-6 Luna (AA 38 przy max) i Muse Spark 1.3 Contributor (AA 45 przy najwyższym dozwolonym wysiłku,
-  trenuje na promptach) opisuję w [02-MODELE.md](02-MODELE.md). Należą do komercyjnej nogi mojego stosu.
+  trenuje na promptach) zostały opisane w [02-MODELE.md](02-MODELE.md). Należą one do komercyjnego poziomu frontier.
 - **Dobre hosty tuż za pierwszą dwudziestką:** Novita, SiliconFlow, Nebius Token Factory (słaby wynik w zadaniach z
   narzędziami na GLM-5.3-Flash), Baseten, GMI Cloud, Chutes, router Hugging Face, Mistral (API tylko dla klientów
   biznesowych od sierpnia 2026).
@@ -104,7 +107,7 @@ pokazuję jako flagę, bo wysyłam tu tylko dane niewrażliwe.
 | [01-PROFILE.md](01-PROFILE.md) | 20 tras: dostęp, limity, ceny, modele, przydatność dla agentów, niezawodność, haczyki, fragment do weryfikacji |
 | [02-MODELE.md](02-MODELE.md) | które modele naprawdę osiągają poziom DeepSeek-V4-Flash, benchmarki, wybory według roli |
 | [03-UZYCIE-W-AGENTACH.md](03-UZYCIE-W-AGENTACH.md) | jak łączyć modele lokalne, darmowe, tanie i komercyjne: konfiguracja routera, rachunek kosztów, pułapki, test akceptacyjny |
-| [ZRODLA.md](ZRODLA.md) | wszystkie źródła wraz z tym, co z każdego wziąłem |
+| [ZRODLA.md](ZRODLA.md) | zweryfikowane źródła i notatki |
 
 ## Powiązane części tego repozytorium
 

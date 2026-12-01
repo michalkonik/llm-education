@@ -3,9 +3,9 @@
 **Level:** ⭐⭐⭐⭐⭐ · **Time:** ~6 h · **Requires:** part 7 (tools), course 1 part 7 (`bwrap`)
 **Produces:** a code execution environment, a tool API, a comparison of both modes in numbers
 
-> ⭐ **Alongside part 3, this is the most important part of the course, and the one that
-> benefits you in particular.** I explain the reason in §2, and it is surprisingly
-> simple.
+> ⭐ **Alongside part 3, this is the most important part of the course — and the one
+> with the highest payoff for local models.** The reason is explained in §2, and it is
+> surprisingly simple.
 
 ---
 
@@ -74,7 +74,7 @@ difference, not a quantitative one: it lets you process 500 files, which in clas
 
 ---
 
-## 2. Why this matters more for you than for others
+## 2. Why this matters more for local models than for frontier APIs
 
 Here is an observation worth remembering:
 
@@ -297,15 +297,15 @@ def _przytnij(t, limit):
 4. **A list of files in the result**: the model knows what it produced without reading
    the directory.
 
-⚠️ **`sudo` in `cmd` is necessary here on this machine, but unlike in a shell script,
-this is an AUTOMATIC call, with no human at the keyboard.** Ubuntu 24.04 blocks
-`--unshare-all`/`--unshare-net` for unprivileged processes (there is no AppArmor profile
-for `bubblewrap` in this release; full diagnosis: course 1,
-`07-SANDBOX-SECURITY-MONITORING.md`, §2). An interactive `sudo bwrap` typed by hand in a
-terminal simply asks for a password. **This code cannot do that**: it is called
-repeatedly, in a loop, with nobody there to type the password.
+⚠️ **Ubuntu 24.04 / AppArmor note on `sudo` in `cmd`:** On Linux distributions that allow
+unprivileged user namespaces, `bwrap` runs without `sudo` (remove `"sudo"` from `cmd`).
+Ubuntu 24.04, however, blocks `--unshare-all`/`--unshare-net` for unprivileged processes
+by default because it ships without an AppArmor profile for `bubblewrap` (full diagnosis:
+course 1, `07-SANDBOX-SECURITY-MONITORING.md`, §2). Unlike an interactive `sudo bwrap`
+typed by hand in a terminal, **this code runs automatically in a loop, with no human at
+the keyboard to type a password**.
 
-Before you run it in the agent loop, do one of two things:
+Before you run it in the agent loop on Ubuntu 24.04, do one of two things:
 
 ```bash
 # Option A (faster, narrower): passwordless sudo ONLY for bwrap, for your user
@@ -457,11 +457,11 @@ This is the part that will give you the decision for the router from part 17:
 | `gpt-oss-20b` | /3 | /3 | /3 |
 | `qwen3-32b` | /3 | /3 | /3 |
 
-⚠️ **Prediction to check:**
+⚠️ **Expected baseline:**
 
 - Z1–Z2: classic wins or ties. **Code-mode is not free**: writing a program costs output
   tokens.
-- Z3–Z5: code-mode wins more and more clearly; at Z5 I expect that **classic will not
+- Z3–Z5: code-mode wins more and more clearly; at Z5, **classic typically does not
   finish at all** within the turn limit.
 - The biggest unknown is the last column. If `gpt-oss-20b` writes syntactically correct
   code in fewer than 2/3 of cases, you need the repair loop from §9.
@@ -571,9 +571,10 @@ python3 sesja-cli.py tryby archiwista --ostatnie 20
 ```bash
 cd $OSA
 python3 - <<'EOF'
+import os
 from kod.wykonanie import uruchom
 w = uruchom('print(len(znajdz("faktury/**/*.txt")))',
-            korzen_archiwum="/home/USER/os-agenta/pomiary/codemode/archiwum")
+            korzen_archiwum=os.path.expandvars("$OSA/pomiary/codemode/archiwum"))
 print("✓ execution:", w["wyjscie"].strip())
 
 z = uruchom('open("/etc/passwd").read()', korzen_archiwum="/tmp")
@@ -601,5 +602,5 @@ git add -A && git commit -m "part 8: code-mode, tool API, execution in a sandbox
 
 ---
 
-**Next: `09-PROTOCOLS-MCP-CLI-A2A.md`**: is MCP worth its tokens. We measure
+**Next: [09-PROTOCOLS-MCP-CLI-A2A.md](09-PROTOCOLS-MCP-CLI-A2A.md)** — is MCP worth its tokens? Measure
 Steinberger's thesis instead of arguing about it.
