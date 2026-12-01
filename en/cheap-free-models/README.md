@@ -1,13 +1,14 @@
 # Cheap and free online models for agents — the top 20 routes (Oct 2026)
 
-My agentic apps stand on three legs: commercial frontier APIs (Claude Opus as the planner), my local rig
-(4× AMD Radeon AI PRO R9700 running DeepSeek-V4-Flash-0731), and **cheap or free online models**. This survey is about
-the third leg: where to get inference online for little or no money on models **at least as smart as my local
-DeepSeek-V4-Flash**, and how far you can trust it in an agent loop.
+Production agentic systems typically combine three inference tiers: commercial frontier APIs (such as Claude Opus for
+planning), self-hosted local models (from a 16–32 GB single GPU or Apple Silicon desktop up to a high-memory multi-GPU
+workstation), and **low-cost or free hosted open-weight APIs**. This survey focuses on the third tier: where to get
+low-cost or free online inference on models **at least as capable as a strong local open-weight model (e.g.,
+DeepSeek-V4-Flash-0731, AA 34)**, and how far those routes can be trusted inside an agent loop.
 
-All facts, prices and limits were checked on **13 Oct 2026**. This market changes every week: re-check before you
-build on any number here. Only non-sensitive data goes to these routes. Client and professional data stays on local
-models (see [../ai-assistants/README.md](../ai-assistants/README.md)).
+Snapshot: **13 Oct 2026**. All facts, prices and limits were verified on that date; this market changes every week, so
+re-check before building on any number here. Assume only non-sensitive data goes to these hosted routes. Client and
+confidential professional data should stay on local hardware (see [../ai-assistants/README.md](../ai-assistants/README.md)).
 
 ## The shortest answer
 
@@ -27,7 +28,7 @@ models (see [../ai-assistants/README.md](../ai-assistants/README.md)).
   ([03-AGENTIC-USE.md](03-AGENTIC-USE.md)).
 - **Flat coding plans are mostly not for your own agents.** GLM Coding Plan, Kimi Code, Alibaba Coding Plan and the
   MiMo Token Plan restrict use to supported coding tools. Ollama Cloud allows API use.
-- **My default:** OpenRouter as the router with pinned providers, GLM-5.3-Flash and DeepSeek V4.1-Flash as cheap
+- **Recommended default stack:** OpenRouter as the router with pinned providers, GLM-5.3-Flash and DeepSeek V4.1-Flash as cheap
   workers, MiMo-V2.6-Pro or GLM-5.3 for harder steps, free tiers only as overflow and for evaluation.
 
 ## Ranking: the top 20
@@ -58,7 +59,7 @@ flag only (does the route train on prompts by default), not part of the score.
 | 19 | [Groq (free tier)](01-PROFILES.md#19-groq-free-tier) | free tier | Qwen3.8-27B (34) | free, 1,000 req/day, 200K tokens/day | no retention by default | 66 |
 | 20 | [Cerebras Inference](01-PROFILES.md#20-cerebras-inference) | trial + pay-as-you-go | Qwen3.8-27B (34) at ~1,850 tok/s | 0.99 / 1.49; trial 1M tokens/day | no retention | 66 |
 
-## How I scored
+## Scoring methodology
 
 | Criterion | Points | What counts |
 |---|---|---|
@@ -68,8 +69,8 @@ flag only (does the route train on prompts by default), not part of the score.
 | Agent fit | 20 | tool calling, context and max output, OpenAI/Anthropic-compatible endpoints, structured output, measured tool-call accuracy |
 | Reliability | 15 | uptime data, catalog churn, preview status, how often limits or terms changed |
 
-"In band" means output at most about USD 3 per 1M tokens, or a free or flat route. Data terms are shown as a flag
-because I only send non-sensitive data here.
+"In band" means output at most about USD 3 per 1M tokens, or a free or flat route. Data terms are shown as a flag only,
+assuming only non-sensitive workloads are sent to hosted APIs.
 
 ## Which route for which job
 
@@ -81,7 +82,7 @@ because I only send non-sensitive data here.
 | Long-context reading (up to 1M) | DeepSeek V4.1-Flash (1M context, 384K output) | Gemini 3.8 Flash free tier for occasional jobs |
 | Evaluation and experiments for free | NVIDIA build.nvidia.com, Kilo Gateway, Requesty | Alibaba trial tokens |
 | Hard steps without paying Opus prices | MiMo-V2.6-Pro (AA 46) | GLM-5.3 through Ollama Cloud credits |
-| Anything with client data | local rig only | — |
+| Anything with client data | local hardware only | — |
 
 ## What did not make it
 
@@ -91,7 +92,7 @@ because I only send non-sensitive data here.
   Hugging Face free credits (7 Oct), Pollinations hourly free credits (10 Jul), Cerebras Code plans (sold out).
 - **Above the bar but not cheap:** Kimi K3 (AA 44, USD 9.50+ output), Qwen3.8-Max, Grok 4.7, the large GPT models.
 - **Cheap closed models:** Claude Haiku 5.5 (AA 34 at default effort, 43 at max), GPT-6 Luna (AA 38 at max) and Muse Spark 1.3 Contributor (AA 45 at its highest allowed effort, trains
-  on prompts) are covered in [02-MODELS.md](02-MODELS.md). They belong to the commercial leg of my stack.
+  on prompts) are covered in [02-MODELS.md](02-MODELS.md). They belong to the commercial frontier tier.
 - **Good hosts just outside the top 20:** Novita, SiliconFlow, Nebius Token Factory (poor tool-task score on
   GLM-5.3-Flash), Baseten, GMI Cloud, Chutes, Hugging Face router, Mistral (API for business customers only since Aug 2026).
 
@@ -102,7 +103,7 @@ because I only send non-sensitive data here.
 | [01-PROFILES.md](01-PROFILES.md) | the 20 routes: access, limits, prices, models, agent fit, reliability, catches, verification snippet |
 | [02-MODELS.md](02-MODELS.md) | which models really reach DeepSeek-V4-Flash level, benchmarks, picks per role |
 | [03-AGENTIC-USE.md](03-AGENTIC-USE.md) | how to combine local, free, cheap and commercial: router config, cost math, traps, acceptance test |
-| [SOURCES.md](SOURCES.md) | all sources with what I took from each |
+| [SOURCES.md](SOURCES.md) | verified sources and notes |
 
 ## Related parts of this repo
 

@@ -2,12 +2,13 @@
 
 **Stan na 11 października 2026.** Które otwarte harnessy zamieniają lokalny model w agenta, czym się różnią,
 który do czego wybrać — i kiedy lepiej złożyć własny. Ranking 20 najlepszych z 72 sprawdzonych, z profilami,
-klockami i architekturą pod konkretny sprzęt.
+klockami i referencyjną architekturą dla wdrożeń lokalnych i hybrydowych.
 
-> ⚠️ **Ten przegląd starzeje się w tygodniach.** W 2026 część popularnych projektów umarła albo zmieniła właściciela
-> (Roo Code, Flowise, Continue, Aider), a nowe dorobiły się setek tysięcy gwiazdek w dwa miesiące. Gwiazdki i wydania
-> pobrałem z API GitHuba 11.10.2026. **Niczego tu nie testowałem na swojej maszynie** — to przegląd dokumentacji,
-> kodu, notatek wydań i zgłoszeń, nie pomiar. Twój pomiar wygrywa.
+> ⚠️ **Ten przegląd szybko się zmienia.** W 2026 część popularnych projektów została zarchiwizowana albo zmieniła opiekunów
+> (Roo Code, Flowise, Continue, Aider), a nowe dorobiły się setek tysięcy gwiazdek w dwa miesiące. Gwiazdki i daty wydań
+> pobrano z API GitHuba 11.10.2026. **Uwaga metodologiczna:** ten przegląd opiera się na dokumentacji,
+> kodzie źródłowym, notatkach wydań, zgłoszeniach i opublikowanych benchmarkach, a nie na własnych testach uruchomieniowych
+> każdego harnessu. Przed wyborem zawsze przetestuj finalistów na własnych zadaniach.
 
 ---
 
@@ -21,7 +22,7 @@ klockami i architekturą pod konkretny sprzęt.
 - [Który do którego zastosowania](#który-do-którego-zastosowania)
 - [Werdykt: budować na harnessie czy składać własny?](#werdykt-budować-na-harnessie-czy-składać-własny)
 - [Dlaczego nie ma ich w czołówce](#dlaczego-nie-ma-ich-w-czołówce)
-- [Jak liczyłem ranking](#jak-liczyłem-ranking)
+- [Metodologia rankingu](#metodologia-rankingu)
 - [Pliki w tym katalogu](#pliki-w-tym-katalogu)
 - [Powiązane części kursów](#powiązane-części-kursów)
 
@@ -29,22 +30,20 @@ klockami i architekturą pod konkretny sprzęt.
 
 ## Po co ten przegląd
 
-Buduję aplikacje wieloagentowe, lokalne albo hybrydowe:
+Wybór otwartego harnessu agentowego mocno zależy od sposobu uruchamiania modeli. Ten przegląd ocenia harnessy pod kątem dwóch popularnych architektur wieloagentowych:
 
-- **lokalnie** — do 4 agentów naraz na DeepSeek-V4-Flash (4× AMD Radeon AI PRO R9700, llama-swap, 4 sloty po 131k
-  kontekstu, około 13,6 tok/s na agenta);
-- **hybrydowo** — Claude Opus 5.5 jako planista i orkiestrator (najwięcej inteligencji), lokalni agenci jako
-  wykonawcy (najmniejszy koszt pracy).
+- **w pełni lokalnie** — uruchamianie równoległych agentów wyłącznie na własnym sprzęcie dla prywatności, braku opłat za tokeny i pracy offline. Jako konkretny punkt odniesienia dla obliczeń pojemności w architekturze służy wielokartowa stacja o dużej pamięci (np. 128 GB VRAM z dużym modelem MoE takim jak DeepSeek-V4-Flash za `llama-swap`, obsługująca 4 równoległe sloty po 131k kontekstu z prędkością ok. 13,6 tok/s na agenta), z jednoczesnym wskazaniem, jak te same wzorce skalują się w dół do pojedynczej karty 16–32 GB lub komputera Apple Silicon;
+- **hybrydowo (planista–wykonawcy)** — połączenie czołowego modelu chmurowego (np. Claude Opus 5.5) jako planisty i orkiestratora z lokalnymi modelami jako tanimi, chroniącymi prywatność wykonawcami.
 
-Pięć zastosowań, według których oceniam każdy harness:
+Każdy harness oceniany jest w pięciu praktycznych zastosowaniach:
 
 | Skrót | Zastosowanie | Czego wymaga |
 |---|---|---|
-| **U1** | DevOps: rozwój i diagnozowanie | powłoka, kubectl, logi i metryki, bezpieczne uprawnienia, tryb bezgłowy |
-| **U2** | dochód pasywny lub prawie pasywny | złożone, długie przepływy, trwałość, harmonogram, zatwierdzenia |
-| **U3** | okazje na rynkach finansowych i świetne oferty sprzedaży | głębokie, precyzyjne i wydajne wyszukiwanie, monitoring, alerty |
-| **U4** | rozmowa z agentami głosem | STT i TTS po polsku, krótkie opóźnienie |
-| **U5** | praca ze zdjęciami i obrazami | model wizji, OCR, generowanie i edycja |
+| **U1** | DevOps, kodowanie i diagnostyka | powłoka, kubectl, logi i metryki, bezpieczne uprawnienia, tryb bezgłowy |
+| **U2** | Długie autonomiczne przepływy i automatyzacja w tle | złożone przepływy wielokrokowe, trwałość, harmonogram, zatwierdzenia człowieka |
+| **U3** | Głęboki research, monitoring sieci i alerty | precyzyjne wyszukiwanie, śledzenie zmian stron i danych, ustrukturyzowane alerty |
+| **U4** | Agenty sterowane głosem (STT i TTS) | lokalne lub hybrydowe rozpoznawanie i synteza mowy (w tym po polsku), niskie opóźnienie |
+| **U5** | Wizja, zrzuty ekranu i dokumenty / obrazy | model wizji, OCR, parsowanie dokumentów, generowanie i edycja obrazów |
 
 ---
 
@@ -55,18 +54,18 @@ Pięć zastosowań, według których oceniam każdy harness:
 - **U1 → [OpenCode](01-PROFILE.md#8-opencode)** (albo [Goose](01-PROFILE.md#2-goose)): agent główny na Opus 5.5,
   subagenci na DeepSeeku, uprawnienia na wzorcach komend. Nie buduj tego sam.
 - **U2 i U3 → własna aplikacja na [Pydantic AI](01-PROFILE.md#5-pydantic-ai)** (jedyny framework z wbudowanym limitem
-  4 slotów) **albo [LangGraph](01-PROFILE.md#1-langgraph)** (najdojrzalsza trwałość) + klocki z [02-KLOCKI.md](02-KLOCKI.md).
+  współbieżności na model, np. 4 sloty) **albo [LangGraph](01-PROFILE.md#1-langgraph)** (najdojrzalsza trwałość) + klocki z [02-KLOCKI.md](02-KLOCKI.md).
   Bez kodu: [n8n](01-PROFILE.md#18-n8n).
 - **U4 i U5 na start → [Hermes Agent](01-PROFILE.md#4-hermes-agent)**: notatki głosowe na Telegramie z lokalnym
   rozpoznawaniem mowy (faster-whisper), „mostek wizji" dla tekstowego DeepSeeka, najlepszy cron. Uwaga: synteza mowy
   domyślnie idzie przez chmurę (Edge TTS), a lokalny polski głos nie jest potwierdzony — w pełni lokalny głos z polskim
   Piperem ma [Moltis](01-PROFILE.md#15-moltis). Rozmowa na żywo po polsku — [Pipecat](02-KLOCKI.md#głos).
-- **DeepSeek-V4-Flash nie widzi obrazów** i zajmuje praktycznie cały VRAM — głos i wizja muszą iść na CPU, na zwolnioną
-  kartę albo do chmury ([03-ARCHITEKTURA.md](03-ARCHITEKTURA.md#1-zasoby-co-naprawdę-masz)).
+- **Duże tekstowe modele lokalne (jak DeepSeek-V4-Flash) nie widzą obrazów** i często wypełniają niemal cały dostępny VRAM — głos i wizja muszą iść na CPU, na osobną lub zwolnioną
+  kartę albo do chmury ([03-ARCHITEKTURA.md](03-ARCHITEKTURA.md#1-sprzęt-referencyjny-i-limity-pojemności)).
 - **Subagenci Claude Code na lokalnych modelach to nie jest wspierana funkcja.** Działa odwrotnie: Claude orkiestruje,
   lokalni agenci są jego narzędziami (MCP).
 - **Lokalnie nie zawsze jest taniej.** Przy krótkich kontekstach Claude Haiku 5.5 (0,10 / 0,50 USD za milion tokenów)
-  kosztuje mniej więcej tyle co prąd tej maszyny przy pełnym obciążeniu; przy kontekstach powyżej 100 tys. tokenów
+  kosztuje mniej więcej tyle co prąd wielokartowej stacji roboczej przy pełnym obciążeniu; przy kontekstach powyżej 100 tys. tokenów
   i w porównaniu z Sonnetem czy Opusem lokalny DeepSeek wychodzi wyraźnie taniej. Pewne zalety lokalne to prywatność,
   brak limitów i praca offline ([koszty](03-ARCHITEKTURA.md#5-koszty-czy-lokalnie-jest-taniej)).
 
@@ -103,7 +102,7 @@ Szczegóły, konfiguracja lokalnego modelu, słabe strony i pomysły do ukradzen
 | 2 | [Goose](01-PROFILE.md#2-goose) | kodujący | agent ogólnego przeznaczenia w Ruście, pod fundacją AAIF (Linux Foundation) | kod, automatyzacje i powtarzalne „receptury" na własnej maszynie | receptury + cron + subagenci z własnym modelem w jednym narzędziu; eksperymentalny *tool shim* (tłumacz przez Ollamę albo wbudowany llama.cpp) ratuje modele, które słabo wołają narzędzia | Apache-2.0 |
 | 3 | [OpenHands](01-PROFILE.md#3-openhands) | kodujący | platforma agentów kodujących + SDK + serwer agentów | „zespół inżynierów" działający stale: rozmowy, automatyzacje z crona i webhooków | najpełniejszy stos do osadzenia we własnej aplikacji; kontener na każdą rozmowę; agent wystawiony jako „model" OpenAI | MIT |
 | 4 | [Hermes Agent](01-PROFILE.md#4-hermes-agent) | osobisty | samouczący się asystent z 25+ komunikatorami, głosem i cronem | osobisty agent dostępny z telefonu, zadania planowane, delegowanie | wzorzec „planista z czołówki, tani wykonawcy" wpisany w konfigurację; najmocniejszy cron; głos w komunikatorach z lokalnym rozpoznawaniem mowy | MIT |
-| 5 | [Pydantic AI](01-PROFILE.md#5-pydantic-ai) | framework Py | typowany framework agentów od twórców Pydantic | produkcyjne agenty z walidowanym wyjściem strukturalnym | jedyny współdzielony limiter współbieżności na model — dokładnie 4 sloty; najlepsze wyjście strukturalne; trwałość przez Temporal / DBOS / Prefect | MIT |
+| 5 | [Pydantic AI](01-PROFILE.md#5-pydantic-ai) | framework Py | typowany framework agentów od twórców Pydantic | produkcyjne agenty z walidowanym wyjściem strukturalnym | jedyny współdzielony limiter współbieżności na model (idealny przy stałej liczbie lokalnych slotów); najlepsze wyjście strukturalne; trwałość przez Temporal / DBOS / Prefect | MIT |
 | 6 | [Deep Agents](01-PROFILE.md#6-deep-agents) | framework Py | gotowy harness w stylu Claude Code na LangGraph | długie zadania: research, kod, ops — bez budowania hydrauliki | planowanie + system plików + subagenci + kompakcja w jednym wywołaniu, na trwałości LangGraph | MIT |
 | 7 | [Strands Agents](01-PROFILE.md#7-strands-agents) | framework Py | SDK agentów od AWS + gotowy harness | własna pętla bez pisania własnej pętli, dowolny model i chmura | natywny dostawca llama.cpp z gramatykami i `cache_prompt` zamiast udawania OpenAI | Apache-2.0 |
 | 8 | [OpenCode](01-PROFILE.md#8-opencode) | kodujący | agent kodujący z serwerem HTTP (TUI to tylko jeden klient) | programowanie i DevOps w terminalu; osadzanie przez API | architektura klient–serwer z OpenAPI; agenci i subagenci z własnym modelem i uprawnieniami na wzorcach komend | MIT |
@@ -126,7 +125,7 @@ Szczegóły, konfiguracja lokalnego modelu, słabe strony i pomysły do ukradzen
 ## Porównanie techniczne
 
 ✅ jest i działa z lokalnym modelem · ⚠️ częściowo albo z zastrzeżeniem · ❌ brak. „Hybryda" = czy jeden agent może działać
-na Claude, a inni na Twoim llama-swap. Gwiazdki i wydania: API GitHuba, 11.10.2026.
+na Claude, a inni na lokalnym serwerze `llama-swap`. Gwiazdki i wydania: API GitHuba, 11.10.2026.
 
 | # | Harness | ⭐ GitHub | Ostatnie wydanie | Lokalny model | Hybryda | MCP | Głos | Obraz | Harmonogram | Piaskownica / zatwierdzenia |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -164,7 +163,7 @@ dopasowanie funkcji do zastosowania i nie są rekomendacją: tabela „Co wybra�
 gotowość do użycia (np. LangGraph ma 5 w U1, ale do DevOps lepiej wziąć gotowy OpenCode, niż budować agenta
 na frameworku).
 
-| # | Harness | U1 DevOps | U2 dochód pasywny | U3 rynki i okazje | U4 głos | U5 obrazy |
+| # | Harness | U1 DevOps | U2 przepływy autonomiczne | U3 research i monitoring | U4 głos | U5 wizja i obrazy |
 |---|---|---|---|---|---|---|
 | 1 | LangGraph | **5** | **5** | 4 | 2 | 3 |
 | 2 | Goose | 4 | **5** | 4 | 3 | 3 |
@@ -191,13 +190,13 @@ Co wybrać — i z jakimi klockami:
 
 | Zastosowanie | Pierwszy wybór | Alternatywa | Kluczowe klocki ([02-KLOCKI.md](02-KLOCKI.md)) |
 |---|---|---|---|
-| **U1** DevOps | OpenCode (Opus główny, DeepSeek subagenci) | Goose; albo Claude Code + MCP do lokalnych agentów | kubernetes-mcp-server, mcp-grafana (tylko odczyt), srt |
-| **U2** dochód pasywny | własna aplikacja: Pydantic AI albo LangGraph | n8n (bez kodu), OpenHands SDK (przepływy wokół kodu) | Prefect albo DBOS, Cognee, ntfy |
-| **U3** rynki i okazje | własny lejek (timery + Pydantic AI) albo n8n | Hermes Agent (strażnicy cron), Local Deep Research | SearXNG, Crawl4AI, changedetection.io, OpenBB, ntfy / Telegram |
+| **U1** DevOps i kodowanie | OpenCode (Opus główny, DeepSeek subagenci) | Goose; albo Claude Code + MCP do lokalnych agentów | kubernetes-mcp-server, mcp-grafana (tylko odczyt), srt |
+| **U2** przepływy autonomiczne | własna aplikacja: Pydantic AI albo LangGraph | n8n (bez kodu), OpenHands SDK (przepływy wokół kodu) | Prefect albo DBOS, Cognee, ntfy |
+| **U3** research i monitoring | własny lejek (timery + Pydantic AI) albo n8n | Hermes Agent (strażnicy cron), Local Deep Research | SearXNG, Crawl4AI, changedetection.io, OpenBB, ntfy / Telegram |
 | **U4** głos | Hermes Agent (notatki głosowe od razu; TTS w chmurze) | Moltis (w pełni lokalnie, Piper po polsku); docelowo własny Pipecat | Pipecat + Smart Turn, whisper.cpp / Parakeet, Piper → Chatterbox |
-| **U5** obrazy | Hermes Agent albo ZeroClaw (mostek wizji) | własny potok | DeepSeek Vision-Exp (test), Qwen3.6-35B-A3B, Docling + PaddleOCR-VL |
+| **U5** wizja i obrazy | Hermes Agent albo ZeroClaw (mostek wizji) | własny potok | DeepSeek Vision-Exp (test), Qwen3.6-35B-A3B, Docling + PaddleOCR-VL |
 
-Jak to złożyć w całość na tym sprzęcie: [03-ARCHITEKTURA.md](03-ARCHITEKTURA.md).
+Jak złożyć te elementy w kompletny stos lokalny lub hybrydowy: [03-ARCHITEKTURA.md](03-ARCHITEKTURA.md).
 
 ---
 
@@ -237,7 +236,7 @@ do internetu.
 
 ---
 
-## Jak liczyłem ranking
+## Metodologia rankingu
 
 **1. Warunki wejścia** (wszystkie cztery): kod publiczny i licencja pozwalająca na self-hosting (źródłowo-dostępne
 dopuszczone, ale oznaczone ⚠️); udokumentowane podłączenie lokalnego modelu przez endpoint zgodny z OpenAI
@@ -246,9 +245,9 @@ dopuszczone, ale oznaczone ⚠️); udokumentowane podłączenie lokalnego model
 odpada np. Continue, którego opiekunowie ogłosili koniec projektu, choć ostatnie wydanie pochodzi z czerwca 2026.
 Sprawdzonych: 72 projekty, przeszło 64, odpadło 8.
 
-**2. Sześć kryteriów, każde 1–5, z wagami według moich celów:**
+**2. Sześć kryteriów, każde 1–5, z wagami pod wieloagentowe wdrożenia lokalne i hybrydowe:**
 
-| Kryterium | Waga | Co oceniam |
+| Kryterium | Waga | Co jest oceniane |
 |---|---|---|
 | A — wielu agentów i hybryda | 25% | subagenci, model per agent, Claude jako planista z lokalnymi wykonawcami |
 | B — obsługa lokalnego modelu | 20% | wywołania narzędzi z llama.cpp, dokumentacja, znane błędy, limit współbieżności |
@@ -286,16 +285,17 @@ Wynik = (25·A + 20·B + 20·C + 15·D + 10·E + 10·F) / 5, czyli 0–100. Remi
 
 Pełna lista 64 kandydatów z wynikami i ośmiu wykluczonych — [01-PROFILE.md](01-PROFILE.md#pozostali-kandydaci-miejsca-2164).
 
-**4. Jak zbierałem fakty.** Sześciu agentów badawczych przeszło równolegle dokumentację, README, notatki wydań
-i zgłoszenia na GitHubie (osobni dla agentów osobistych, kodujących, frameworków Pythona, TypeScriptu i platform
-przepływów, klocków oraz głosu, wizji i hybrydy). Liczby z GitHuba pobrałem sam z API. Najbardziej zaskakujące
-twierdzenia sprawdziłem w źródle pierwotnym (m.in. liczba porad bezpieczeństwa OpenClaw i Open WebUI, kompromitacja
-LiteLLM, zarchiwizowanie Flowise i Roo Code, usunięcie Chat Completions z Codex CLI, limiter w Pydantic AI, atak na
-pakiety Mastra, karta modelu DeepSeek-V4-Flash, cennik Anthropic). Twierdzenia oparte tylko na blogach i materiałach
-marketingowych oznaczam w profilach.
+**4. Zbieranie i weryfikacja danych.** Dokumentacja, pliki README, notatki wydań i zgłoszenia na GitHubie zostały
+przejrzane w sześciu obszarach (agenci osobiści, agenci kodujący, frameworki Pythona, TypeScript i platformy
+przepływów, klocki oraz głos, wizja i hybryda). Metryki repozytoriów (gwiazdki, wydania, porady bezpieczeństwa) pobrano
+bezpośrednio z API GitHuba 11.10.2026. Twierdzenia o największym wpływie na ocenę zweryfikowano w źródłach pierwotnych
+(m.in. liczba porad bezpieczeństwa OpenClaw i Open WebUI, kompromitacja LiteLLM na PyPI, zarchiwizowanie Flowise i Roo Code,
+usunięcie Chat Completions z Codex CLI, limiter współbieżności w Pydantic AI, atak na pakiety npm Mastra, karta modelu
+DeepSeek-V4-Flash, cennik Anthropic). Twierdzenia oparte wyłącznie na blogach i materiałach marketingowych oznaczono w profilach.
 
-**Ograniczenia.** Kryteria A–F to ocena, nie pomiar. Gwiazdki to nie jakość (DeepSeek Harness zebrał 247 tys. w dwa
-miesiące). Wyniki U1–U5 pochodzą z analizy dokumentacji. Żaden harness nie był uruchomiony na tej maszynie.
+**Ograniczenia.** Kryteria A–F to ocena redakcyjna, a nie benchmark uruchomieniowy. Liczba gwiazdek nie oznacza gotowości
+produkcyjnej (DeepSeek Harness zebrał 247 tys. w dwa miesiące). Oceny U1–U5 wynikają z analizy dokumentacji i kodu źródłowego,
+a nie z uruchomienia każdego harnessu w praktyce.
 
 ---
 
@@ -306,8 +306,8 @@ miesiące). Wyniki U1–U5 pochodzą z analizy dokumentacji. Żaden harness nie 
 | [README.md](README.md) | ten przegląd: ranking, porównanie, wybór, werdykt, metoda |
 | [01-PROFILE.md](01-PROFILE.md) | siedem pułapek wspólnych, 20 profili (konfiguracja lokalnego modelu, hybryda, głos, obraz, bezpieczeństwo, słabe strony, co ukraść), pozostali kandydaci i wykluczeni |
 | [02-KLOCKI.md](02-KLOCKI.md) | bramki, wyszukiwanie, przeglądarki, deep research, monitoring cen, dane finansowe, powiadomienia, harmonogram, pamięć, obserwowalność, piaskownice, MCP dla DevOps, głos, obraz |
-| [03-ARCHITEKTURA.md](03-ARCHITEKTURA.md) | zasoby tej maszyny, wzorzec planista–wykonawcy, co jest udowodnione, pięć układów U1–U5, koszty, ścieżka budowy |
-| [ZRODLA.md](ZRODLA.md) | źródła z datą sprawdzenia i tym, co z nich wziąłem |
+| [03-ARCHITEKTURA.md](03-ARCHITEKTURA.md) | pojemność i skalowanie sprzętu referencyjnego, wzorzec planista–wykonawcy, co jest udowodnione, pięć układów U1–U5, koszty, ścieżka budowy |
+| [ZRODLA.md](ZRODLA.md) | źródła pierwotne z datą weryfikacji, kluczowymi wnioskami i miejscem użycia |
 
 ## Powiązane części kursów
 
@@ -323,7 +323,7 @@ miesiące). Wyniki U1–U5 pochodzą z analizy dokumentacji. Żaden harness nie 
 | router hybrydowy | [kurs 2, część 17](../kurs_aplikacje_agentowe/17-HYBRYDA-I-ROUTER.md) |
 | gotowi asystenci AI (rynek, architektura, offline, Polska) | [przegląd asystentów AI](../asystenci-ai/README.md) |
 
-Pomiary tej maszyny: [local-llm-bench-results](https://github.com/michal-koniu/local-llm-bench-results)
-(szybkość i jakość, także [agenci równolegle](https://github.com/michal-koniu/local-llm-bench-results/blob/main/PARALLEL.md)).
+Referencyjne wyniki benchmarków: [local-llm-bench-results](https://github.com/michalkonik/local-llm-bench-results)
+(przepustowość i jakość, w tym [benchmark równoległych agentów](https://github.com/michalkonik/local-llm-bench-results/blob/main/PARALLEL.md)).
 
 Licencja tekstu: CC BY 4.0 — jak całe repozytorium ([LICENSE.md](../../LICENSE.md)).

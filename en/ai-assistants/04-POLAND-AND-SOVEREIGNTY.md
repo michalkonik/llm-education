@@ -2,14 +2,14 @@
 
 **As of 11 October 2026.**
 
-> ⚖️ **This is not legal advice.** This is educational material: I summarize statutes, guidelines of professional
+> ⚖️ **This is not legal advice.** This is educational material summarizing statutes, guidelines of professional
 > self-governing bodies and commentary, always pointing to the act and article or the document. Regulations and their
 > interpretations change fast (the AI Act after the Omnibus, the new Polish act, the appeal over the DPF). Before you
 > base a product, a contract or a professional decision on this — ask a legal adviser (radca prawny) or an advocate
-> (adwokat). Prices and figures carry a date and a source; the hardware and models were not measured on my machine —
+> (adwokat). Prices and figures carry a date and a source; the hardware and models were not benchmarked hands-on —
 > these are numbers from community benchmarks and manufacturers' websites.
 
-This part answers the question I ask myself about every assistant for a lawyer, a doctor or a tax adviser: **what has
+This part answers the central question for any assistant built for a lawyer, a doctor or a tax adviser: **what has
 to happen so that the client's data does not leave the office — and will anyone pay for it?** First the law (why "not
 to the US" is not a whim), then professional secrecy, the AI Act and the Polish act, competition, the market, models,
 hardware and finally opportunities and risks. Product profiles are in [01-PROFILES.md](01-PROFILES.md), technical
@@ -147,7 +147,7 @@ Sources: [Microsoft EU Data Boundary](https://blogs.microsoft.com/on-the-issues/
 - **L4** — full supply-chain control, "no interference from a third country".
 
 An "EU region" is L1. An assistant on open weights, running on the client's hardware, can describe itself in L3/L4
-terms (my assessment — check the final text of the CADA once adopted). A Polish example that the label sells:
+terms (preliminary assessment — check the final text of the CADA once adopted). A Polish example that the label sells:
 Operator Chmury Krajowej (the National Cloud Operator) advertises a "100% Polish cloud solution" while reselling Gemini
 and Azure OpenAI ([OChK](https://ochk.cloud/pl/), *company data*).
 
@@ -343,7 +343,7 @@ Sources: [Noxtua](https://www.noxtua.com/), [Noxtua security](https://www.noxtua
 [STAT on Nabla](https://www.statnews.com/2025/06/17/nabla-raises-70-million-ambient-market-heats-up/),
 [Copilot pricing](https://www.microsoft.com/en-us/microsoft-365-copilot/pricing),
 [Microsoft FY26 Q4](https://www.microsoft.com/en-us/investor/earnings/fy-2026-q4/press-release-webcast).
-The difference in Noxtua's Series B amount: about EUR 80.7 million (CMS) and USD 92.2 million / EUR 81.2 million (TechCrunch) — I give a rounding.
+The difference in Noxtua's Series B amount: about EUR 80.7 million (CMS) and USD 92.2 million / EUR 81.2 million (TechCrunch) — rounded figures are used here.
 
 More on the US leaders: [Harvey](01-PROFILES.md#4-harvey) (post-training of an open model, Tenet) and
 [Abridge](01-PROFILES.md#3-abridge) (a medical scribe).
@@ -502,7 +502,7 @@ Sources: [CPTUB](https://huggingface.co/spaces/speakleash/cptu_bench), [PLCC](ht
 
 ### Which model for what (recommendation)
 
-| Task | I recommend | Why |
+| Task | Recommended | Why |
 |---|---|---|
 | Reasoning, case-file analysis, letters (a 32–64 GB box) | Qwen3.5-27B or Gemma-4-31B (Q4–Q8); Qwen3.6-27B after checking the license | Top of CPTUB, Apache-2.0, long context |
 | The same on a 128 GB box | Qwen3.5-122B-A10B or gpt-oss-120b | MoE — fast decoding with large memory; Qwen3.5-122B is the best open model on medical exams |
@@ -512,10 +512,10 @@ Sources: [CPTUB](https://huggingface.co/spaces/speakleash/cptu_bench), [PLCC](ht
 | Speech to text (a visit, dictation) | Whisper large-v3-turbo (whisper.cpp) | 30 s of audio in about 618 ms on an M1 Ultra ([whisper.cpp](https://github.com/ggml-org/whisper.cpp/issues/89)); Polish medical vocabulary not verified — a pilot with recordings made with consent |
 | What to avoid in a paid product | PLLuM "-nc" and pllum-1.x; Q2 for agents | License and quality |
 
-**My setup (4× R9700, DeepSeek-V4-Flash, 4 slots of 131k, about 13.6 tok/s per agent, text only):**
-DeepSeek-V4-Flash does not appear in the PLCC or CPTUB data I cite here — the tables have only V4-Pro (PLCC 89.83)
-and V3.2 (CPTUB 4.14). That is why I treat this machine as a **laboratory**: I run PLCC, CPTUB and my own legal and
-medical sets on it for every candidate before it goes into a client's box. The V4-Flash license was not
+**Reference multi-GPU lab setup (4× R9700, DeepSeek-V4-Flash, 4 slots of 131k, about 13.6 tok/s per agent, text only):**
+DeepSeek-V4-Flash does not appear in the PLCC or CPTUB data cited here — the tables have only V4-Pro (PLCC 89.83)
+and V3.2 (CPTUB 4.14). That is why a workstation like this works best as a **laboratory**: run PLCC, CPTUB and domain-specific legal and
+medical evaluation sets on every candidate before deploying it to a client's box. The V4-Flash license was not
 verified in this review — check it before commercial use. The model is text-only, so speech is handled by a
 separate Whisper. A hybrid with [Claude](01-PROFILES.md#2-claude) as the planner makes sense only for matters the client
 marks as non-confidential — see [the course, hybrid local + Claude](../course_local_models/10-HYBRID-LOCAL-PLUS-CLAUDE.md)
@@ -526,7 +526,7 @@ and [03-TECHNICAL-PATTERNS.md](03-TECHNICAL-PATTERNS.md). Evaluation is describe
 ## 7. Desktop hardware
 
 Prices from apple.com/pl and ceneo.pl, **checked on 11 October 2026**; speeds from community benchmarks (llama.cpp, LMSYS)
-and blogs — not from my own measurement. Prices of high-memory hardware are rising: DGX Spark +17.5% (from USD 3,999 to
+and blogs — not from independent lab measurements. Prices of high-memory hardware are rising: DGX Spark +17.5% (from USD 3,999 to
 USD 4,699, February 2026), RTX PRO 6000 about +87% since launch — **give the client quotes with an expiry date**
 ([NVIDIA forum](https://forums.developer.nvidia.com/t/2-23-2026-price-change-announcement/361713),
 [tech-insider](https://tech-insider.org/nvidia-rtx-pro-6000-blackwell-price-2026/)).
@@ -565,7 +565,7 @@ Sources: [Mac mini](https://www.apple.com/pl/shop/buy-mac/mac-mini), [Mac Studio
 - **Energy (approximate, without the electricity price):** Strix Halo under load about 110 W × 8 h × 21 days ≈ 18.5 kWh
   a month; the RTX PRO 6000 Workstation card alone draws up to 600 W, and the Mac Studio M5 Max at idle 7 W.
 
-**My setup for comparison:** 4× R9700 is 128 GB of VRAM for about PLN 35.6 thousand (the cards alone, 4 × about PLN 8,900, ceneo
+**Reference multi-GPU workstation for comparison:** 4× R9700 is 128 GB of VRAM for about PLN 35.6 thousand (the cards alone, 4 × about PLN 8,900, ceneo
 11 October 2026), up to 1,200 W TBP on the cards. Great for tests and many agents at once, **but it is not a product for a
 client's desk**: loud, hot and demanding ROCm care. Details of the layout: [harnesses — costs](../agent-harnesses/03-ARCHITECTURE.md#5-costs-is-local-cheaper).
 

@@ -1,9 +1,9 @@
 # Profiles: the top 20 cheap and free online routes
 
-Twenty access routes, ranked by score (see [README.md](README.md#how-i-scored)). Every entry has the same sections, so
-you can compare them side by side. Facts and prices as of **13 Oct 2026**; "AA" is the Artificial Analysis
-Intelligence Index v4.3.2, where my local DeepSeek-V4-Flash-0731 scores **34** (the bar). Model background is in
-[02-MODELS.md](02-MODELS.md), how to combine the routes in an agent is in [03-AGENTIC-USE.md](03-AGENTIC-USE.md).
+Twenty access routes, ranked by score (see [README.md](README.md#scoring-methodology)). Every entry has the same sections, so
+you can compare them side by side. Snapshot: **13 Oct 2026**; "AA" is the Artificial Analysis Intelligence Index v4.3.2,
+where the reference local baseline (DeepSeek-V4-Flash-0731) scores **34** (the quality bar). Model background is in
+[02-MODELS.md](02-MODELS.md), and how to combine the routes in an agent is in [03-AGENTIC-USE.md](03-AGENTIC-USE.md).
 
 ---
 
@@ -15,7 +15,7 @@ Intelligence Index v4.3.2, where my local DeepSeek-V4-Flash-0731 scores **34** (
 
 **What you get.**
 - Pay-as-you-go credits. Token prices are the providers' own prices passed through; OpenRouter adds a **5.5% fee on credit purchases** (Standard plan, 13 Oct 2026).
-- **The strong models are not free.** On 13 Oct 2026 none of DeepSeek, GLM, Kimi, Qwen, MiniMax or MiMo has a `:free` variant. The best free models (Inkling Small AA 26, Inkling AA 25, Nemotron 3 Ultra AA 23) sit below my bar of AA 34 (my local DeepSeek-V4-Flash-0731).
+- **The strong models are not free.** On 13 Oct 2026 none of DeepSeek, GLM, Kimi, Qwen, MiniMax or MiMo has a `:free` variant. The best free models (Inkling Small AA 26, Inkling AA 25, Nemotron 3 Ultra AA 23) sit below the AA 34 bar (the reference local baseline, DeepSeek-V4-Flash-0731).
 - The paid routes are near-free: GLM-5.3-Flash from USD 0.045 / 0.15, V4.1-Flash from USD 0.09 / 0.18, MiMo-V2.6-Pro at USD 0.43 / 0.87 per 1M tokens (input / output), 13 Oct 2026.
 - **A one-time USD 10 purchase** lifts the free-model quota from 50 to 1,000 requests/day for good.
 
@@ -27,7 +27,7 @@ Intelligence Index v4.3.2, where my local DeepSeek-V4-Flash-0731 scores **34** (
 | `z-ai/glm-5.3` | 45 | 1M | 128k (Z.ai) | yes | Baidu fp8 0.599 / 1.883; Inceptron fp4 0.60 / 1.883; SiliconFlow and Novita fp8 0.70 / 2.20; Z.ai 1.40 / 4.40 is over budget; reasoning always on |
 | `z-ai/glm-5.3-flash` | 42 | 1M | 128k (StreamLake) | yes, parallel calls | 32 providers; StreamLake fp8 0.045 / 0.15, uptime 99.6%; DeepInfra fp4 0.075 / 0.25; Z.ai 0.15 / 0.50; `:batch` 0.06 / 0.20 |
 | `deepseek/deepseek-v4.1-flash` | 39 | 1M | 131k (DeepInfra) | yes | 32 providers; Decart fp4 0.09 / 0.18; DeepInfra fp8 0.14 / 0.42; DeepSeek 0.15 / 0.60, uptime 100%; `:batch` 0.112 / 0.336 |
-| `deepseek/deepseek-v4-flash-0731` | 34 | 1M | 384k (DeepInfra) | yes | my local model in the cloud: DeepInfra fp8 0.06 / 0.18, uptime 100%; useful for A/B against the rig |
+| `deepseek/deepseek-v4-flash-0731` | 34 | 1M | 384k (DeepInfra) | yes | the reference local baseline in the cloud: DeepInfra fp8 0.06 / 0.18, uptime 100%; useful for A/B testing against a local deployment |
 
 **Limits and prices.**
 - Free models: **20 RPM** always; **50 requests/day** while lifetime credit purchases are below USD 10; **1,000 requests/day** after USD 10 (one-time threshold, not a subscription). A negative balance returns 402 even on free models. Failed free requests can count against the daily quota *(third-party measurement)*.
@@ -55,8 +55,8 @@ Intelligence Index v4.3.2, where my local DeepSeek-V4-Flash-0731 scores **34** (
 - 50 requests/day without the USD 10 top-up is useless for agent loops.
 - With default routing you can land on an fp4 endpoint you never evaluated; you must set `quantizations` / `only` yourself.
 
-**Where it fits in my stack.**
-- **Default gateway for the cheap leg:** one key for GLM-5.3-Flash (bulk tool loops), V4.1-Flash (same family as my rig, stronger) and MiMo-V2.6-Pro (hardest sub-tasks), with a `models` fallback list.
+**Where it fits in an agent stack.**
+- **Default gateway for the cheap tier:** one key for GLM-5.3-Flash (bulk tool loops), V4.1-Flash (same family as the local baseline, stronger) and MiMo-V2.6-Pro (hardest sub-tasks), with a `models` fallback list.
 - Planner stays on Claude Opus; OpenRouter models are sub-agents and bulk workers (see [17-HYBRID-AND-ROUTER.md](../course_agentic_apps/17-HYBRID-AND-ROUTER.md)).
 - Eval runner: the same prompt across hosts and quantizations in one script ([14-EVALUATION.md](../course_agentic_apps/14-EVALUATION.md)).
 
@@ -83,11 +83,11 @@ curl -s https://openrouter.ai/api/v1/chat/completions -H "Authorization: Bearer 
 
 **Type:** pay-as-you-go · **Best models:** `xiaomi/mimo-v2.6-pro` AA 46 (via OpenRouter data), `zai-org/GLM-5.3-Flash` AA 42, `deepseek-ai/DeepSeek-V4.1-Flash` AA 39, `deepseek-ai/DeepSeek-V4-Flash-0731` AA 34 · **Score: 90** (Q30 C19 L14 A15 R12) · **Data:** trains on prompts: no; input not stored to disk, metadata-only logging *(vendor claim)*; US-hosted (location not stated in the privacy doc)
 
-> The price floor of the US open-weight hosts: my own local model V4-Flash-0731 at USD 0.06 / 0.18 and V4.1-Flash at USD 0.20 / 0.60, with OpenAI- and Anthropic-compatible endpoints and no training on prompts.
+> The price floor of the US open-weight hosts: the reference local baseline V4-Flash-0731 at USD 0.06 / 0.18 and V4.1-Flash at USD 0.20 / 0.60, with OpenAI- and Anthropic-compatible endpoints and no training on prompts.
 
 **What you get.**
 - Plain pay-as-you-go serverless inference, billed per token; card or prepay needed for real use.
-- **Cheapest strong DeepSeek anywhere I found** (13 Oct 2026): V4-Flash-0731 USD 0.06 / 0.18 per 1M (input / output), cached 0.015; V4.1-Flash USD 0.20 / 0.60, cached 0.006.
+- **Cheapest strong DeepSeek observed in this survey** (13 Oct 2026): V4-Flash-0731 USD 0.06 / 0.18 per 1M (input / output), cached 0.015; V4.1-Flash USD 0.20 / 0.60, cached 0.006.
 - GLM-5.3-Flash at the reference USD 0.15 / 0.50 (cached 0.03), but **FP4**.
 - Free credit: third-party pages claim "USD 5 free, 90 days"; not in the official docs, treat as unverified.
 
@@ -95,11 +95,11 @@ curl -s https://openrouter.ai/api/v1/chat/completions -H "Authorization: Bearer 
 
 | Model | AA | Context | Max output | Tools | Notes |
 |---|---|---|---|---|---|
-| `xiaomi/mimo-v2.6-pro` | 46 | 1M | 943k | check endpoint | Seen as DeepInfra fp8 on OpenRouter at 0.43 / 0.87, cached 0.004, uptime 100%; direct price not on the pricing page I read; slow model (~42–47 t/s) |
+| `xiaomi/mimo-v2.6-pro` | 46 | 1M | 943k | check endpoint | Seen as DeepInfra fp8 on OpenRouter at 0.43 / 0.87, cached 0.004, uptime 100%; direct price not listed on the published pricing page; slow model (~42–47 t/s) |
 | `zai-org/GLM-5.3-Flash` | 42 | 1M | unknown | yes + structured | 0.15 / 0.50, cached 0.03; FP4; 95.5% tool-task success *(third-party measurement)*; OR promo 0.075 / 0.25 |
 | `deepseek-ai/DeepSeek-V4.1-Flash` | 39 | 1M | 131k (OR) | yes + structured | 0.20 / 0.60, cached 0.006; FP8; OR shows 0.14 / 0.42 with a −30% promo |
-| `deepseek-ai/DeepSeek-V4-Flash-0731` | 34 | 1M | 384k | yes + structured | 0.06 / 0.18, cached 0.015; FP8; same checkpoint as my rig |
-| `zai-org/GLM-5.3` | 45 | 1M | unknown | yes | 0.90 / 4.00 direct (output over my USD 3 cap); OR promo 0.5625 / 2.50 fp4; endpoint accuracy 96 *(third-party measurement)* |
+| `deepseek-ai/DeepSeek-V4-Flash-0731` | 34 | 1M | 384k | yes + structured | 0.06 / 0.18, cached 0.015; FP8; same checkpoint as the reference local baseline |
+| `zai-org/GLM-5.3` | 45 | 1M | unknown | yes | 0.90 / 4.00 direct (output over the USD 3 cap); OR promo 0.5625 / 2.50 fp4; endpoint accuracy 96 *(third-party measurement)* |
 | `deepseek-ai/DeepSeek-V4-Pro-0813` | 36 | 1M | **16k** | yes | 1.30 / 2.60, cached 0.10; FP8; 16k output kills long reasoning |
 
 **Limits and prices.**
@@ -127,11 +127,11 @@ curl -s https://openrouter.ai/api/v1/chat/completions -H "Authorization: Bearer 
 - Small max output on V4-Pro (16k) and Kimi K2.6 (16k).
 - US only; no EU processing option.
 
-**Where it fits in my stack.**
-- **Bulk worker for DeepSeek:** V4-Flash-0731 at USD 0.18 output is the same model as my rig, so I can burst overflow jobs here with identical prompts when my 4 local slots are full.
+**Where it fits in an agent stack.**
+- **Bulk worker for DeepSeek:** V4-Flash-0731 at USD 0.18 output is the same checkpoint as the reference local baseline, allowing overflow jobs to burst here with identical prompts when local concurrency slots are full.
 - V4.1-Flash at USD 0.60 output as the "same family, stronger" sub-agent for non-sensitive tasks.
 - Parallel eval runs and batch extraction, where 200 concurrent requests matters more than tokens per second.
-- For tool-heavy GLM-5.3-Flash loops I would prefer Fireworks or Parasail (better measured tool accuracy); for one key across hosts, OpenRouter.
+- For tool-heavy GLM-5.3-Flash loops, prefer Fireworks or Parasail (better measured tool accuracy); for one key across hosts, use OpenRouter.
 
 **Verify yourself.**
 
@@ -153,7 +153,7 @@ curl -s https://api.deepinfra.com/v1/openai/chat/completions -H "Authorization: 
 
 **Type:** pay-as-you-go (USD 1 one-time credit) · **Best models:** GLM 5.3 Flash AA 42, DeepSeek V4.1 Flash AA 39 · **Score: 89** (Q26 C17 L15 A19 R12) · **Data:** trains on prompts: no (nothing kept by default); open-model inference not persistently stored (ZDR by default) *(vendor claim)*, exceptions for the Responses API and batch; "global" routing, US-only processing on `us.api.fireworks.ai` at +50%
 
-> The most accurate cheap host for tool calling I found (99.5% on GLM-5.3-Flash), fast, with huge rate limits and both OpenAI- and Anthropic-compatible endpoints.
+> The most accurate low-cost host for tool calling in this survey (99.5% on GLM-5.3-Flash), fast, with huge rate limits and both OpenAI- and Anthropic-compatible endpoints.
 
 **What you get.**
 - Pay-as-you-go serverless; about USD 1 free credit on signup *(secondary source)*.
@@ -167,12 +167,12 @@ curl -s https://api.deepinfra.com/v1/openai/chat/completions -H "Authorization: 
 |---|---|---|---|---|---|
 | GLM 5.3 Flash | 42 | 1M (native) | unknown | yes | 0.15 / 0.50, cached 0.03; 99.5% tool-task success, best of 10 hosts *(third-party measurement)* |
 | DeepSeek V4.1 Flash | 39 | 1M (native) | unknown | not verified | 0.30 / 1.20, cached 0.006; price raised 1 Oct 2026 |
-| GLM 5.3 | 45 | 1M (native) | unknown | not verified | 1.40 / 4.40, cached 0.26: output over my USD 3 cap; "Fast" variant 2.10 / 6.60 |
+| GLM 5.3 | 45 | 1M (native) | unknown | not verified | 1.40 / 4.40, cached 0.26: output over the USD 3 cap; "Fast" variant 2.10 / 6.60 |
 | Kimi K3 | 44 | 1M (native) | unknown | yes | 3 / 15, far over budget; endpoint accuracy 97 *(third-party measurement)* |
 
 **Limits and prices.**
 - About **10 RPM until you add a payment method** *(secondary source)*.
-- Adaptive TPM by model-size tier since 1 Sep 2026. "Small" tier = models under 600B parameters (GLM 5.3 Flash at 320B and V4.1 Flash at 552B both qualify): **108M prompt TPM, 27M uncached TPM, 1.08M generated TPM** (2 Oct 2026), **doubled on 7 Oct 2026**. That is far beyond what my agents need.
+- Adaptive TPM by model-size tier since 1 Sep 2026. "Small" tier = models under 600B parameters (GLM 5.3 Flash at 320B and V4.1 Flash at 552B both qualify): **108M prompt TPM, 27M uncached TPM, 1.08M generated TPM** (2 Oct 2026), **doubled on 7 Oct 2026**. That is far beyond what typical agent loops need.
 - Price modifiers: "(US)" variants +50%, Priority +25%, Batch −50%.
 - **Fire Pass** (flat plan, Kimi K3 Fast via `kimi-fast-latest`, personal/coding-harness use only) is "not currently open to new subscriptions" (docs, Oct 2026).
 
@@ -191,16 +191,16 @@ curl -s https://api.deepinfra.com/v1/openai/chat/completions -H "Authorization: 
 - **Catalog churn is real:** on 26 Sep 2026 Fireworks removed DeepSeek V4 Pro 0813, V4 Flash 0731, Kimi K2.6, K2.7 Code and GLM 5.2 from public serverless; on 27 Aug it deprecated MiniMax M2.7, V4 Pro and K2.6 Turbo. There is no sub-USD-3-output Kimi left here.
 
 **Limitations.**
-- Only two models in my budget and above the bar (GLM 5.3 Flash, V4.1 Flash); no MiMo, and V4-Flash-0731 (my rig's model) was removed.
+- Only two models are within budget and above the bar (GLM 5.3 Flash, V4.1 Flash); no MiMo, and V4-Flash-0731 (the reference local baseline) was removed.
 - V4.1 Flash costs twice DeepInfra's output price (1.20 vs 0.60).
 - Quantization undisclosed: you trust the measurements, not the spec sheet.
 - No EU processing; "global" routing by default.
 
-**Where it fits in my stack.**
+**Where it fits in an agent stack.**
 - **Primary host for GLM-5.3-Flash tool loops:** sub-agents that call many tools, where a 4% failure rate (DeepInfra, Novita) would cost more in retries than the price difference.
 - Coding sub-agent behind an Anthropic-SDK harness, via the Anthropic-compatible endpoint.
 - Batch evals and extraction at half price via the Batch API.
-- For DeepSeek volume I would use DeepInfra or Parasail instead; for one key with fallbacks, OpenRouter with Fireworks pinned in `provider.order`.
+- For DeepSeek volume, use DeepInfra or Parasail instead; for one key with fallbacks, use OpenRouter with Fireworks pinned in `provider.order`.
 
 **Verify yourself.**
 
@@ -229,7 +229,7 @@ curl -s https://api.fireworks.ai/inference/v1/chat/completions -H "Authorization
 
 **What you get.** A plain pay-as-you-go API with OpenAI-, Responses- and Anthropic-compatible endpoints. The headline is
 **GLM-5.3-Flash at USD 0.15 / 0.50 per 1M tokens (input / output), cached input 0.03** (13 Oct 2026). The big GLM-5.3
-costs USD 1.40 / 4.40 here, which is over my USD 3 output band. A free tier exists, but only for small models that are
+costs USD 1.40 / 4.40 here, which is over the USD 3 output band. A free tier exists, but only for small models that are
 below the bar.
 
 **Models.**
@@ -246,11 +246,11 @@ below the bar.
 - **GLM-5.3 at a sane price lives elsewhere** (OpenRouter, 13 Oct 2026): Baidu fp8 USD 0.599 / 1.883, SiliconFlow and
   Novita fp8 0.70 / 2.20, DeepInfra fp4 0.5625 / 2.50 *(promo)*. Z.ai itself lists 1.40 / 4.40 there too.
 - Free GLM-4.7-Flash: **1 concurrent request, about 1 RPS, about 1,000 RPD**, no card *(third-party measurement)*.
-- I found no published RPM/TPM numbers for the paid API (13 Oct 2026).
+- No published RPM/TPM numbers were found for the paid API (13 Oct 2026).
 
 **How to get access.**
 1. Create an account on z.ai (entity: JINGSHENG HENGXING TECHNOLOGY PTE. LTD., Singapore); signup works from Poland.
-2. Add a balance in the console (payment method details were not in the pages I read).
+2. Add a balance in the console (payment method details were not specified in the reviewed documentation).
 3. Create an API key and export it as `ZAI_API_KEY`.
 4. Use the PAYG base URL, **not** the coding-plan URL: a call on the wrong endpoint fails with error 1113 "Insufficient balance".
 
@@ -266,21 +266,21 @@ below the bar.
   GLM-5.3 scores 98 % of the reference *(third-party measurement, 26 Sep 2026)*.
 
 **Reliability.**
-- OpenRouter shows the Z.ai GLM-5.3-Flash endpoint at 100 % 1-day uptime (13 Oct 2026). No status-page history was in my sources.
+- OpenRouter shows the Z.ai GLM-5.3-Flash endpoint at 100 % 1-day uptime (13 Oct 2026). No status-page history was available in the reviewed sources.
 - Fast release cadence: GLM-5.1, 5.2 and 5.3 all shipped in 2026, 5.3 and 5.3-Flash eight days apart in August.
 
 **Limitations.**
 - **GLM-5.3 is over the band here** (USD 4.40 output). Z.ai is a Flash route; buy GLM-5.3 from a third-party host.
-- The free GLM-4.7-Flash is 30B-A3B class, below my local DeepSeek-V4-Flash-0731 (AA 34). It is not a real free tier.
-- **GLM Coding Plan is not usable from my own agent.** It costs from USD 18 / 80 / 168 a month (Lite / Pro / Max; one
+- The free GLM-4.7-Flash is 30B-A3B class, below the reference local baseline DeepSeek-V4-Flash-0731 (AA 34). It is not a real free tier.
+- **GLM Coding Plan is not usable from custom agents.** It costs from USD 18 / 80 / 168 a month (Lite / Pro / Max; one
   tracker lists 18 / 72 / 160), but the policy says it *"may only be used within officially supported tools and products"*
   (Claude Code, OpenCode, Codex and others), with bans after 3 violations and no refunds. Users also report heavy
   throttling since the 14 Aug 2026 credit change.
 
-**Where it fits in my stack.**
-- **Default cheap sub-agent and bulk worker** on GLM-5.3-Flash at low effort: it beats my local model on hard terminal
+**Where it fits in an agent stack.**
+- **Default cheap sub-agent and bulk worker** on GLM-5.3-Flash at low effort: it beats the local baseline on hard terminal
   tasks (Vals TB4.0 37.4 vs 18.7) at USD 0.50 output.
-- Client or professional data stays on the local rig; for GLM-5.3 itself I would use a third-party host, not Z.ai.
+- Client or professional data stays on local hardware; for GLM-5.3 itself, use a third-party host rather than Z.ai.
 
 **Verify yourself.**
 ```bash
@@ -295,13 +295,13 @@ curl https://api.z.ai/api/paas/v4/chat/completions -H "Authorization: Bearer $ZA
 
 ## 5. Parasail
 
-**Type:** pay-as-you-go · **Best models:** GLM-5.3-Flash AA 42, DeepSeek-V4.1-Flash AA 39, DeepSeek-V4-Flash-0731 AA 34 · **Score: 87** (Q26 C18 L14 A17 R12) · **Data:** trains on prompts: unknown (not covered in my sources); US-hosted
+**Type:** pay-as-you-go · **Best models:** GLM-5.3-Flash AA 42, DeepSeek-V4.1-Flash AA 39, DeepSeek-V4-Flash-0731 AA 34 · **Score: 87** (Q26 C18 L14 A17 R12) · **Data:** trains on prompts: unknown (not covered in the reviewed sources); US-hosted
 
 > A small US serverless broker that is one of the most consistently faithful cheap hosts in every accuracy test, with quantization disclosed and no published rate limits.
 
 **What you get.**
 - Pay-as-you-go serverless with "no minimums or rate limits" *(vendor claim)*.
-- **V4-Flash-0731 at USD 0.14 / 0.28 per 1M tokens (input / output), cached 0.05**, FP8: my local model at a faithful host.
+- **V4-Flash-0731 at USD 0.14 / 0.28 per 1M tokens (input / output), cached 0.05**, FP8: the reference local baseline at a faithful host.
 - GLM-5.3-Flash at USD 0.15 / 0.50 and V4.1-Flash at USD 0.30 / 1.20 (13 Oct 2026).
 - Free credits: unknown (not on the pricing page).
 
@@ -312,7 +312,7 @@ curl https://api.z.ai/api/paas/v4/chat/completions -H "Authorization: Bearer $ZA
 | GLM-5.3-Flash | 42 | 1M (native) | unknown | yes | 0.15 / 0.50; FP4; 98.3% tool-task success *(third-party measurement)* |
 | DeepSeek-V4.1-Flash | 39 | 1M (native) | unknown | not verified | 0.30 / 1.20 (reference price, same as Together/Fireworks) |
 | DeepSeek-V4-Flash-0731 | 34 | 1M (native) | unknown | not verified | 0.14 / 0.28, cached 0.05; FP8; OR 1-day uptime 100% |
-| GLM-5.3 | 45 | 1M (native) | unknown | not verified | 1.40 / 4.40, cached 0.26: output over my USD 3 cap; FP8; endpoint accuracy 99 *(third-party measurement)* |
+| GLM-5.3 | 45 | 1M (native) | unknown | not verified | 1.40 / 4.40, cached 0.26: output over the USD 3 cap; FP8; endpoint accuracy 99 *(third-party measurement)* |
 | DeepSeek-V4-Pro-0813 | 36 | 1M (native) | unknown | not verified | 1.32 / 3.96: over cap |
 
 **Limits and prices.**
@@ -320,30 +320,30 @@ curl https://api.z.ai/api/paas/v4/chat/completions -H "Authorization: Bearer $ZA
 - Prices match the US "reference" price list (V4.1-Flash 0.30 / 1.20, GLM-5.3-Flash 0.15 / 0.50); for 0731 Parasail ties Together at 0.14 / 0.28, DeepInfra is cheaper at 0.06 / 0.18.
 
 **How to get access.**
-1. Sign up at parasail.io. No region restriction for Poland is documented in my sources.
+1. Sign up at parasail.io. No region restriction for Poland/EU is documented in the reviewed sources.
 2. Add billing; free credit is not advertised.
 3. Create an API key and export it as `PARASAIL_API_KEY`.
 4. Or skip the account: Parasail is a provider on OpenRouter, pinnable with `provider.only: ["Parasail"]`.
 
 **Agent fit.**
-- OpenAI-compatible base URL `https://api.parasail.io/v1`. No Anthropic-compatible endpoint is mentioned in my sources; use it from OpenAI-SDK harnesses or via OpenRouter.
+- OpenAI-compatible base URL `https://api.parasail.io/v1`. No Anthropic-compatible endpoint is mentioned in the reviewed sources; use it from OpenAI-SDK harnesses or via OpenRouter.
 - **Accuracy is consistently near reference** *(third-party measurements)*: AA Endpoint Accuracy Index GLM-5.3 99, GLM-5.2 98, gpt-oss-120b 97, Kimi K3 102 (26 Sep 2026); openbenchmarks GLM-5.3-Flash 98.3% on 600 structured tool tasks (Fireworks 99.5%, Nebius 84.8%).
 - Tool calling on GLM-5.3-Flash is proven by the tool-task test; for the DeepSeek models check `supported_parameters` on the OpenRouter endpoint before relying on `tools` or `response_format`.
 
 **Reliability.**
 - Status page: status.parasail.io. OpenRouter 1-day uptime 97.4–100% across its endpoints (13 Oct 2026).
-- No catalog churn or deprecation events recorded in my sources (unlike Fireworks or Together).
+- No catalog churn or deprecation events recorded in the reviewed sources (unlike Fireworks or Together).
 
 **Limitations.**
-- **Data terms unknown**: I found nothing on retention or training; fine for non-sensitive work only, which is my rule for this leg anyway.
+- **Data terms unknown**: no documentation was found on retention or training; suitable for non-sensitive work only, in line with the rule for this tier.
 - V4.1-Flash at 1.20 output is twice DeepInfra's direct price.
 - No MiMo-V2.6-Pro; the only above-bar models within budget are GLM-5.3-Flash and V4.1-Flash.
 - **Near-equivalent alternative: [Together AI](#9-together-ai).** Same reference prices (0731 0.14 / 0.28, GLM-5.3-Flash 0.15 / 0.50 FP8, V4.1-Flash 0.30 / 1.20 FP8), quantization disclosed, GLM-5.3-Flash 98.5% tool-task success, but a USD 5 minimum top-up, prompts stored by default (ZDR toggle), silent redirects on deprecated IDs and gpt-oss-120b accuracy of only 81.
 
-**Where it fits in my stack.**
+**Where it fits in an agent stack.**
 - **Fallback host for GLM-5.3-Flash tool loops**, second in `provider.order` after Fireworks on OpenRouter.
-- Overflow for V4-Flash-0731 when I want a faithful host with published quantization rather than the cheapest one.
-- For the lowest DeepSeek price use DeepInfra; for sensitive data, the rig.
+- Overflow for V4-Flash-0731 when a faithful host with published quantization is preferred over the absolute cheapest one.
+- For the lowest DeepSeek price use DeepInfra; for sensitive data, keep execution on local hardware.
 
 **Verify yourself.**
 
@@ -369,7 +369,7 @@ curl -s https://api.parasail.io/v1/chat/completions -H "Authorization: Bearer $P
 **Type:** pay-as-you-go · **Best models:** `deepseek-flash` = DeepSeek-V4.1-Flash (AA 39) ·
 **Score: 85** (Q23 C16 L15 A18 R13) · **Data:** trains on prompts: opt-out (on by default); stored in the PRC
 
-> The maker of my local model: the same family one step up (V4.1-Flash), very cheap off-peak and with practically no rate limits.
+> The maker of the reference local baseline: the same family one step up (V4.1-Flash), very cheap off-peak and with practically no rate limits.
 
 **What you get.** Pay-as-you-go only, no free tier. **`deepseek-flash` costs USD 0.15 / 0.60 per 1M tokens (input /
 output) off-peak and USD 0.30 / 1.20 at peak**; a cache hit is USD 0.003 off-peak (13 Oct 2026). The account gets 2,500
@@ -382,7 +382,7 @@ concurrent requests on Flash and no RPM or TPM caps. The catch is the data terms
 | `deepseek-flash` (V4.1-Flash) | 39 (max) · 25 (non-reasoning) | 1M | 384K | yes | 552B / 16B MoE, MIT, released 10 Sep 2026. Text + image in. Vals TB2.1 74.5 vs 0731's 67.0 |
 | `deepseek-v4-pro` (0813) | 36 | 1M | 384K | yes | 1.6T / 49B. Below Flash on AA and on Vals TB4.0 (14.1). Not worth it |
 
-**My local model is not on this API.** The legacy IDs `deepseek-v4-flash` and `deepseek-v4-flash-vision-exp` were
+**The local 0731 checkpoint is not on this API.** The legacy IDs `deepseek-v4-flash` and `deepseek-v4-flash-vision-exp` were
 retired on 10 Sep 2026 and now route to V4.1-Flash. **The 0731 weights are served only by third-party hosts**
 (OpenRouter, 13 Oct 2026): DeepInfra fp8 USD 0.06 / 0.18, Parasail fp8 and Together 0.14 / 0.28, Alibaba 0.176 / 0.528.
 
@@ -393,7 +393,7 @@ retired on 10 Sep 2026 and now route to V4.1-Flash. **The 0731 weights are serve
 | `deepseek-flash` | 0.003 / 0.006 | 0.15 / 0.30 | 0.60 / 1.20 |
 
 - **Peak = 01:00–04:00 and 06:00–10:00 UTC, Monday to Friday** (Chinese holidays excluded), introduced 16 Aug 2026.
-- **In Polish time: 03:00–06:00 and 08:00–12:00 CEST on weekdays; from 25 Oct 2026 02:00–05:00 and 07:00–11:00 CET** (my calculation).
+- **In Polish time: 03:00–06:00 and 08:00–12:00 CEST on weekdays; from 25 Oct 2026 02:00–05:00 and 07:00–11:00 CET** (converted from UTC).
 - Concurrency: **2,500 on Flash, 500 on Pro** per account; more is free on request. Over the limit you get HTTP 429.
 - No RPM/TPM limits; under load requests are held open (keep-alive) and closed if inference has not started within 10 minutes.
 
@@ -418,12 +418,12 @@ retired on 10 Sep 2026 and now route to V4.1-Flash. **The 0731 weights are serve
 **Limitations.**
 - **Trains on prompts by default (opt-out), PRC storage, no DPA or SCCs**; Italy's Garante blocked DeepSeek *(third-party reports)*.
 - No free tier, and peak hours double the price during the Polish working morning.
-- V4.1-Flash is not my local 0731, so results from the API do not prove what the rig will do.
+- V4.1-Flash is not the local 0731 checkpoint, so results from the API do not prove what local 0731 will do.
 
-**Where it fits in my stack.**
+**Where it fits in a hybrid stack.**
 - **Burst capacity for the same family:** overflow non-sensitive jobs here when the 4 local slots are full.
 - **Off-peak batch worker:** schedule bulk jobs for afternoons, evenings and weekends in Polish time.
-- For an exact 0731 match (evals against the rig) use a third-party host, not this API.
+- For an exact 0731 match (evals against local weights) use a third-party host, not this API.
 
 **Verify yourself.**
 ```bash
@@ -455,7 +455,7 @@ plain pay-as-you-go: the in-band picks are **`qwen3.8-flash` at USD 0.15 / 0.47 
 |---|---|---|---|---|---|
 | `qwen3.8-flash` | 40 (as Qwen3.8-Flash-Next) | 1M on OpenRouter · 262K native for Flash-Next | not stated | not stated | Only host is Alibaba. Check which model the ID really is (see Limitations) |
 | `deepseek-v4.1-flash` | 39 | 1M | not stated | yes | Idle USD 0.15 / 0.60, busy 0.30 / 1.20 |
-| `qwen3.8-max` | 45 | not stated | not stated | not stated | USD 2 / 6: trial only for me |
+| `qwen3.8-max` | 45 | not stated | not stated | not stated | USD 2 / 6: trial only (over budget) |
 | `ZHIPU/GLM-5.3` | 45 | 1M | not stated | yes | USD 1.40 / 4.40: trial only |
 | `kimi-k3` | 44 | 1M | not stated | yes | USD 3 / 15: trial only |
 
@@ -463,8 +463,8 @@ plain pay-as-you-go: the in-band picks are **`qwen3.8-flash` at USD 0.15 / 0.47 
 - PAYG, Singapore, USD per 1M input / output (page updated 13 Oct 2026):
   - `qwen3.8-flash` 0.15 / 0.47 (cache 0.016 on OpenRouter) · `qwen3.7-plus` 0.40 / 1.60 up to 256K (AA 25, below the bar).
   - `deepseek-v4.1-flash` idle 0.15 / 0.60, busy 0.30 / 1.20 · `deepseek-v4-pro-0813` idle 0.66 / 1.98, busy 1.32 / 3.96.
-- **Batch is −50 %**; context caching is discounted. The idle/busy hours for DeepSeek were not published in my sources.
-- OpenRouter also lists Alibaba as a host of my local **DeepSeek-V4-Flash-0731 at USD 0.176 / 0.528** (13 Oct 2026).
+- **Batch is −50 %**; context caching is discounted. The idle/busy hours for DeepSeek were not published in reviewed sources.
+- OpenRouter also lists Alibaba as a host of **DeepSeek-V4-Flash-0731 at USD 0.176 / 0.528** (13 Oct 2026).
 - The free quota is small for agents: **1M tokens is a few dozen long agent tasks per model**. The "Free Quota Only"
   switch stops service at zero (error `AllocationQuota.FreeTierOnly`), so there is no surprise bill.
 
@@ -482,7 +482,7 @@ plain pay-as-you-go: the in-band picks are **`qwen3.8-flash` at USD 0.15 / 0.47 
 **Reliability.**
 - Terms move: the **Qwen Code free OAuth tier was shut down on 15 Apr 2026** (1,000 RPD, then 100, then zero), and the
   Coding Plan Lite closed to new buyers on 20 Mar 2026 and to renewals on 13 Apr 2026.
-- No uptime or status data for Model Studio in my sources.
+- No uptime or status data for Model Studio in reviewed sources.
 
 **Limitations.**
 - The free tokens are **one-time**, not a recurring free tier.
@@ -492,12 +492,12 @@ plain pay-as-you-go: the in-band picks are **`qwen3.8-flash` at USD 0.15 / 0.47 
   list (no Qwen3.8, no GLM-5.3) and says *"Do not use the plan's API key for automated scripts, application backends,
   or other non-interactive scenarios"*; third parties report ban risk.
 - **Token Plan** (Lite USD 6 for 11.5k credits up to Pro USD 68 for 180k) is sold for listed tools (Claude Code,
-  Cursor, Qwen Code, Codex and others), and the credit-to-token conversion is not published. I would not run my own agent on it.
+  Cursor, Qwen Code, Codex and others), and the credit-to-token conversion is not published. Do not run custom agents on it.
 
-**Where it fits in my stack.**
-- **Free eval runner for 90 days:** one key to run my evals against Qwen3.8-Max, GLM-5.3, Kimi K3 and V4.1-Flash.
-- **Cheap PAYG worker** on `qwen3.8-flash` once I have confirmed which model it is, with batch at −50 % for offline jobs.
-- A second source for DeepSeek V4.1-Flash, and possibly for exact 0731 comparisons against the rig.
+**Where it fits in a hybrid stack.**
+- **Free eval runner for 90 days:** one key to run evals against Qwen3.8-Max, GLM-5.3, Kimi K3 and V4.1-Flash.
+- **Cheap PAYG worker** on `qwen3.8-flash` once the exact underlying model is confirmed, with batch at −50 % for offline jobs.
+- A second source for DeepSeek V4.1-Flash, and possibly for exact 0731 comparisons against local weights.
 
 **Verify yourself.**
 ```bash
@@ -534,10 +534,10 @@ Both take text, image, audio and video input. Reasoning is on by default.
 - PAYG, USD per 1M input / cache read / output (13 Oct 2026):
   - `mimo-v2.6-pro` 0.435 / 0.0036 / 0.87.
   - `mimo-v2.6-flash` 0.14 / 0.003 (OpenRouter) / 0.28.
-- No PAYG RPM/TPM numbers in the pages I read (13 Oct 2026).
+- No PAYG RPM/TPM numbers in the docs reviewed on 13 Oct 2026.
 - **Token Plan:** Lite USD 6, Standard 16, Pro 50, Max 100 a month for 4.1B / 11B / 38B / 82B credits (annual −12 %).
   Pro costs 300 / 2.5 / 600 credits per token (input miss / cache hit / output); off-peak 0.8× from 16:00–24:00 UTC
-  (18:00–02:00 CEST). By my calculation Lite is worth about USD 5.9 of PAYG for USD 6, so the plan saves only
+  (18:00–02:00 CEST). Based on published credit rates, Lite is worth about USD 5.9 of PAYG for USD 6, so the plan saves only
   **0–20 %** (more off-peak).
 
 **How to get access.**
@@ -549,12 +549,12 @@ Both take text, image, audio and video input. Reasoning is on by default.
 **Agent fit.**
 - PAYG base URL: `https://api.xiaomimimo.com/v1` (OpenAI-compatible). The Token Plan endpoints
   (`token-plan-{cn,sgp,ams}.xiaomimimo.com/v1`, ams = Amsterdam) also have an `/anthropic` variant.
-- Tool calling, reasoning and multimodal input are supported; JSON output is **"soft"** (no strict schema mode in my
+- Tool calling, reasoning and multimodal input are supported; JSON output is **"soft"** (no strict schema mode in reviewed
   sources), so validate and retry.
 - **Gotcha:** Xiaomi warns that the Anthropic-compatible endpoint returns **HTTP 400 in multi-turn tool calls if the
   reasoning content is not passed back**. Echo `reasoning_content` in the history.
 - **Slow:** 46.8 tok/s, TTFT 4.0 s *(third-party measurement)*. Fine for a planner or reviewer, painful for tight loops.
-- Independent agent scores are split: Vals TB2.1 67.8 is about my local model's 67.0, but **TB4.0 31.3 is well above
+- Independent agent scores are split: Vals TB2.1 67.8 is about the local baseline's 67.0, but **TB4.0 31.3 is well above
   the bar of 18.7**. Vendor TB2.1 89.9 *(vendor claim)* is far above the independent number.
 
 **Reliability.**
@@ -564,12 +564,12 @@ Both take text, image, audio and video input. Reasoning is on by default.
 **Limitations.**
 - **The Token Plan is not for own agents:** *"only available for use in programming tools… prohibited… automated
   scripts and custom application backends"*. Use PAYG; the plan only saves 0–20 % anyway.
-- Data terms rest on third-party summaries (no training by default, ZDR for Enterprise); I did not read the full
+- Data terms rest on third-party summaries (no training by default, ZDR for Enterprise); verify the full
   privacy policy.
 - Card required: no way to test without paying.
 
-**Where it fits in my stack.**
-- **Cheap planner or reviewer** for non-sensitive tasks: AA 46 at USD 0.87 output is the best quality per dollar I found.
+**Where it fits in a hybrid stack.**
+- **Cheap planner or reviewer** for non-sensitive tasks: AA 46 at USD 0.87 output is the best quality per dollar in this survey.
 - **MiMo-V2.6-Flash as a bulk worker** at USD 0.28 output where TB2.1-style terminal work matters.
 - For a second route to the same weights at the same price with better uptime, DeepInfra serves Pro at USD 0.43 / 0.87.
 
@@ -594,7 +594,7 @@ stored by default, ZDR toggle available; hosted in the US
 
 **What you get.** Prepaid credits, **minimum USD 5 top-up, no free trial since July 2025**. OpenAI-compatible API,
 1M context on the DeepSeek V4 and GLM-5.x models, a Batch API (discount rate not on the page). AA = Artificial Analysis
-Intelligence Index v4.3.2 as of 13 Oct 2026; my local DeepSeek-V4-Flash-0731 scores AA 34.
+Intelligence Index v4.3.2 as of 13 Oct 2026; the reference local DeepSeek-V4-Flash-0731 scores AA 34.
 
 **Models.**
 
@@ -604,7 +604,7 @@ Intelligence Index v4.3.2 as of 13 Oct 2026; my local DeepSeek-V4-Flash-0731 sco
 | `zai-org/GLM-5.3-Flash` | 42 | 1M | not captured | yes | FP8 · 98.5% tool-task success |
 | `deepseek-ai/DeepSeek-V4.1-Flash` | 39 | 1M | not captured | yes | FP8 · added 11 Sep 2026 |
 | `deepseek-ai/DeepSeek-V4-Pro-0813` | 36 | 1M | not captured | yes | NVFP4 · output over USD 3 |
-| `deepseek-ai/DeepSeek-V4-Flash-0731` | 34 | 1M | not captured | yes | same model as my local rig |
+| `deepseek-ai/DeepSeek-V4-Flash-0731` | 34 | 1M | not captured | yes | same model as the local baseline |
 
 **Limits and prices.** USD per 1M tokens (input / cached / output), 13 Oct 2026:
 - GLM-5.3-Flash 0.15 / 0.03 / 0.50 · V4-Flash-0731 0.14 / 0.03 / 0.28 · V4.1-Flash 0.30 / 0.006 / 1.20.
@@ -635,9 +635,9 @@ redirects** of deprecated IDs (GLM-4.6 → GLM-4.7, DeepSeek-V3-0324 → V3.1).
 - gpt-oss-120b endpoint is degraded (AA 81).
 - US-only processing.
 
-**Where it fits in my stack.**
-- **Bulk worker on GLM-5.3-Flash** (AA 42 at USD 0.50 output): smarter than my local model, cheap enough for batch.
-- Cloud overflow for my local V4-Flash-0731 at USD 0.28 output, same weights, so prompts transfer unchanged.
+**Where it fits in a hybrid stack.**
+- **Bulk worker on GLM-5.3-Flash** (AA 42 at USD 0.50 output): smarter than the local baseline, cheap enough for batch.
+- Cloud overflow for local V4-Flash-0731 at USD 0.28 output, same weights, so prompts transfer unchanged.
 - GLM-5.3 as a mid-tier planner when Opus is overkill; keep client data local as always.
 
 **Verify yourself.**
@@ -654,7 +654,7 @@ curl -s https://api.together.xyz/v1/models -H "Authorization: Bearer $TOGETHER_A
 **Type:** free tier (developer trial, prototyping only) · **Best models:** `z-ai/glm-5.3` (AA 45), `moonshotai/kimi-k3` (AA 44), `z-ai/glm-5.3-flash` (AA 42), `deepseek-ai/deepseek-v4.1-flash` (AA 39) ·
 **Score: 79** (Q29 C20 L10 A14 R6) · **Data:** trains on prompts: unknown, NVIDIA "may use" content to improve its products and models; hosted in the US (assumed, not stated)
 
-> NVIDIA's free hosted NIM endpoints are the only place on 13 Oct 2026 where I get GLM-5.3 and Kimi K3 for USD 0 with an
+> NVIDIA's free hosted NIM endpoints are the only place on 13 Oct 2026 offering GLM-5.3 and Kimi K3 for USD 0 with an
 > OpenAI-compatible API, which is why it ranks high on quality and cost even though the terms say "prototyping only".
 
 **What you get.** A free API key for NVIDIA Developer Program members, no card. The live `/v1/models` list had **80 model
@@ -701,13 +701,13 @@ USD 9.50 to 15 per 1M output tokens everywhere else, here it is free.
 - Data: content is used to provide the service and not stored after the session by default, **but** NVIDIA may monitor,
   scan and use it to improve products and AI models (third-party summaries of the trial ToS). Non-sensitive data only.
 
-**Where it fits in my stack.**
-- **Free evaluation of GLM-5.3 and Kimi K3** before I pay for them elsewhere: run my eval set
+**Where it fits in a hybrid stack.**
+- **Free evaluation of GLM-5.3 and Kimi K3** before paying for them elsewhere: run your eval set
   ([../course_agentic_apps/14-EVALUATION.md](../course_agentic_apps/14-EVALUATION.md)) here at ~40 RPM.
-- A free "smarter than local" sub-agent for prototypes: GLM-5.3 (AA 45) as reviewer or second planner next to my local
+- A free "smarter than local" sub-agent for prototypes: GLM-5.3 (AA 45) as reviewer or second planner next to local
   V4-Flash-0731 (AA 34).
-- **Not for anything that must finish on time**: for bulk or scheduled jobs my 4 local slots are more predictable, and
-  for production I would pay a host with an SLA.
+- **Not for anything that must finish on time**: for bulk or scheduled jobs local GPU slots are more predictable, and
+  for production use a paid host with an SLA.
 
 **Verify yourself.**
 ```bash
@@ -742,10 +742,10 @@ tier: no markup, no platform fee on tokens, no gateway rate limits.
 | `alibaba/qwen3.8-flash-next` | 40 | 262k (native) | not stated | not stated | free-tier eligible; may not be the same model as `alibaba/qwen3.8-flash` (USD 0.15 / 0.47) |
 | `xiaomi/mimo-v2.6-pro` | 46 | 1M (native) | not stated | not stated | paid only; USD 0.435 / 0.87 |
 | `deepseek/deepseek-v4.1-flash` | 39 | 1M (native) | **32,768** | yes (model) | paid only; USD 0.30 / 1.20; output capped far below the model's 384k |
-| `deepseek/deepseek-v4-flash-0731` | 34 | 1M (native) | not stated | yes (model) | paid only; USD 0.076 / 0.153, cached 0.014; my local model, hosted |
+| `deepseek/deepseek-v4-flash-0731` | 34 | 1M (native) | not stated | yes (model) | paid only; USD 0.076 / 0.153, cached 0.014; local baseline weights, hosted |
 
 **Limits and prices.** As of 13 Oct 2026:
-- Free: **USD 5 per 30 days**. On GLM-5.3-Flash that is **about 10M output tokens** (my arithmetic, ignoring input).
+- Free: **USD 5 per 30 days**. On GLM-5.3-Flash that is **about 10M output tokens** (output-only estimate, ignoring input).
 - Free-tier rate limits are **deliberately unpublished**: "Limits can change, so this page describes behavior rather than
   fixed numbers" (docs, 8 Sep 2026).
 - Zero-priced routes that do not use the USD 5: `poolside/laguna-s-2.1-free` (256k context, 32k output,
@@ -770,14 +770,14 @@ tier: no markup, no platform fee on tokens, no gateway rate limits.
 - BYOK has no fee but is paid-tier only, and **a failed BYOK call falls back to Vercel credentials and is billed**.
 
 **Reliability.**
-- No uptime or status numbers in my sources for the gateway itself.
+- No uptime or status numbers in reviewed sources for the gateway itself.
 
 **Limitations.**
-- Free-tier rate limits are unpublished; most other free-eligible models are below my bar (MiniMax-M3 AA 29).
+- Free-tier rate limits are unpublished; most other free-eligible models are below the AA 34 bar (MiniMax-M3 AA 29).
 - **USD 5 a month is small**: one busy day of a parallel agent loop can burn it.
 - **First purchase ends the free tier permanently**; card-on-file is likely required anyway.
 
-**Where it fits in my stack.**
+**Where it fits in a hybrid stack.**
 - A **monthly free pool for GLM-5.3-Flash sub-agents** (tool-heavy workers, extraction) when the local slots are busy.
 - **Anthropic-compatible test bed**: point a Claude-oriented harness ([../agent-harnesses/README.md](../agent-harnesses/README.md))
   at cheap models without writing a proxy.
@@ -799,7 +799,7 @@ curl -s https://ai-gateway.vercel.sh/v1/chat/completions -H "Authorization: Bear
 **Score: 75** (Q28 C18 L9 A15 R5) · **Data:** trains on prompts: **yes** (Kilo flags every free model `mayTrainOnYourPrompts: true`); hosting location not stated
 
 > The gateway behind Kilo Code serves Step 5 Preview (AA 44, USD 2.70 output elsewhere) for free, with tools and 1M
-> context, and answers without a key or account: the fastest way on 13 Oct 2026 to try a model ten points above my bar.
+> context, and answers without a key or account: the fastest way on 13 Oct 2026 to try a model ten points above the AA 34 bar.
 
 **What you get.** An OpenAI-compatible gateway with an OpenRouter-style catalog of **393 models** (live, 13 Oct 2026) plus
 Kilo-only free promos. **Free models answer without a key or account**, limited to **200 requests per hour per IP**
@@ -813,10 +813,10 @@ Kilo-only free promos. **Free models answer without a key or account**, limited 
 | `inclusionai/ling-3.1-flash` | 41 | not stated (262k on other routers) | not stated (32k elsewhere) | not stated | free here; released 1 to 2 Oct 2026; no independent agent benchmarks yet |
 
 Step 5 Preview: 600B total / 27B active, image input, served by a single host (StepFun, FP8). Vals Terminal-Bench 4.0
-**31.8** *(third-party measurement)* against my bar of 18.7; vendor Terminal-Bench 2.1 85.0 *(vendor claim)*. Open
+**31.8** *(third-party measurement)* against the baseline bar of 18.7; vendor Terminal-Bench 2.1 85.0 *(vendor claim)*. Open
 weights were promised for 15 Oct 2026.
 
-The rest of the free list is below my bar or unscored (Nemotron 3 Ultra AA 23, Inkling Small AA 26, Glyph Cluster, Laguna S 2.1).
+The rest of the free list is below the AA 34 bar or unscored (Nemotron 3 Ultra AA 23, Inkling Small AA 26, Glyph Cluster, Laguna S 2.1).
 
 **Limits and prices.** As of 13 Oct 2026:
 - Free models: USD 0. Anonymous traffic: **200 requests per hour per IP**. No published per-account free limit.
@@ -830,7 +830,7 @@ The rest of the free list is below my bar or unscored (Nemotron 3 Ultra AA 23, I
 
 **Agent fit.**
 - **OpenAI-compatible** base URL `https://api.kilo.ai/api/gateway` (chat at `/chat/completions`). No Anthropic-compatible
-  endpoint in my sources.
+  endpoint in reviewed sources.
 - Step 5 Preview free has **tools, 1M context, 64k output and an effort knob**: it is a real agent model, not a toy.
 - **Do not use `kilo-auto/free`** (256k context, 32k output) in agent loops: it rotates among dots-3-note, ling-3.1-flash,
   nemotron-3-ultra, laguna-s-2.1 and glyph-cluster, so tool-call behaviour changes from request to request.
@@ -847,12 +847,12 @@ The rest of the free list is below my bar or unscored (Nemotron 3 Ultra AA 23, I
 - 200 requests per hour per IP is the whole budget, shared by every process behind that IP.
 - Ling 3.1 Flash is unproven: one host, no independent agent benchmarks, weights not released.
 
-**Where it fits in my stack.**
-- **Zero-friction trials**: point a harness at Step 5 Preview free to see whether an AA 44 model beats my local
-  V4-Flash-0731 (AA 34) on my own agent tasks before I pay for it.
+**Where it fits in a hybrid stack.**
+- **Zero-friction trials**: point a harness at Step 5 Preview free to see whether an AA 44 model beats local
+  V4-Flash-0731 (AA 34) on your own agent tasks before paying for it.
 - A free **planner or reviewer sub-agent** for open-source or demo work where training on prompts does not matter.
 - Not for production or scheduled jobs: when the promo ends, switch to paid Step 5 (USD 2.70 output) or to GLM-5.3-Flash
-  (AA 42, USD 0.50 output) on a paid host, and keep the local rig for anything with client data.
+  (AA 42, USD 0.50 output) on a paid host, and keep local hardware for anything with client data.
 - Wire it as a first hop with a paid fallback, as in [../course_agentic_apps/17-HYBRID-AND-ROUTER.md](../course_agentic_apps/17-HYBRID-AND-ROUTER.md).
 
 **Verify yourself.**
@@ -872,12 +872,12 @@ curl -s https://api.kilo.ai/api/gateway/chat/completions -H 'Content-Type: appli
 **Score: 74** (Q29 C15 L8 A13 R9) · **Data:** trains on prompts: **no** *(vendor claim: "never logged or trained on")*; hosted mainly in the US on NVIDIA cloud providers under zero data retention, EU routing possible
 
 > Ollama's cloud plan gives three dollars of model credit for every dollar of subscription, which pulls GLM-5.3 (AA 45)
-> and Kimi K3 (AA 44) into my price band, with no restriction to coding tools.
+> and Kimi K3 (AA 44) into the budget price band, with no restriction to coding tools.
 
 **What you get.** A subscription that converts into usage credits billed at per-token rates mirroring first-party list
 prices. Pricing changed from usage limits to credits between about 27 Aug and 1 Sep 2026. **Pro: USD 20 a month (or 200 a
 year) buys USD 60 of credits a month.** Unlike the GLM Coding Plan or Kimi Code, **API use is not restricted to coding
-tools**, so I can call it from my own agents.
+tools**, so custom agents can call it directly.
 
 **Models.**
 
@@ -889,7 +889,7 @@ tools**, so I can call it from my own agents.
 | `deepseek-v4.1-flash` | 39 | 1M (native) | not stated | yes (model) | list USD 0.30 / 1.20, off-peak 0.15 / 0.60 |
 | `mistral-large-4` | 38 | 1M vendor, 524k measured | not stated | not stated | list USD 0.68 / 2.09 |
 
-Ollama's context/output limits and **quantization are not disclosed**. Below my bar: `minimax-m3` (AA 29), `kimi-k2.6` (27).
+Ollama's context/output limits and **quantization are not disclosed**. Below the AA 34 bar: `minimax-m3` (AA 29), `kimi-k2.6` (27).
 
 **Limits and prices.** As of 13 Oct 2026:
 
@@ -902,7 +902,7 @@ Ollama's context/output limits and **quantization are not disclosed**. Below my 
 
 - **Off-peak** is outside 12:00 to 18:00 UTC on weekdays, plus all weekend; off-peak is cheaper, for DeepSeek half price.
   In Poland that peak window is 14:00 to 20:00 in summer time and 13:00 to 19:00 in winter time.
-- Pro's USD 60 buys **about 13.6M GLM-5.3 output tokens** or about 4M Kimi K3 (my arithmetic, output only).
+- Pro's USD 60 buys **about 13.6M GLM-5.3 output tokens** or about 4M Kimi K3 (output-only estimate).
 
 **How to get access.**
 1. Create an account on ollama.com.
@@ -912,18 +912,18 @@ Ollama's context/output limits and **quantization are not disclosed**. Below my 
 **Agent fit.**
 - Native API at `https://ollama.com/api`; `curl https://ollama.com/api/tags` lists the cloud models.
 - OpenAI and Anthropic clients are supported **as a subset** (docs); `https://ollama.com/v1` is **assumed, not verified**.
-- **Concurrency 3 on Pro is the binding limit**: fewer parallel workers than my 4 local slots. Max raises it to 10.
+- **Concurrency 3 on Pro is the binding limit**: fewer parallel workers than 4 local slots. Max raises it to 10.
 
 **Reliability.**
-- **Terms moved recently** (credits since late Aug 2026); no uptime or status data in my sources.
+- **Terms moved recently** (credits since late Aug 2026); no uptime or status data in reviewed sources.
 
 **Limitations.**
-- **You pay USD 20 up front**: it is cheap only if I actually burn most of the USD 60 every month.
+- **You pay USD 20 up front**: it is cheap only if you actually burn most of the USD 60 every month.
 - Concurrency 3 on Pro limits fan-out agents.
 - The `/v1` path is unverified, and quantization and context limits are undisclosed.
 
-**Where it fits in my stack.**
-- **A cheap GLM-5.3 planner or reviewer** (AA 45 at about USD 1.47 effective output) between my local V4-Flash-0731
+**Where it fits in a hybrid stack.**
+- **A cheap GLM-5.3 planner or reviewer** (AA 45 at about USD 1.47 effective output) between local V4-Flash-0731
   (AA 34) and Claude Opus for planning.
 - **Kimi K3 for tool-heavy sub-agents** where its tool-use strength matters, at about USD 5 effective output instead of 15.
 
@@ -955,10 +955,10 @@ curl -s https://ollama.com/api/chat -H "Authorization: Bearer $OLLAMA_API_KEY" -
 | GLM-5.3-Flash (zai / deepinfra / novita / fireworks / runware) | 42 | 1M native | not captured | per upstream | USD 0.15 / 0.50 |
 | `melious/glm-5.3-flash` (EU geolocation) | 42 | 1M native | not captured | per upstream | USD 0.12 / 0.46 |
 | `deepinfra/deepseek-v4.1-flash` | 39 | 1M native | not captured | per upstream | USD 0.20 / 0.60, cached 0.006; `:flex` 0.16 / 0.48 |
-| `melious/deepseek-v4-flash-0731` (EU geolocation) | 34 | 1M native | not captured | per upstream | USD 0.12 / 0.29; same model as my rig |
+| `melious/deepseek-v4-flash-0731` (EU geolocation) | 34 | 1M native | not captured | per upstream | USD 0.12 / 0.29; same model as the local baseline |
 | MiMo-V2.6-Pro | 46 | 1M native | not captured | per upstream | USD 0.43–0.435 / 0.87 |
 
-"1M native" is the model's own window; I did not capture Requesty's per-route context for paid models. Ling 3.1 Flash has a 1M window on AA but only 262k / 32k on this route.
+"1M native" is the model's own window; Requesty's per-route context for paid models was not captured here. Ling 3.1 Flash has a 1M window on AA but only 262k / 32k on this route.
 
 **Limits and prices.** All as of 13 Oct 2026 (Requesty pricing page and live catalog):
 - Free: 200 requests/day, **shared across all free models**; RPM not published; no card.
@@ -972,7 +972,7 @@ curl -s https://ollama.com/api/chat -H "Authorization: Bearer $OLLAMA_API_KEY" -
 3. From Poland, use the EU base URL `https://router.eu.requesty.ai/v1`; no region block applies.
 4. Add credit only when you want paid models; the 5% markup applies to managed usage, not to BYOK keys.
 
-**Agent fit.** OpenAI-compatible at `https://router.requesty.ai/v1` (EU: `https://router.eu.requesty.ai/v1`) and Anthropic-compatible at `https://router.requesty.ai/anthropic/v1/messages`. A bare model name gets managed failover; `provider/model` pins a host; `policy/<name>` applies a routing policy. Ling 3.1 Flash free does tool calls and reasoning, but has **no JSON-schema flag and a 32k output cap**, so I would use plain JSON prompts with a validator and keep outputs short. Ling has no independent agentic benchmark yet, it is very verbose (220M tokens on the AA run), and it is served by one upstream. I found no published 429 shape or concurrency limit.
+**Agent fit.** OpenAI-compatible at `https://router.requesty.ai/v1` (EU: `https://router.eu.requesty.ai/v1`) and Anthropic-compatible at `https://router.requesty.ai/anthropic/v1/messages`. A bare model name gets managed failover; `provider/model` pins a host; `policy/<name>` applies a routing policy. Ling 3.1 Flash free does tool calls and reasoning, but has **no JSON-schema flag and a 32k output cap**, so use plain JSON prompts with a validator and keep outputs short. Ling has no independent agentic benchmark yet, it is very verbose (220M tokens on the AA run), and it is served by one upstream. No published 429 shape or concurrency limit was found in docs.
 
 **Reliability.** No public uptime numbers, and the catalog has no health fields: unknown. The free list "changes as providers add and remove them". Ling 3.1 Flash churn is visible elsewhere: OpenRouter listed it at zero price on 3 Oct 2026, made it paid (USD 0.075 / 0.225), and its free variant was gone by 13 Oct 2026 *(third-party measurement)*.
 
@@ -983,11 +983,11 @@ curl -s https://ollama.com/api/chat -H "Authorization: Bearer $OLLAMA_API_KEY" -
 - Ling 3.1 Flash is unproven: released 1–2 Oct 2026, weights not out, no Vals or tbench numbers.
 - No uptime data, no published RPM.
 
-**Where it fits in my stack.**
+**Where it fits in a hybrid stack.**
 - Free EU-endpoint sub-agent for short classify / extract / summarise calls on non-sensitive data, up to ~200 a day.
-- A second-opinion model in evals (see `../course_agentic_apps/14-EVALUATION.md`): Ling 41 vs my local 34.
+- A second-opinion model in evals (see `../course_agentic_apps/14-EVALUATION.md`): Ling 41 vs local baseline 34.
 - PAYG as an EU-routed gateway with failover to GLM-5.3-Flash or V4 Flash 0731 at Melious / Lyceum prices.
-- For volume I stay local (4 slots, no daily cap); for heavy paid loops OpenRouter or DeepInfra are simpler.
+- For volume, stay local (no daily cap); for heavy paid loops OpenRouter or DeepInfra are simpler.
 
 **Verify yourself.**
 ```bash
@@ -1025,7 +1025,7 @@ curl -s https://router.eu.requesty.ai/v1/chat/completions -H "Authorization: Bea
 2. Optionally pass ID verification for the Enhanced tier and higher quotas.
 3. Create an API secret key in the console and export it as `SCW_SECRET_KEY`; no region issue from Poland (fr-par).
 
-**Agent fit.** OpenAI-compatible at `https://api.scaleway.ai/v1` (also `/{project_id}/v1`). Quantization is disclosed per model in the docs (fp8 / fp4 / bf16). The 256k context cap and 32k output on V4 Flash 0731 matter for long agent loops: plan for compaction. The weak spot is **endpoint accuracy**: AA measured Scaleway's GLM-5.2 at **75%** of the reference, with the damage concentrated in BFCL tool calling, while its gpt-oss-120b (FP4, 128k / 32k, AA 12) scored 98% *(third-party measurement, AA Endpoint Accuracy Index, 26 Sep 2026)*. There is no measurement for its DeepSeek endpoints, so run a tool-calling smoke test first. I found no Anthropic-compatible endpoint in my sources.
+**Agent fit.** OpenAI-compatible at `https://api.scaleway.ai/v1` (also `/{project_id}/v1`). Quantization is disclosed per model in the docs (fp8 / fp4 / bf16). The 256k context cap and 32k output on V4 Flash 0731 matter for long agent loops: plan for compaction. The weak spot is **endpoint accuracy**: AA measured Scaleway's GLM-5.2 at **75%** of the reference, with the damage concentrated in BFCL tool calling, while its gpt-oss-120b (FP4, 128k / 32k, AA 12) scored 98% *(third-party measurement, AA Endpoint Accuracy Index, 26 Sep 2026)*. There is no measurement for its DeepSeek endpoints, so run a tool-calling smoke test first. No Anthropic-compatible endpoint was documented in reviewed sources.
 
 **Reliability.** Status at status.scaleway.com. Catalog moves: `devstral-2-123b` was deprecated on 1 Jul 2026, and the GitHub model docs lag the pricing page (docs still list GLM-5.2 at 256k / 16k output while pricing shows GLM-5.3).
 
@@ -1047,10 +1047,10 @@ Mistral's catch is legal, not technical: **since 5 Aug 2026 (7 Aug in the EU) th
 - Context capped at 256k (32k output on V4 Flash 0731); measured tool-call loss on GLM-5.2 (75%), nothing on DeepSeek.
 - Quotas visible only in the console; the free 1M tokens are a sampler, not a tier.
 
-**Where it fits in my stack.**
-- The EU-resident paid route when a task must not leave the EU but is not sensitive enough to stay on the rig.
-- A failover for my local V4 Flash 0731 (same model, 256k cap) when the rig is busy or down.
-- For price and quality in the EU I would try Lyceum GLM-5.3-Flash first and keep Scaleway as the established fallback.
+**Where it fits in a hybrid stack.**
+- The EU-resident paid route when a task must not leave the EU but is not sensitive enough to stay strictly local.
+- A failover for local V4 Flash 0731 (same model, 256k cap) when local hardware is busy or down.
+- For price and quality in the EU, try Lyceum GLM-5.3-Flash first and keep Scaleway as the established fallback.
 - Truly sensitive client data still stays local (see `../course_agentic_apps/16-SECURITY-OWASP-ASI.md`).
 
 **Verify yourself.**
@@ -1084,7 +1084,7 @@ curl -s https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/models | jq -r '.data[]
 | `stepfun/step-5-preview-free` (Kilo Gateway) | 44 | 1M | 64k | yes | free promo, no account; Kilo flags it "may train" |
 | `step-5-preview-free` (OpenCode Zen) | 44 | not captured | not captured | not captured | free promo; provider zero retention, no training |
 
-Step 5's numbers: Vals Terminal-Bench 4.0 **31.82** *(third-party measurement)* against 18.69 for my local V4 Flash 0731; vendor TB2.1 85.0, GPQA 93.5, BrowseComp 88.7 *(vendor claim)*. `step-3.7-flash` and `step-3.5-flash` have no AA score.
+Step 5's numbers: Vals Terminal-Bench 4.0 **31.82** *(third-party measurement)* against 18.69 for the local V4 Flash 0731 baseline; vendor TB2.1 85.0, GPQA 93.5, BrowseComp 88.7 *(vendor claim)*. `step-3.7-flash` and `step-3.5-flash` have no AA score.
 
 **Limits and prices.** First-party pay-as-you-go, USD per 1M tokens (input / cached / output), 13 Oct 2026: `step-5-preview` 1.00 / 0.10 / 2.70 (third-party sources and OpenRouter show cached at 0.05); `step-3.7-flash` 0.20 / 0.04 / 1.15; `step-3.5-flash` 0.10 / 0.02 / 0.30. **Output includes reasoning tokens.** CN prices for Step 5: CNY 7 / 0.70 / 20.
 
@@ -1105,7 +1105,7 @@ Step Plan (third-party prices; the official page shows credits only): Mini USD 6
 4. For the plan, subscribe on the Step Plan page and check which balance your calls draw from. No Poland region note found.
 
 **Agent fit.** Kilo's catalog lists Step 5 with tools and reasoning low / medium / high; 1M context and 64k output are enough for long loops, but run the tool-call check below on the paid route before relying on it. The launch post says the plan *"works with Cursor, Windsurf, Cline, and your own stack. Zero lock-in"*, so it
-**appears to allow your own agents** *(vendor claim, check the ToS)*. I did not capture the direct base URL; the simplest documented path is OpenRouter (`stepfun/step-5-preview`, OpenAI-compatible, same StepFun host and price). With V0's 5 concurrent requests, parallelism equals my local rig's 4 slots; V1 gives 20.
+**appears to allow your own agents** *(vendor claim, check the ToS)*. The direct base URL was not captured here; the simplest documented path is OpenRouter (`stepfun/step-5-preview`, OpenAI-compatible, same StepFun host and price). With V0's 5 concurrent requests, parallelism matches a 4-slot local workstation; V1 gives 20.
 
 **Reliability.** One host serves the model everywhere (StepFun, FP8), so there is no fallback provider. It is a preview: IDs, prices and limits can change at GA. No uptime data and no accuracy cross-check exist yet. The weights release on 15 Oct 2026 could add third-party hosts, but that is not confirmed.
 
@@ -1116,9 +1116,9 @@ Step Plan (third-party prices; the official page shows credits only): Mini USD 6
 - Step Plan value is unknowable until the credit conversion is published.
 - Preview model, single host.
 
-**Where it fits in my stack.**
+**Where it fits in a hybrid stack.**
 - Free experiments first: the OpenCode Zen variant (zero retention) or Kilo (no account) cost nothing.
-- Paid Step 5 as a sub-agent for hard terminal tasks, where TB4.0 31.8 beats my local model clearly.
+- Paid Step 5 as a sub-agent for hard terminal tasks, where TB4.0 31.8 beats the local baseline clearly.
 - On price, GLM-5.3-Flash (TB4.0 37.4 at USD 0.50 output) is the better terminal worker; Step 5 is the second opinion.
 - The Step Plan becomes interesting if 400M credits turn out to mean a lot of Step 5 tokens.
 
@@ -1156,16 +1156,16 @@ curl -s https://openrouter.ai/api/v1/chat/completions -H "Authorization: Bearer 
 | `mimo-v2.6-flash-free` | 38 | 1M native | not captured | not captured | data used; TB4.0 24.2 (Vals) |
 | GLM 5.3 Flash (paid) | 42 | 1M native | not captured | not captured | USD 0.15 / 0.50, cached 0.03 |
 
-**Muse Spark caveats.** AA 48 is Muse Spark 1.3 at max effort; Meta's docs say the **Contributor ID cannot run at max**, so its ceiling is xhigh = AA 45 *(AA, 13 Oct 2026)*. Vals lists "Muse Spark 1.3" at TB2.1 72.3 / TB4.0 **10.6** and "Muse Spark 1.3 Max" at 79.0 / 24.8 *(third-party measurement)*. My local V4 Flash 0731 scores 18.7 on TB4.0, so the standard 1.3 can be weaker than my rig on hard terminal tasks. Meta's own Contributor tier costs USD 0.10 / 0.20, limited to 150 RPM / 3M TPM per team on 13 Oct 2026 (older blogs say 60 RPM).
+**Muse Spark caveats.** AA 48 is Muse Spark 1.3 at max effort; Meta's docs say the **Contributor ID cannot run at max**, so its ceiling is xhigh = AA 45 *(AA, 13 Oct 2026)*. Vals lists "Muse Spark 1.3" at TB2.1 72.3 / TB4.0 **10.6** and "Muse Spark 1.3 Max" at 79.0 / 24.8 *(third-party measurement)*. Local V4 Flash 0731 scores 18.7 on TB4.0, so the standard 1.3 can be weaker than the local baseline on hard terminal tasks. Meta's own Contributor tier costs USD 0.10 / 0.20, limited to 150 RPM / 3M TPM per team on 13 Oct 2026 (older blogs say 60 RPM).
 
 **Limits and prices.** Free limits are **not published**. Hitting the ceiling returns `429 FreeUsageLimitError` "Rate limit exceeded" *(third-party report, 18 Aug 2026)*; one directory claims 100 requests/day, unverified. Paid list prices (Zen docs, 13 Oct 2026, USD per 1M input / output / cached): DeepSeek V4 Flash 0.14 / 0.28 / 0.028 (checkpoint not stated), GLM 5.3 Flash 0.15 / 0.50 / 0.03, MiniMax M3 0.30 / 1.20 / 0.06, DeepSeek V4 Pro 1.74 / 3.48, Qwen3.8 Max 2 / 6, Kimi K3 3 / 15. The last three are above the 3 USD cap.
 
 **How to get access.**
 1. Sign in to the opencode.ai console and create an API key; export it as `OPENCODE_API_KEY`.
 2. Free models need no credit; add billing only for paid models.
-3. Pull the live list from `https://opencode.ai/zen/v1/models` before each project: IDs change weekly. I found no region note for Poland.
+3. Pull the live list from `https://opencode.ai/zen/v1/models` before each project: IDs change weekly. No region note for Poland was found in docs.
 
-**Agent fit.** OpenAI-compatible. The docs now use `https://opencode.ai/inference/v1/chat/completions`, plus `/messages` for Anthropic models and `/responses` for GPT and Muse; the older `https://opencode.ai/zen/v1/...` still serves `/models`. Muse Spark needs a Responses API client, so a Chat Completions agent cannot call it unchanged. The catch for my own agents: **reports say direct API calls get 429 while the OpenCode CLI succeeds with the same key** *(third-party report)*, so the free tier looks intended for the OpenCode client. Tool support, max output and concurrency per model were not in my sources.
+**Agent fit.** OpenAI-compatible. The docs now use `https://opencode.ai/inference/v1/chat/completions`, plus `/messages` for Anthropic models and `/responses` for GPT and Muse; the older `https://opencode.ai/zen/v1/...` still serves `/models`. Muse Spark needs a Responses API client, so a Chat Completions agent cannot call it unchanged. The catch for custom agents: **reports say direct API calls get 429 while the OpenCode CLI succeeds with the same key** *(third-party report)*, so the free tier looks intended for the OpenCode client. Tool support, max output and concurrency per model were not documented in reviewed sources.
 
 **Reliability.** Promo churn is weekly. `exo-free` was added on 6 Oct 2026 and is already missing from the live list; `nemotron-3-ultra-free`, `mimo-v2.5-free` and `ling-3.0-flash-fin-free` are in the docs but not live (13 Oct 2026). Stealth models (`space-bunny-free`, `big-pickle`, `cat-jam-free`, `jev-1.13-free`) have unknown identities. No uptime data.
 
@@ -1176,10 +1176,10 @@ curl -s https://openrouter.ai/api/v1/chat/completions -H "Authorization: Bearer 
 - Muse Spark needs the Responses API, and its Contributor SKU may not match the AA-tested config.
 - Paid prices are not better than going to the hosts directly.
 
-**Where it fits in my stack.**
+**Where it fits in a hybrid stack.**
 - Free planner trials and evals with Step 5 Preview (zero retention) on non-sensitive tasks.
 - Inside the OpenCode CLI as a free coding agent; that is where the free tier works best (see `../agent-harnesses/README.md`).
-- Not a backend for production loops: no SLA, no limits, weekly churn. For that I would pay a host or use the rig.
+- Not a backend for production loops: no SLA, no limits, weekly churn. For that use a paid host or local hardware.
 - Muse Spark only on public or throwaway data, because Meta trains on it.
 
 **Verify yourself.**
@@ -1209,7 +1209,7 @@ curl -s https://opencode.ai/zen/v1/chat/completions -H "Authorization: Bearer $O
 | `gemini-3.8-flash` | 41 (high), 40 (medium), 33 (low) | 1,048,576 | 65,536 | yes, plus structured outputs | thinking low / medium / high; "minimal" errors; multimodal in |
 | `gemini-3.6-flash` | no AA score | not captured | not captured | not captured | free; same paid price as 3.8 |
 
-3.8 Flash's numbers: Vals TB2.1 81.27, TB4.0 **19.70** (my local bar is 18.69), GPQA 94.44, MMLU-Pro 90.22, LCB 89.48 *(third-party measurement)*. AA measures time to first token at about 25 s at high effort. Flash-Lite (AA 22) and Gemma 4 31B (AA 15) are below the bar.
+3.8 Flash's numbers: Vals TB2.1 81.27, TB4.0 **19.70** (the local baseline bar is 18.69), GPQA 94.44, MMLU-Pro 90.22, LCB 89.48 *(third-party measurement)*. AA measures time to first token at about 25 s at high effort. Flash-Lite (AA 22) and Gemma 4 31B (AA 15) are below the bar.
 
 **Limits and prices.** Google **no longer publishes free limits**; the docs point to AI Studio's rate-limit page and say "Specified rate limits are not guaranteed". Measured from 429 bodies on 2 Sep 2026: 5 RPM / 20 RPD on the 3.7, 3.6, 3.5 and 3-preview Flash models, 15 RPM / 500 RPD on Flash-Lite; about 20 RPD on 3.8 Flash per a Sep 2026 forum report *(third-party measurements)*. Limits are **per project, not per key**, and reset at midnight Pacific. Search grounding: 500 RPD free. Older pages quoting 1,500 RPD / 10 RPM look stale.
 
@@ -1229,14 +1229,14 @@ Paid fallback (USD per 1M input / output, page dated 13 Oct 2026): `gemini-3.8-f
 - About 20 RPD: one agent run with 20 tool turns burns the day.
 - **EEA rule:** "You may use only Paid Services when making API Clients available to users in the European Economic Area, Switzerland, or the United Kingdom." Personal dev and testing on free is fine; an app with EU users must be paid.
 - Minutes of latency on the free tier.
-- **Antigravity and Gemini CLI quota is not an API.** Gemini CLI was replaced by Antigravity CLI on 18 Jun 2026; its free plan has about 20 agent requests/day with a weekly refresh, and Google reportedly suspends accounts that use it through other tools *(third-party reports)*. Do not wire it into my agents.
+- **Antigravity and Gemini CLI quota is not an API.** Gemini CLI was replaced by Antigravity CLI on 18 Jun 2026; its free plan has about 20 agent requests/day with a weekly refresh, and Google reportedly suspends accounts that use it through other tools *(third-party reports)*. Do not wire it into custom agents.
 - The paid list price doubles on 1 Jan 2027.
 
-**Where it fits in my stack.**
-- Free eval runner: a few dozen checks a day of 3.8 Flash (AA 41) against my local 34 (see `../course_agentic_apps/14-EVALUATION.md`).
+**Where it fits in a hybrid stack.**
+- Free eval runner: a few dozen checks a day of 3.8 Flash (AA 41) against the local baseline 34 (see `../course_agentic_apps/14-EVALUATION.md`).
 - Long-document reader for non-sensitive input: 1M context and strong knowledge scores, a few calls a day.
 - Paid Flex (USD 0.375 / 1.875) as a cheap asynchronous batch worker until 31 Dec 2026.
-- Not a sub-agent in loops: the RPD and latency rule that out. Volume stays on the rig.
+- Not a sub-agent in loops: the RPD and latency rule that out. Volume stays local.
 
 **Verify yourself.**
 ```bash
@@ -1258,10 +1258,10 @@ curl -s https://generativelanguage.googleapis.com/v1beta/openai/chat/completions
 retention by default except up to 30 days for abuse monitoring, ZDR available; stored in the US (GCP)
 
 > LPU-based inference with a permanent no-card free tier and very high speed; it is in the top 20 because Qwen3.8-27B
-> matches my local model (AA 34) at about 450 tok/s for free.
+> matches the local baseline (AA 34) at about 450 tok/s for free.
 
 **What you get.** A free tier with no card, a pay-as-you-go Developer tier and Enterprise. Free limits are per
-organization and per model. AA = Artificial Analysis Intelligence Index v4.3.2 as of 13 Oct 2026 (my local
+organization and per model. AA = Artificial Analysis Intelligence Index v4.3.2 as of 13 Oct 2026 (reference local
 V4-Flash-0731 = AA 34).
 
 **Models.**
@@ -1296,10 +1296,10 @@ Groq says GroqCloud continues.
 **Limitations.**
 - 8K TPM and 200K TPD: no long-context loops on the free tier.
 - Qwen3.8-27B is a preview: replacement within months is likely, and output caps at 16K.
-- Paid Qwen output (USD 4.00) is over my budget; stay free or go elsewhere for volume.
-- gpt-oss-120b is far below my local model on AA.
+- Paid Qwen output (USD 4.00) is over the USD 3 budget cap; stay free or go elsewhere for volume.
+- gpt-oss-120b is far below the local baseline on AA.
 
-**Where it fits in my stack.**
+**Where it fits in a hybrid stack.**
 - **Fast, free sub-agent** for short tool-routing and classification calls on Qwen3.8-27B.
 - Low-latency fallback when all four local slots are busy and the prompt is small.
 - Not a bulk worker and not a planner: prefer local for long context and commercial for planning.
@@ -1323,11 +1323,11 @@ curl -s https://api.groq.com/openai/v1/chat/completions -H "Authorization: Beare
 processed in the US and other countries, no EU residency
 
 > Wafer-scale inference with the fastest output speed on the market; it is in the top 20 because Qwen3.8-27B (AA 34,
-> equal to my local model) runs at about 1,500–1,850 tok/s with 1M free tokens a day.
+> equal to the local baseline) runs at about 1,500–1,850 tok/s with 1M free tokens a day.
 
 **What you get.** Free Trial with a **one-time USD 5 credit that expires 30 days after activation**, a pay-as-you-go
 Developer tier, Cerebras Code flat plans (sold out) and Enterprise. AA = Artificial Analysis Intelligence Index v4.3.2
-as of 13 Oct 2026 (my local V4-Flash-0731 = AA 34).
+as of 13 Oct 2026 (local baseline V4-Flash-0731 = AA 34).
 
 **Models.**
 
@@ -1367,8 +1367,8 @@ and Gemma 4 on 3 Sep 2026; a May 2026 blog reports deletions without notice.
 - Only two public models; Kimi K2.6 and GLM-5.x are enterprise Dedicated Endpoints only.
 - Flat Code plans are sold out, and which model they serve is unknown.
 
-**Where it fits in my stack.**
-- **Latency-critical sub-agent**: fast reasoning bursts on Qwen3.8-27B where my local 13.6 tok/s is too slow.
+**Where it fits in a hybrid stack.**
+- **Latency-critical sub-agent**: fast reasoning bursts on Qwen3.8-27B where local 13.6 tok/s is too slow.
 - Eval runner for short-prompt suites, using the 1M TPD within 5 RPM.
 - Paid Qwen at USD 1.49 output is reasonable for speed; for long context stay local (131k per slot).
 

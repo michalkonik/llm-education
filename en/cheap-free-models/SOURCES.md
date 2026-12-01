@@ -1,8 +1,8 @@
 # Sources
 
-Every source used in this survey, with what I took from it. All accessed on 13 Oct 2026 unless the note says otherwise.
+Every source used in this survey, with key facts extracted from each. All accessed on 13 Oct 2026 unless the note says otherwise.
 
-| Source | What I took |
+| Source | Key facts used |
 |---|---|
 | [36kr MiMo price cut](https://eu.36kr.com/en/p/3826964226691972) | up to 99 % cut on 27 May 2026 |
 | [AA 0731 at v4.1](https://artificialanalysis.ai/articles/deepseek-v4-flash-0731-scores-50-on-the-artificial-analysis-intelligence-index-10-points-above-previous-deepseek-v4-flash) | 0731 = 50 on v4.1, preview 40 on v4.1 |

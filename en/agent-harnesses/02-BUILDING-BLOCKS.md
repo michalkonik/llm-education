@@ -1,20 +1,19 @@
 # Building blocks — everything the harness does not provide on its own
 
-**As of 11 October 2026.** A harness is a loop, tools and context. For an agent to hunt for opportunities, watch
-prices, talk in Polish or look at photos, it needs building blocks: a search engine, a crawler, a queue, notifications,
-a speech model, a vision model. Here are the best of them, picked for your hardware. Sources: [SOURCES.md](SOURCES.md).
+**Snapshot: 11 October 2026.** A harness is a loop, tools, and context. For an agent to run research pipelines,
+monitor pages, hold voice conversations, or process images and PDFs, it needs building blocks: a search engine,
+a crawler, a queue, notifications, a speech model, and a vision model. Below are the strongest self-hostable options. Sources: [SOURCES.md](SOURCES.md).
 
-**Selection rules** (the same in every section):
+**Selection criteria** (applied across every section):
 
-- **No Docker to start with.** There is no Docker on the machine today, so I prefer `pip`, `npx` / `uvx` or a single
-  binary. I flag "Docker-only" tools.
+- **Minimal runtime overhead.** Lightweight setups (`pip`, `npx` / `uvx`, or a single binary) are preferred so you can start without heavy infrastructure; "Docker-only" tools are explicitly flagged.
 - **Local executors get small, read-only toolsets.** Tools that write and change the world are kept by the planner
-  (Opus) or a human.
-- **One gateway in front of Anthropic and llama-swap** — cost and concurrency visible in one place.
-- **The license matters** for commercial use (U2): models and tools that are "non-commercial only" are marked ⚠️.
+  (frontier model) or a human.
+- **One gateway in front of cloud APIs and `llama-swap`** — cost and concurrency visible in one place.
+- **License clarity** for commercial workflows (U2): models and tools that are "non-commercial only" are marked ⚠️.
 
-Use-case abbreviations: **U1** DevOps, **U2** passive income (complex workflows), **U3** markets and opportunities
-(search + alerts), **U4** voice, **U5** images.
+Use-case abbreviations: **U1** DevOps & coding, **U2** autonomous workflows, **U3** research & monitoring
+(search + alerts), **U4** voice, **U5** vision & images.
 
 ---
 
@@ -43,14 +42,14 @@ Use-case abbreviations: **U1** DevOps, **U2** passive income (complex workflows)
 
 | Tool | Purpose | License | Local | Notes (2026) |
 |---|---|---|---|---|
-| [llama-swap](https://github.com/mostlygeek/llama-swap) ⭐ | swapping local models, one address for chat, embeddings, audio and images; also speaks the Anthropic `/v1/messages` API | MIT | single binary | you already have it; no budgets or billing; exceeding `concurrencyLimit` returns 429 immediately |
-| [Bifrost](https://github.com/maximhq/bifrost) ⭐ | gateway in front of Anthropic + llama-swap: fallbacks, virtual keys with budgets, a queue | Apache-2.0 (core) | single binary (Go) | `concurrency: 4` per provider with a queue — exactly your slots; authentication enabled by default since v2.2.6 |
+| [llama-swap](https://github.com/mostlygeek/llama-swap) ⭐ | swapping local models, one address for chat, embeddings, audio and images; also speaks the Anthropic `/v1/messages` API | MIT | single binary | covered in Course 1; no budgets or billing; exceeding `concurrencyLimit` returns 429 immediately |
+| [Bifrost](https://github.com/maximhq/bifrost) ⭐ | gateway in front of cloud APIs + llama-swap: fallbacks, virtual keys with budgets, a queue | Apache-2.0 (core) | single binary (Go) | `concurrency: N` per provider with a queue — matches fixed local slot budgets; authentication enabled by default since v2.2.6 |
 | [LiteLLM](https://github.com/BerriAI/litellm) ⚠️ | the richest budgets and billing per key / team | MIT + `enterprise/` | pip | **24 March 2026 stolen PyPI credentials → malicious versions 1.82.7 and 1.82.8**; more proxy security advisories in 2026. If you use it — pin exact versions with hashes |
 | TensorZero | — | — | — | ⛔ archived 12 June 2026 |
 | RouteLLM | — | — | — | ⛔ no commits since 2024 |
 
-> 💡 **Note on course 1.** [Part 9, §2.1](../course_local_models/09-TOOL-LANDSCAPE.md) recommends LiteLLM — it was written
-> before the March 2026 incident. Today I would pick Bifrost as the default gateway, and LiteLLM only with pinned versions.
+> 💡 **Note on course 1.** [Part 9, §2.1](../course_local_models/09-TOOL-LANDSCAPE.md) mentions LiteLLM — written
+> before the March 2026 supply-chain incident. Bifrost is the safer default gateway today, and LiteLLM should only be used with pinned hashes.
 
 ---
 
@@ -162,11 +161,11 @@ Use-case abbreviations: **U1** DevOps, **U2** passive income (complex workflows)
 |---|---|---|---|---|
 | [Arize Phoenix](https://github.com/Arize-ai/phoenix) ⭐ | OpenTelemetry traces, evaluations, a built-in MCP server — Opus can read the traces itself | ⚠️ Elastic License 2.0 | `pip install` + SQLite | the lightest full option; ELv2 is fine for your own use, not as a service |
 | [Langfuse](https://github.com/langfuse/langfuse) | the most complete platform: traces, costs, prompts, monitors with alerts | MIT (core) | Postgres + ClickHouse + Redis + S3 | heavy to self-host |
-| [OpenLIT](https://github.com/openlit/openlit) | traces + **AMD GPU monitoring** (usage, memory, power) correlated with traces; detecting looping agents | Apache-2.0 | ClickHouse | interesting for 4× R9700 |
-| [promptfoo](https://github.com/promptfoo/promptfoo) ⭐ | regression tests for prompts and tool calls: DeepSeek versus Opus on your tasks, red teaming | MIT | llama.cpp provider | **acquired by OpenAI on 9 March 2026**, still MIT; 0.124.0 moved many SDKs to optional install |
+| [OpenLIT](https://github.com/openlit/openlit) | traces + **GPU monitoring (NVIDIA & AMD)** (usage, memory, power) correlated with traces; detecting looping agents | Apache-2.0 | ClickHouse | strong fit for multi-GPU workstations |
+| [promptfoo](https://github.com/promptfoo/promptfoo) ⭐ | regression tests for prompts and tool calls: local models versus frontier models on your tasks, red teaming | MIT | llama.cpp provider | **acquired by OpenAI on 9 March 2026**, still MIT; 0.124.0 moved many SDKs to optional install |
 
 The courses already have their own evaluation tooling — [course 2, part 14](../course_agentic_apps/14-EVALUATION.md) and
-[local-llm-quality-bench](https://github.com/michal-koniu/local-llm-quality-bench).
+[local-llm-quality-bench](https://github.com/michalkonik/local-llm-quality-bench).
 
 ---
 
@@ -220,7 +219,7 @@ in [01-PROFILES.md](01-PROFILES.md#seven-pitfalls-common-to-all)).
 | English TTS | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | Apache-2.0 | ❌ | small and good — EN only |
 | ⚠️ to avoid for U2 | XTTS-v2, F5-TTS, Higgs Audio v3, Fish Audio S2 | non-commercial weights | — | the license blocks commercial use |
 
-**Speech-to-speech in Polish locally on AMD — in October 2026 I did not find a working model.** Moshi is EN and CUDA,
+**Native Polish speech-to-speech locally (especially on AMD ROCm) had no working open model as of October 2026.** Moshi is EN and CUDA,
 Qwen3-Omni does not speak Polish, Unmute is EN/FR and CUDA. Only the STT → LLM → TTS cascade works
 (details and latencies: [03-ARCHITECTURE.md](03-ARCHITECTURE.md#u4--voice-conversation-in-polish)).
 
@@ -231,7 +230,7 @@ Qwen3-Omni does not speak Polish, Unmute is EN/FR and CUDA. Only the STT → LLM
 | Need | Choice | License | Notes |
 |---|---|---|---|
 | Can the main executor see? | **DeepSeek-V4-Flash is text-only.** To test: [DeepSeek-V4-Flash-Vision-Exp](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-Vision-Exp) — the same size + ~0.93 GB mmproj | MIT | experimental, untested on ROCm; requires llama.cpp ≥ b10766; images + tool calls at the same time unverified — keep the text GGUF as a fallback |
-| A separate vision executor (screenshots, photos, charts) | [Qwen3.6-35B-A3B](https://huggingface.co/Qwen/Qwen3.6-35B-A3B) (Q4 ~23 GB, 3B active) or [Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) (Q4 ~18.5 GB) | Apache-2.0 | fits on a single R9700; replaces Qwen2.5-VL-7B from [course 1, part 5](../course_local_models/05-MULTIMODALITY.md); needs a free card |
+| A separate vision executor (screenshots, photos, charts) | [Qwen3.6-35B-A3B](https://huggingface.co/Qwen/Qwen3.6-35B-A3B) (Q4 ~23 GB, 3B active) or [Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) (Q4 ~18.5 GB) | Apache-2.0 | fits on a single 24–32 GB GPU (or 32 GB Apple Silicon); upgrades Qwen2.5-VL-7B from [course 1, part 5](../course_local_models/05-MULTIMODALITY.md) |
 | GUI agent (computer use) | [Holo4-35B-A3B](https://huggingface.co/Hcompany/Holo4-35B-A3B) | Apache-2.0 | ⚠️ avoid Holo4-27B (CC-BY-NC) |
 | Documents and OCR | [Docling](https://github.com/docling-project/docling) + [PaddleOCR-VL-1.5](https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.5) | MIT / Apache-2.0 | official llama.cpp support, little VRAM; Docling has an MCP server |
 | Image generation and editing | [ComfyUI](https://github.com/comfyanonymous/ComfyUI) on PyTorch ROCm wheels + [Qwen-Image-Edit-2511](https://huggingface.co/Qwen/Qwen-Image-Edit-2511), [Z-Image-Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo), [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) | ComfyUI GPL-3.0; models Apache-2.0 | lighter: [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) `sd-server` behind llama-swap; ⚠️ avoid FLUX dev, Qwen-Image-2.1 (non-commercial) and Hunyuan models (the license excludes the EU) |

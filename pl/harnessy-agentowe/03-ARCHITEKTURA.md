@@ -1,16 +1,17 @@
 # Architektura: Opus planuje, lokalni agenci wykonują
 
 **Stan na 11 października 2026.** Jak złożyć harnessy z [01-PROFILE.md](01-PROFILE.md) i klocki
-z [02-KLOCKI.md](02-KLOCKI.md) w aplikacje na moim sprzęcie: 4× AMD Radeon AI PRO R9700, llama-swap,
-DeepSeek-V4-Flash jako lokalny wykonawca, Claude Opus 5.5 jako planista. Liczby sprzętowe są zmierzone
-(źródła niżej), ceny chmury sprawdzone na stronie cennika 11.10.2026. Wszystko inne to projekt — **niezmierzony**,
-dopóki go nie zbudujesz i nie zmierzysz.
+z [02-KLOCKI.md](02-KLOCKI.md) w lokalne lub hybrydowe aplikacje. Jako konkretny punkt odniesienia dla pojemności
+poniższe liczby pochodzą z wielokartowej stacji roboczej (128 GB VRAM z `llama-swap` + DeepSeek-V4-Flash jako lokalnym wykonawcą
+oraz Claude Opus 5.5 jako opcjonalnym planistą w chmurze), wraz z uwagami o skalowaniu w dół do pojedynczej karty 16–32 GB lub komputera Apple Silicon.
+Liczby referencyjne pochodzą z opublikowanych benchmarków (linki niżej), a ceny chmury ze stron cenników na 11.10.2026.
+Wszystko inne to wzorzec projektowy — **niezmierzony**, dopóki nie zmierzysz go na własnych zadaniach.
 
 ---
 
 ## Spis treści
 
-1. [Zasoby: co naprawdę masz](#1-zasoby-co-naprawdę-masz)
+1. [Sprzęt referencyjny i limity pojemności](#1-sprzęt-referencyjny-i-limity-pojemności)
 2. [Wzorzec: planista i wykonawcy](#2-wzorzec-planista-i-wykonawcy)
 3. [Co jest udowodnione, a co nie](#3-co-jest-udowodnione-a-co-nie)
 4. [Pięć zastosowań — konkretne układy](#4-pięć-zastosowań--konkretne-układy)
@@ -19,12 +20,15 @@ dopóki go nie zbudujesz i nie zmierzysz.
 
 ---
 
-## 1. Zasoby: co naprawdę masz
+## 1. Sprzęt referencyjny i limity pojemności
+
+Referencyjna stacja wielokartowa (4× 32 GB GPU = 128 GB VRAM łącznie). *(Na pojedynczym GPU 16–32 GB albo komputerze Apple Silicon 32 GB
+zastosuj dokładnie tę samą architekturę z 1–2 równoległymi slotami i kompaktowym modelem wykonawczym, np. `gpt-oss-20b` lub Qwen 14B–32B Q4.)*
 
 | | DeepSeek-V4-Flash-0731 (UD-IQ3_XXS) | gpt-oss-20b |
 |---|---|---|
 | Architektura | MoE, 284B parametrów, 13B aktywnych, kontekst do 1M | MoE, MXFP4 |
-| Rozmiar wag | 104,2 GB na 4 kartach | ~13 GB |
+| Rozmiar wag | 104,2 GB (referencyjna stacja 4× 32 GB) | ~13 GB (mieści się na jednej karcie 16–24 GB) |
 | Sloty w llama-swap | `--parallel 4`, kontekst 512k = **4 × 131k** | — |
 | Generowanie, 1 agent | **22,6 tok/s** | 141 tok/s |
 | Generowanie, 4 agentów naraz | **13,6 tok/s na agenta** (54,3 łącznie) | 81 tok/s na agenta (325 łącznie) |
@@ -32,9 +36,9 @@ dopóki go nie zbudujesz i nie zmierzysz.
 | Optimum | **3 agentów naraz**: każdy zachowuje 75% prędkości solo, maszyna robi 2,2× więcej pracy | — |
 | Jakość — trudny zestaw zadań (PL / EN) | **92 / 93** (agenci 97, research 94, długie dokumenty 86 / 88) | 47 / 52 |
 
-Źródła: [PARALLEL.md](https://github.com/michal-koniu/local-llm-bench-results/blob/main/PARALLEL.md) i
-[RESULTS.md](https://github.com/michal-koniu/local-llm-bench-results/blob/main/RESULTS.md)
-w repozytorium wyników; model: [karta DeepSeek-V4-Flash](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash).
+Źródła: [PARALLEL.md](https://github.com/michalkonik/local-llm-bench-results/blob/main/PARALLEL.md) i
+[RESULTS.md](https://github.com/michalkonik/local-llm-bench-results/blob/main/RESULTS.md)
+w referencyjnym repozytorium wyników; model: [karta DeepSeek-V4-Flash](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash).
 
 Trzy wnioski, które sterują całą architekturą:
 
@@ -53,9 +57,9 @@ Trzy wnioski, które sterują całą architekturą:
    z kolejką — w bramce (Bifrost), we frameworku (`ConcurrencyLimiter` w Pydantic AI) albo w kolejce zadań
    (DBOS, Prefect).
 
-Masz też w llama-swap wariant `gpt-oss-20b-cpu`, który działa bez kart. Grupa llama-swap, w której modele nie wymieniają
-się nawzajem, pozwala trzymać DeepSeeka na GPU i małe modele na CPU jednocześnie — to wejście dla szybkich, prostych
-tur (np. głosu). Prędkości generowania wariantu CPU nie mierzyłem.
+Obok modeli na GPU można uruchomić w `llama-swap` wariant na CPU (np. `gpt-oss-20b-cpu`). Grupa `llama-swap`, w której modele nie wymieniają
+się nawzajem, pozwala trzymać duży model na GPU i lekki model na CPU jednocześnie — to dobry punkt wejścia dla szybkich, prostych
+tur (np. głosu). Prędkość generowania wariantu CPU zależy od sprzętu i warto zmierzyć ją lokalnie.
 
 ---
 
@@ -211,8 +215,8 @@ Kurs: [część 11 kursu 2](../kurs_aplikacje_agentowe/11-HARMONOGRAM-PROAKTYWNO
 
 ### U4 — rozmowa głosowa po polsku
 
-Lokalnej mowy-do-mowy po polsku na AMD nie znalazłem (październik 2026) — zostaje kaskada STT → LLM → TTS.
-Ponieważ VRAM zajmuje DeepSeek, szybkie elementy głosu idą na CPU:
+Na październik 2026 brakuje działającego otwartego modelu lokalnej mowy-do-mowy po polsku na AMD ROCm — praktyczną drogą jest kaskada STT → LLM → TTS.
+Gdy główny LLM wypełnia VRAM, lekkie komponenty głosu warto uruchomić na CPU:
 
 ```text
 mikrofon → Pipecat + Smart Turn (CPU, rozpoznaje koniec wypowiedzi po polsku)
@@ -224,7 +228,7 @@ mikrofon → Pipecat + Smart Turn (CPU, rozpoznaje koniec wypowiedzi po polsku)
 ```
 
 Dlaczego nie DeepSeek bezpośrednio jako „głos": około 20 tokenów do pierwszego zdania przy 13,6–22,6 tok/s to
-0,9–1,5 s samego generowania, plus przetwarzanie promptu. Całkowitego opóźnienia tego układu **nie mierzyłem**.
+0,9–1,5 s samego generowania, plus przetwarzanie promptu (całkowite opóźnienie warto zmierzyć na własnym sprzęcie).
 
 Najprostszy start bez budowania: **Hermes Agent** — notatki głosowe na Telegramie, lokalny faster-whisper z językiem
 `pl`, odpowiedzi głosem. Asynchronicznie, ale działa od pierwszego dnia. Uwaga: syntezę mowy robi domyślnie chmurowy
@@ -259,7 +263,7 @@ Ceny API Anthropic (USD za milion tokenów, 11.10.2026, [cennik](https://platfor
 
 Batch API: −50% na wejściu i wyjściu (zadania, które mogą poczekać).
 
-**Sufit Twojej maszyny — tylko wyjście:** 54,3 tok/s × 86 400 s ≈ **4,7 mln tokenów wyjścia na dobę** — przy czterech
+**Sufit stacji referencyjnej — tylko wyjście:** 54,3 tok/s × 86 400 s ≈ **4,7 mln tokenów wyjścia na dobę** — przy czterech
 slotach zajętych bez przerwy przez 24 godziny. Ta sama liczba tokenów wyjścia kosztowałaby w chmurze:
 
 | Model | Koszt 4,7 mln tokenów wyjścia |
@@ -268,14 +272,14 @@ slotach zajętych bez przerwy przez 24 godziny. Ta sama liczba tokenów wyjścia
 | Sonnet 5.5 | ok. 47 USD |
 | Opus 5.5 | ok. 94 USD |
 
-Prąd policz sam: zmierz pobór z gniazdka przy pełnym obciążeniu i pomnóż przez stawkę. Karty masz ograniczone do 250 W;
-przy założeniu 1,2 kW dla całej maszyny i 1 zł za kWh wychodzi około 29 zł na dobę ciągłej pracy (założenie, nie pomiar).
+Prąd policz na własnym sprzęcie: zmierz pobór z gniazdka pod obciążeniem i pomnóż przez taryfę. Na 4-kartowej stacji z limitem 250 W na kartę,
+przy założeniu ok. 1,2 kW dla całego zestawu i 1 zł/kWh, doba pełnej pracy to ~29 zł (szacunek poglądowy, nie uniwersalna stała).
 
-**Ale agent to głównie wejście, nie wyjście.** Realistyczna tura wykonawcy (założenia, nie pomiar): kontekst 30 tys.
-tokenów, z czego 28 tys. z cache, 2 tys. nowego wejścia i 500 tokenów wyjścia. Na tej maszynie 4 agentów robi taką turę
+**Ale agent to głównie wejście, nie wyjście.** Realistyczna tura wykonawcy (obliczenie poglądowe): kontekst 30 tys.
+tokenów, z czego 28 tys. z cache, 2 tys. nowego wejścia i 500 tokenów wyjścia. Na 4-slotowej stacji referencyjnej 4 agentów robi taką turę
 w około 42 s (8 tys. nowych tokenów czytanych łącznie z prędkością ~1 700 tok/s to ~5 s, potem 500 tokenów przy
 13,6 tok/s to ~37 s), czyli około 8 300 tur na dobę przy pełnym obciążeniu. Te same tury w chmurze
-(pomijam niewielki koszt zapisu do cache):
+(z pominięciem niewielkiego kosztu zapisu do cache):
 
 | Model i kontekst | Koszt jednej tury | 8 300 tur na dobę |
 |---|---|---|
@@ -284,15 +288,15 @@ w około 42 s (8 tys. nowych tokenów czytanych łącznie z prędkością ~1 700
 | Sonnet 5.5, kontekst 30 tys. | ~0,012 USD | ~98 USD |
 | Opus 5.5, kontekst 30 tys. | ~0,024 USD | ~196 USD |
 
-Prąd przy pełnym obciążeniu z przykładu wyżej to ~29 zł na dobę, czyli około 7 USD przy założonym kursie 4 zł za dolara.
+Prąd przy pełnym obciążeniu z przykładu wyżej to ~29 zł na dobę, czyli około 7 USD przy kursie 4 zł/USD.
 
-**Wniosek:** przy krótkich kontekstach Haiku 5.5 kosztuje **mniej więcej tyle co prąd** tej maszyny przy pełnym
-obciążeniu (~6 wobec ~7 USD na dobę) — a gdy maszyna stoi bezczynnie, chmura nie kosztuje nic, prąd tak. Przy
-kontekstach powyżej 100 tys. tokenów albo w porównaniu z Sonnetem i Opusem lokalny DeepSeek jest **około 10 do 30 razy
-tańszy** — o ile jego jakość wystarcza. Pewne zalety lokalne, niezależne od cen: prywatność
-(dane nie wychodzą z domu), brak limitów i kolejek, praca offline i nielimitowane eksperymenty na sprzęcie, który
-już masz. Czy Haiku 5.5 dorównuje DeepSeekowi jakością na Twoich zadaniach — **nie wiadomo**: nie był mierzony na
-trudnym zestawie z [local-llm-quality-bench](https://github.com/michal-koniu/local-llm-quality-bench).
+**Wniosek:** przy krótkich kontekstach Haiku 5.5 kosztuje **mniej więcej tyle co prąd** mocnej wielokartowej stacji roboczej przy pełnym
+obciążeniu (~6 wobec ~7 USD na dobę) — a gdy maszyna stoi bezczynnie, chmura nie kosztuje nic. Przy
+kontekstach powyżej 100 tys. tokenów albo w porównaniu z Sonnetem i Opusem lokalny model MoE jest **około 10 do 30 razy
+tańszy** — o ile jego jakość wystarcza. Wyraźne zalety lokalne, niezależne od cen tokenów: prywatność
+(dane zostają lokalnie), brak limitów i kolejek, praca offline oraz nielimitowane eksperymenty na sprzęcie, który
+już posiadasz. Czy Haiku 5.5 dorównuje DeepSeekowi jakością na Twoich zadaniach — warto zmierzyć bezpośrednio, np. na
+trudnym zestawie z [local-llm-quality-bench](https://github.com/michalkonik/local-llm-quality-bench).
 To dobry następny pomiar.
 
 **W hybrydzie koszt robi planista.** Przykład (założenia, nie pomiar): 30 wywołań Opusa dziennie, każde 20 tys. tokenów

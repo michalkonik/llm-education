@@ -1,12 +1,13 @@
 # AI Assistants — the Top 15 and What to Learn from Them
 
 **As of 11 October 2026.** A review of the best existing AI assistants — open and closed — chosen by market traction
-and strength of idea. Purpose: to learn the technical and market lessons before I build my own assistant — for myself
-and for Polish professionals who cannot send client data to the USA (a local machine on the desk keeps all the data).
+and strength of idea. Purpose: to extract technical and market lessons before building a local assistant — whether for
+personal use or for European and Polish professionals who cannot send client data to the USA (a local machine on the
+desk keeps all the data).
 
 > ⚠️ **This review goes stale within weeks.** Numbers (users, revenue, valuations) carry a date and a source; figures
-> published by the companies themselves I mark *(company data)*. GitHub stars from the GitHub API on 11 October 2026.
-> **I tested nothing here on my own machine** — this is a review of documentation, announcements and analyses. The
+> published by the companies themselves are marked *(company data)*. GitHub stars are from the GitHub API on 11 October 2026.
+> **Nothing here was tested hands-on** — this is a review of documentation, announcements and analyses. The
 > legal parts are educational material, **not legal advice**.
 
 ---
@@ -17,7 +18,7 @@ and for Polish professionals who cannot send client data to the USA (a local mac
 - [The fifteen](#the-fifteen)
 - [The 10 most important lessons](#the-10-most-important-lessons)
 - [What this means for a local assistant for Polish professionals](#what-this-means-for-a-local-assistant-for-polish-professionals)
-- [How I chose](#how-i-chose)
+- [Selection methodology](#selection-methodology)
 - [Files in this directory](#files-in-this-directory)
 - [Related parts of the repository](#related-parts-of-the-repository)
 
@@ -38,7 +39,7 @@ Market details, numbers, acquisitions and failures: [02-MARKET.md](02-MARKET.md)
 
 ## The fifteen
 
-Score 0–100 using the weights from the section [How I chose](#how-i-chose). Full profiles (9 areas each):
+Score 0–100 using the weights from the section [Selection methodology](#selection-methodology). Full profiles (9 areas each):
 [01-PROFILES.md](01-PROFILES.md).
 
 <!-- main-table -->
@@ -99,14 +100,14 @@ Who did not make the fifteen but is worth knowing: [01-PROFILES.md](01-PROFILES.
 - **Citations and verification as a core feature** — the Kodeks Etyki Adwokackiej (Code of Bar Ethics) § 23e (adopted by the NRA (Naczelna Rada Adwokacka, National Bar Council) on 12–13 June 2026; date of entry into force not established) requires personal verification of AI outputs. Legal details and competitors' prices: [04-POLAND-AND-SOVEREIGNTY.md](04-POLAND-AND-SOVEREIGNTY.md).
 - **Price anchors in Poland**: Beck-Noxtua PLN 590 net/month per user, Noa Notes PLN 199/month + VAT — a local
   assistant with one-off hardware has to compare with this.
-- **My rig** (4 slots of DeepSeek-V4-Flash, text only) is good for a prototype; for a client, a smaller, quiet
+- **Prototyping vs. client hardware**: a multi-GPU workstation (for example, 4 concurrent slots of DeepSeek-V4-Flash, text only) is good for a prototype; for a client office, a smaller, quiet
   machine for the desk is what counts ([hardware and prices](04-POLAND-AND-SOVEREIGNTY.md)).
 
 ---
 
-## How I chose
+## Selection methodology
 
-I reviewed about 60 candidates in five research areas (everyday, executors, always-on, professionals in law and
+About 60 candidates were reviewed across five research areas (everyday, executors, always-on, professionals in law and
 finance, professionals in medicine, code and other professions) plus the Polish and European market. Each received
 scores of 1–5:
 
@@ -114,7 +115,7 @@ scores of 1–5:
 |---|---|---|
 | T — traction | 35% | users, revenue, adoption, funding |
 | I — idea | 25% | how different it is from competitors and whether the idea held up |
-| L — learning value | 25% | how much I can carry over to a local assistant for Polish professionals |
+| L — learning value | 25% | how much can be carried over to a local assistant for Polish professionals |
 | A — architecture transparency | 15% | how much is known about how it is built (code, documentation, publications) |
 
 Score = 20 × (0.35·T + 0.25·I + 0.25·L + 0.15·A). Constraints: each of the four types at least twice, current products only,

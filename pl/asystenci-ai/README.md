@@ -1,13 +1,13 @@
 # Asystenci AI — 15 najlepszych i czego się od nich nauczyć
 
 **Stan na 11 października 2026.** Przegląd najlepszych istniejących asystentów AI — otwartych i zamkniętych — wybranych
-po trakcji rynkowej i sile pomysłu. Cel: nauczyć się technicznych i rynkowych lekcji, zanim zbuduję własnego
-asystenta — dla siebie i dla polskich profesjonalistów, którzy nie mogą wysyłać danych klientów do USA (lokalna maszyna
-na biurku trzyma wszystkie dane).
+po trakcji rynkowej i sile pomysłu. Cel: wyciągnięcie technicznych i rynkowych lekcji przed budową własnego lokalnego
+asystenta — zarówno do użytku osobistego, jak i dla polskich oraz europejskich profesjonalistów, którzy nie mogą wysyłać
+danych klientów do USA (lokalna maszyna na biurku trzyma wszystkie dane).
 
 > ⚠️ **Ten przegląd starzeje się w tygodniach.** Liczby (użytkownicy, przychody, wyceny) mają datę i źródło; dane
-> podawane przez same firmy oznaczam *(dane firmy)*. Gwiazdki z API GitHuba z 11.10.2026. **Niczego tu nie testowałem
-> na swojej maszynie** — to przegląd dokumentacji, ogłoszeń i analiz. Części prawne to materiał edukacyjny, **nie porada
+> podawane przez same firmy oznaczono jako *(dane firmy)*. Gwiazdki pochodzą z API GitHuba z 11.10.2026. **Żadnego z tych
+> narzędzi nie testowano tu na żywo** — to przegląd dokumentacji, ogłoszeń i analiz. Części prawne to materiał edukacyjny, **nie porada
 > prawna**.
 
 ---
@@ -18,7 +18,7 @@ na biurku trzyma wszystkie dane).
 - [Piętnastka](#piętnastka)
 - [10 najważniejszych lekcji](#10-najważniejszych-lekcji)
 - [Co to znaczy dla lokalnego asystenta dla polskich profesjonalistów](#co-to-znaczy-dla-lokalnego-asystenta-dla-polskich-profesjonalistów)
-- [Jak wybierałem](#jak-wybierałem)
+- [Metodologia wyboru](#metodologia-wyboru)
 - [Pliki w tym katalogu](#pliki-w-tym-katalogu)
 - [Powiązane części repozytorium](#powiązane-części-repozytorium)
 
@@ -39,7 +39,7 @@ Szczegóły rynku, liczby, przejęcia i porażki: [02-RYNEK.md](02-RYNEK.md).
 
 ## Piętnastka
 
-Wynik 0–100 według wag z sekcji [Jak wybierałem](#jak-wybierałem). Pełne profile (9 obszarów każdy):
+Wynik 0–100 według wag z sekcji [Metodologia wyboru](#metodologia-wyboru). Pełne profile (9 obszarów każdy):
 [01-PROFILE.md](01-PROFILE.md).
 
 <!-- main-table -->
@@ -100,21 +100,21 @@ Kto nie zmieścił się w piętnastce, a warto go znać: [01-PROFILE.md](01-PROF
 - **Cytaty i weryfikacja jako funkcja główna** — Kodeks Etyki Adwokackiej § 23e (przyjęty przez NRA 12–13.06.2026; data wejścia w życie nieustalona) wymaga osobistej weryfikacji wyników AI. Szczegóły prawne i ceny konkurencji: [04-POLSKA-I-SUWERENNOSC.md](04-POLSKA-I-SUWERENNOSC.md).
 - **Kotwice cenowe w Polsce**: Beck-Noxtua 590 zł netto/mies. za użytkownika, Noa Notes 199 zł/mies. + VAT — lokalny
   asystent z jednorazowym sprzętem musi się z tym porównać.
-- **Mój rig** (4 sloty DeepSeek-V4-Flash, tylko tekst) nadaje się na prototyp; dla klienta liczy się mniejsza, cicha
+- **Prototyp a sprzęt dla klienta**: wielokartowa stacja robocza (np. 4 równoległe sloty DeepSeek-V4-Flash, tylko tekst) nadaje się na prototyp; dla biura klienta liczy się mniejsza, cicha
   maszyna na biurko ([sprzęt i ceny](04-POLSKA-I-SUWERENNOSC.md)).
 
 ---
 
-## Jak wybierałem
+## Metodologia wyboru
 
-Przejrzałem około 60 kandydatów w pięciu obszarach badań (codzienni, wykonawcy, żyjący, profesjonalni w prawie i
+Przejrzano około 60 kandydatów w pięciu obszarach badań (codzienni, wykonawcy, żyjący, profesjonalni w prawie i
 finansach, profesjonalni w medycynie, kodzie i innych zawodach) plus rynek polski i europejski. Każdy dostał oceny 1–5:
 
 | Kryterium | Waga | Co mierzy |
 |---|---|---|
 | T — trakcja | 35% | użytkownicy, przychody, adopcja, finansowanie |
 | I — pomysł | 25% | jak bardzo różni się od konkurencji i czy pomysł się obronił |
-| L — wartość do nauki | 25% | ile mogę przenieść do lokalnego asystenta dla polskich profesjonalistów |
+| L — wartość do nauki | 25% | ile można przenieść do lokalnego asystenta dla polskich profesjonalistów |
 | A — przejrzystość architektury | 15% | ile wiadomo, jak to jest zbudowane (kod, dokumentacja, publikacje) |
 
 Wynik = 20 × (0,35·T + 0,25·I + 0,25·L + 0,15·A). Ograniczenia: każdy z czterech rodzajów co najmniej dwa razy, obecne

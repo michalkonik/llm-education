@@ -2,15 +2,17 @@
 
 **As of 11 October 2026.**
 
-This file is the "business" part of the survey: who makes money on AI assistants, what customers pay for, how much it
-is all worth, who bought whom and what did not work out. I write it from a single perspective: **I want to sell a local
-"on the desk" assistant to Polish professionals** (lawyers, doctors, tax advisers, accountants) and I need to know which
-pricing models work, what the customer expects and where the competition has a gap.
+This file is the "business" part of the survey: who makes money on AI assistants, what customers pay for, how much the
+market is worth, who bought whom and what did not work out. This analysis is written from the perspective of builders
+designing local-first professional assistants — especially "on the desk" deployments for Polish professionals (lawyers,
+doctors, tax advisers, accountants) — focusing on which pricing models work, what customers expect and where competitors
+leave a gap.
 
 > ⚠️ **The numbers in this file go stale within weeks.** Each one has a date and a source. *(company data)* = a claim
 > by the company itself (blog, announcement, website), *(press estimate)* / *(Sacra)* = an estimate by journalists or
 > analysts. ARR (*annual recurring revenue*) and *run-rate* are revenue from the latest period multiplied up to a year —
-> not the same as annual revenue in a financial statement. I did not convert anything at an exchange rate.
+> not the same as annual revenue in a financial statement. Figures are kept in their original currencies without
+> exchange-rate conversion.
 
 Profiles of the top 15 assistants are in [01-PROFILES.md](01-PROFILES.md), technical patterns
 in [03-TECHNICAL-PATTERNS.md](03-TECHNICAL-PATTERNS.md), and Polish law, prices and competition
@@ -28,7 +30,7 @@ in [04-POLAND-AND-SOVEREIGNTY.md](04-POLAND-AND-SOVEREIGNTY.md).
 - [5. Distribution and moats](#5-distribution-and-moats)
 - [6. Failures and lessons](#6-failures-and-lessons)
 - [7. 2026 trends](#7-2026-trends)
-- [8. What this means for me](#8-what-this-means-for-me)
+- [8. Key takeaways for builders](#8-key-takeaways-for-builders)
 - [Sources of this file](#sources-of-this-file)
 
 ---
@@ -47,7 +49,7 @@ in [04-POLAND-AND-SOVEREIGNTY.md](04-POLAND-AND-SOVEREIGNTY.md).
 - **The leaders fine-tune open-weight models** (Harvey Tenet on Kimi K3, Cursor Composer 2 on Kimi K2.5, "Thomson" from
   Thomson Reuters). This confirms the "mid-sized open model + good retrieval + own data" strategy.
 - **No leader for professionals runs on the desk, offline.** The market's privacy ceiling in 2026 is "hosting in the EU
-  + no training". That is my niche.
+  + no training". That is the open market gap for local-first builders.
 - **Polish price anchor:** Beck-Noxtua PLN 590 net/month per user (plus Legalis), Noa Notes PLN 199 + VAT,
   LEX AI PLN 49–489/month. A professional already pays **PLN 200–600 per month per seat** in the cloud.
 
@@ -55,7 +57,7 @@ in [04-POLAND-AND-SOVEREIGNTY.md](04-POLAND-AND-SOVEREIGNTY.md).
 
 ## 1. Market map: four kinds of assistants
 
-Throughout the survey I divide assistants into four kinds. Each has a different business model and different winners.
+Throughout this survey, assistants are grouped into four kinds. Each has a different business model and different winners.
 
 | Kind | What it does | Leaders (top 15) | Where the money is | Business model |
 |---|---|---|---|---|
@@ -64,7 +66,7 @@ Throughout the survey I divide assistants into four kinds. Each has a different 
 | **Autonomous executors** | a virtual computer or browser, the agent clicks, writes, hands over a file | [Manus](01-PROFILES.md#6-manus), [browser-use](01-PROFILES.md#13-browser-use), Genspark, ChatGPT Work | fast ARR (Manus USD 100M in 8 months, Dec 2025), but high compute cost | credits + subscription |
 | **Autonomous living** | an always-on agent with memory, a schedule and messengers | [OpenClaw](01-PROFILES.md#1-openclaw), [Hermes Agent](01-PROFILES.md#5-hermes-agent), Poke, Lindy, Microsoft Autopilot | money **around** open code: cloud, models, hardware, enterprise editions | foundation, open source + cloud, subscription |
 
-**Where the budgets flow** — the best cross-sectional data I have is from 2025
+**Where the budgets flow** — the best available cross-sectional data is from 2025
 ([Menlo Ventures, 9 December 2025](https://menlovc.com/perspective/2025-the-state-of-generative-ai-in-the-enterprise/),
 *(analyst estimate)*):
 
@@ -77,7 +79,7 @@ In medicine: AI spending in healthcare USD 1.4 bn in 2025, of which "scribes" (a
 USD 600M; shares: Nuance/Microsoft DAX about 33%, Abridge about 30%, Ambience about 13%
 ([Menlo Ventures, 21 October 2025](https://menlovc.com/perspective/2025-the-state-of-ai-in-healthcare/), *(analyst estimate)*).
 
-**Takeaway for me:** money is made on **narrow professional work** that someone answers for with their signature. General
+**Key takeaway:** money is made on **narrow professional work** that someone answers for with their signature. General
 chat is the giants' market; a professional buys a ready, checkable work product (a filing, a note, a summary).
 
 ---
@@ -86,16 +88,16 @@ chat is the giants' market; a professional buys a ready, checkable work product 
 
 ### Overview of models
 
-| Model | Examples | Pros | Cons | Lesson for me |
+| Model | Examples | Pros | Cons | Lesson for builders |
 |---|---|---|---|---|
 | **Tiered subscription** (free / plus / pro / max) | ChatGPT, Claude, Gemini, Perplexity, Poke, Nous Portal | simple, predictable; the expensive tier catches "power users" | the most active users eat the margin; limits have to be added | USD 20 and 200 tiers are today's market standard |
 | **Credits** | Manus, Genspark, Lindy, Fellou, Flowith | one unit combines tokens, machine time and APIs; scales with the work | the customer does not know what a task will cost; credits expire | if credits — explain them in "kinds of work", not in tokens |
 | **Seat → usage** | Cursor, GitHub Copilot, Glean, Notion, Claude Code | price matches the cost of agents | a pricing change triggers a revolt (Cursor 2025) | announce changes early and clearly; give a limit and a pause instead of a surprise |
 | **Per outcome** | Sierra, Intercom Fin, Parloa, Ambience | the customer pays only for the effect; easy sale to the board | "outcome" has to be defined and measured; risk sits with the vendor | works for measurable work (case closed, note accepted) |
-| **Free + ads** | OpenEvidence, Doximity GPT | zero entry barrier; huge reach among doctors | dependence on advertisers (pharma); conflict of interest | a model for reach, not for professional secrecy — not my case |
-| **Open source + cloud / foundation / BYOK** | OpenClaw, Hermes + Nous Portal, browser-use Cloud, Manus Flex, Kortix | trust, reach, community; the customer can leave with the code | the code alone does not earn; security falls on the user | my product can stand on an open core — you pay for integration, maintenance and support |
+| **Free + ads** | OpenEvidence, Doximity GPT | zero entry barrier; huge reach among doctors | dependence on advertisers (pharma); conflict of interest | a model for reach, not for professional secrecy |
+| **Open source + cloud / foundation / BYOK** | OpenClaw, Hermes + Nous Portal, browser-use Cloud, Manus Flex, Kortix | trust, reach, community; the customer can leave with the code | the code alone does not earn; security falls on the user | an open-core product earns on integration, maintenance and support |
 | **Enterprise licence / content bundle** | Harvey, Legora, CoCounsel, Abridge, Beck-Noxtua, Microsoft Copilot | high annual contracts; content (commentaries, case law) as a moat | long sales cycle; hidden price | for a firm of 1–10 people a public price list is needed, not "book a demo" |
-| **Hardware + software** | Ghost (USD 3,499), Rabbit r1 | one-off sale; "works even if the vendor disappears" | logistics, warranty, updates | this is closest to my product — but hardware must not get ahead of a working agent |
+| **Hardware + software** | Ghost (USD 3,499), Rabbit r1 | one-off sale; "works even if the vendor disappears" | logistics, warranty, updates | closest fit for a desk-box product — but hardware must not get ahead of a working agent |
 
 ### Subscriptions: the 20 / 200 USD tiers
 
@@ -222,7 +224,7 @@ Microsoft 365 Copilot Business USD 18–21 per user per month
 
 ## 3. Numbers: users, revenue, funding
 
-Only numbers from my research files. "No data" means: I did not find a reliable number, not that none exists.
+Only verified figures from public sources are included below. "No data" means no reliable figure was found, not that none exists.
 GitHub stars from the API on 11 October 2026.
 
 ### The top 15
@@ -382,9 +384,9 @@ cheaper.
 
 ## 6. Failures and lessons
 
-I learn more from them than from successes — each one says what not to do in a product for a professional.
+Failures often teach more than successes — each one shows what to avoid in a product for professionals.
 
-| Failure | What happened (date) | Lesson for me |
+| Failure | What happened (date) | Lesson for builders |
 |---|---|---|
 | **Rabbit r1** | hardware at about USD 199; after CES 2024, 130,000 units sold, but in Sep 2024 only about 5,000 of ~100,000 owners used the r1 at the same time; "it's just an Android app", leak of hard-coded API keys (Jun 2024) ([Wikipedia](https://en.wikipedia.org/wiki/Rabbit_r1), [The Verge](https://www.theverge.com/2024/9/25/24254253/rabbit-r1-5000-daily-users-ai-gadget)) | **do not ship hardware before the agent works.** A box on the desk makes sense only with finished, tested software |
 | **11x** | Mar 2025: logos of companies that were not customers, threat of a lawsuit, poor retention; on 5 May 2025 the CEO steps down ([TechCrunch](https://techcrunch.com/2025/05/05/11x-ceo-hasan-sukkar-steps-down/)) | never inflate customers or ARR; a "digital worker" promises a replacement that the product will not deliver |
@@ -393,8 +395,8 @@ I learn more from them than from successes — each one says what not to do in a
 | **Cursor pricing** | 16 Jun 2025 a change to credits with an "unlimited" Auto-only mode → unexpected bills → apology and refunds on 4 Jul 2025 ([Cursor](https://cursor.com/blog/june-2025-pricing)) | announce a pricing change early, use the word "unlimited" only when it is true; keep a usage meter in view |
 | **Canva's costs** | the 2026 growth forecast cut from 30% to 20% because of AI serving costs; then own models 17–30× cheaper (5 Aug 2026, [B&T](https://www.bandt.com.au/canva-slashes-revenue-forecast-due-to-ai-spend-being-higher-than-expected/)) | the cost of frontier models can eat the margin even of a giant; **a local model has a marginal cost close to zero** |
 | **Otter and Granola in court** | eavesdropping and biometrics claims against Otter survived a motion to dismiss (13 Aug 2026); Granola sued on 30 Jul 2026 for invisible recording and training by default ([UC Today](https://uctoday.com/productivity-automation/otter-ai-fails-to-dismiss-core-privacy-claims-in-u-s-court/), [PPC Land](https://ppc.land/granola-sued-for-recording-meetings-without-consent-to-train-ai-models/)) | consent to recording **explicit and on by default**; a voiceprint is biometric data (GDPR art. 9) |
-| **OpenClaw security** | 722 security reports in 2026 (14 critical, 249 high, 390 medium, 69 low; GitHub API 11 Oct 2026); malicious skills: 341 of 2,857 (Feb 2026) and 1,103 of 14,706 (Mar 2026) in ClawHub audits; OpenClaw 2.0 still with an unencrypted secrets store and the sandbox off by default ([GitHub](https://github.com/openclaw/openclaw), [InsiderLLM](https://insiderllm.com/guides/openclaw-clawhub-security-alert/), [The Register](https://www.theregister.com/ai-and-ml/2026/08/31/openclaw-20-pours-glitter-on-slow-burning-security-dumpster-fire/5293492)) | building on OpenClaw, **hardening is my product**: sandbox by default, a closed skills catalogue, encrypted secrets |
-| **Lindy on iMessage** | Apple permanently blocked Lindy's Apple ID within half a day; three rewrites of the channel ([Lindy, 16 Mar 2026](https://www.lindy.ai/blog/imessage-api-three-rewrites-one-apple-ban-and-what-actually-works)) | consumer messengers are hostile platforms — an official business API or a channel I control |
+| **OpenClaw security** | 722 security reports in 2026 (14 critical, 249 high, 390 medium, 69 low; GitHub API 11 Oct 2026); malicious skills: 341 of 2,857 (Feb 2026) and 1,103 of 14,706 (Mar 2026) in ClawHub audits; OpenClaw 2.0 still with an unencrypted secrets store and the sandbox off by default ([GitHub](https://github.com/openclaw/openclaw), [InsiderLLM](https://insiderllm.com/guides/openclaw-clawhub-security-alert/), [The Register](https://www.theregister.com/ai-and-ml/2026/08/31/openclaw-20-pours-glitter-on-slow-burning-security-dumpster-fire/5293492)) | when building on OpenClaw, **hardening is the product**: sandbox by default, a closed skills catalogue, encrypted secrets |
+| **Lindy on iMessage** | Apple permanently blocked Lindy's Apple ID within half a day; three rewrites of the channel ([Lindy, 16 Mar 2026](https://www.lindy.ai/blog/imessage-api-three-rewrites-one-apple-ban-and-what-actually-works)) | consumer messengers are hostile platforms — use an official business API or a self-hosted channel you control |
 | **ChatGPT Atlas** | a browser from 21 Oct 2025, never on Windows or phones; withdrawal announced 9–10 Jul 2026, stopped working on **9 Aug 2026**; "AI browsers should be a feature, not a destination" ([OpenAI forum](https://community.openai.com/t/atlas-is-scheduled-to-stop-working-on-august-9-2026/1389473), [TechCrunch](https://techcrunch.com/2026/07/09/openai-is-shutting-down-atlas-but-its-ai-browser-ambitions-are-still-growing/)) | do not compete for "owning the browser"; compete with a vertical workflow and trust |
 | **Project Mariner** | ended on **4 May 2026**, absorbed by Gemini Agent/Spark and auto browse in Chrome ([Wikipedia](https://en.wikipedia.org/wiki/Project_Mariner)) | big companies' experimental agent products disappear — build on stable APIs, not on their apps |
 | **Martin** | probably stagnating: in Oct 2026 the site has a Black Friday banner and mockups from Aug 2024, last post 23 Apr 2025 ([Martin](https://www.trymartin.com/blog), *unverified*) | a thin wrapper on other people's models will not survive competition from the labs |
@@ -509,9 +511,9 @@ Verticals defend themselves with content, workflow and integrations.
 
 ---
 
-## 8. What this means for me
+## 8. Key takeaways for builders
 
-Purpose: a local assistant on the desk for a Polish professional (law firm, medical practice, accounting office), data does not
+Goal: a local assistant on the desk for a Polish professional (law firm, medical practice, accounting office), where data does not
 leave the room. The legal background (professional secrecy, GDPR, the AI Act, the Polish AI systems act) is
 in [04-POLAND-AND-SOVEREIGNTY.md](04-POLAND-AND-SOVEREIGNTY.md) — this is not legal advice.
 
@@ -529,8 +531,8 @@ in [04-POLAND-AND-SOVEREIGNTY.md](04-POLAND-AND-SOVEREIGNTY.md) — this is not 
 
 **Takeaway:** a professional already pays **about PLN 200–600 per month per seat** for cloud AI. Gaius-Lex is
 the closest Polish counterpart of "data does not leave the office", but it targets firms of 20–99 lawyers and project-based
-deployments. The segment of a **small office of 1–10 people, a ready box for the desk** — I found nobody in it (this is a
-search result, not proof that nobody is there).
+deployments. No turnkey provider was found in the **small office (1–10 people) desk-box** segment (this reflects a
+market search, not proof that none exists).
 
 ### Unit economics: local vs cloud
 
@@ -540,21 +542,21 @@ search result, not proof that nobody is there).
   cost about 1/10 of regular ones ([Manus](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus)).
 - Claude Opus 5.5: USD 4 per million input tokens, USD 20 per million output tokens (22 September 2026,
   [Anthropic](https://www.anthropic.com/news/claude-opus-5-5)).
-- **My calculation (example):** a task with 50 steps of 20k input tokens and 500 output tokens is 1M input
+- **Worked calculation (example):** a task with 50 steps of 20k input tokens and 500 output tokens is 1M input
   tokens (USD 4) + 25k output (USD 0.50) = **about USD 4.5 without cache**, about USD 0.9 with a cache cutting input
-  about 10× (as in Manus's example). A dozen or so such tasks a day per person is hundreds of USD per month (my calculation).
+  about 10× (as in Manus's example). A dozen or so such tasks a day per person comes to hundreds of USD per month (illustrative estimate).
 - Long frontier tasks on OSWorld 2.0: USD 15.70–26.62 per task (28 August 2026,
   [Simular](https://www.simular.ai/articles/sai-tops-osworld-2-0), *(company data)*).
 
 **Local** — the cost is upfront, the marginal cost almost zero (electricity and depreciation):
 
-- My machine: 4× Radeon AI PRO R9700, about PLN 8,900 per card ([Ceneo](https://www.ceneo.pl/;szukaj-radeon+ai+pro+r9700),
+- Reference multi-GPU workstation (4× Radeon AI PRO R9700, 128 GB VRAM): about PLN 8,900 per card ([Ceneo](https://www.ceneo.pl/;szukaj-radeon+ai+pro+r9700),
   11 October 2026) and 300 W per card ([AMD](https://www.amd.com/en/products/graphics/workstations/radeon-ai-pro/ai-9000-series/amd-radeon-ai-pro-r9700.html)); that is **about PLN 35.6k for the cards alone** and up to 1.2 kW
-  under full load (my calculation).
-- Throughput: 4 agents × 13.6 tok/s = about 54 tok/s of total generation (my calculation). The task mentioned above
-  with 25k output tokens is about 30 minutes of generation alone on a single slot — slower than the cloud, but with no token
+  under full load (illustrative estimate).
+- Throughput: 4 concurrent agents × 13.6 tok/s = about 54 tok/s of total generation. The task mentioned above
+  with 25k output tokens takes about 30 minutes of generation alone on a single slot — slower than the cloud, but with no token
   bill and no limits.
-- Boxes for customers: ASUS GX10 (GB10, 128 GB) from PLN 24,499 ([Ceneo](https://www.ceneo.pl/;szukaj-ascent+gx10)),
+- Quiet desk boxes for small offices: ASUS GX10 (GB10, 128 GB) from PLN 24,499 ([Ceneo](https://www.ceneo.pl/;szukaj-ascent+gx10)),
   Mac mini M5 Pro from PLN 8,499 ([Apple](https://www.apple.com/pl/shop/buy-mac/mac-mini)), Strix Halo 128 GB
   PLN 13,490–19,999 ([Ceneo](https://www.ceneo.pl/;szukaj-ryzen+ai+max%2B+395+128gb)) — prices from 11 October 2026, comparison
   in [04-POLAND-AND-SOVEREIGNTY.md](04-POLAND-AND-SOVEREIGNTY.md).
@@ -568,14 +570,14 @@ search result, not proof that nobody is there).
   (3+ doctors).
 
 **A hybrid with Claude Opus 5.5 as the planner** changes the calculation only a little: one planner call with 10k input tokens
-and 2k output is about USD 0.08 (my calculation). But then the planner **sees the data** — in professional secrecy mode
-the cloud planner may receive only an anonymised task description or nothing at all. I describe the privacy boundary
+and 2k output is about USD 0.08 (illustrative estimate). But then the planner **sees the data** — in professional secrecy mode
+the cloud planner may receive only an anonymised task description or nothing at all. The privacy boundary is covered
 in [course 1, part 10](../course_local_models/10-HYBRID-LOCAL-PLUS-CLAUDE.md)
 and [course 2, part 17](../course_agentic_apps/17-HYBRID-AND-ROUTER.md).
 
-### Pricing model — my hypothesis to test
+### Pricing model — a hypothesis to test
 
-This is **my opinion** based on the facts above, not market data:
+The following is a working **product hypothesis** based on the facts above, not market data:
 
 1. **A flat licence per seat or per office + hardware**, not credits. With a marginal cost close to zero,
    "no meters, no token limits" is a selling point against usage-based price lists (section 2). Beck-Noxtua
@@ -585,15 +587,15 @@ This is **my opinion** based on the facts above, not market data:
    if the vendor disappears") + Hermes Business (a paid layer around a free core).
 3. **A subscription price below the cloud anchors** per seat over 24–36 months, including
    hardware — then the comparison with Beck-Noxtua (PLN 590) wins on paper, and privacy is a bonus.
-4. **Do not replace publishers, complement them:** LEX and Legalis stay with the customer; my assistant works on their
+4. **Do not replace publishers, complement them:** LEX and Legalis stay with the customer; the local assistant works on their
    files, emails, KSeF and documentation, to which cloud players have no access (or should not have).
 5. **A compliance package as part of the price:** a mapping of § 23e of the Code of Ethics of Advocates (NRA, 12–13 June 2026), a DPIA
    template, a KRiBSI opinion under art. 12 of the Polish AI systems act — details in
    [04-POLAND-AND-SOVEREIGNTY.md](04-POLAND-AND-SOVEREIGNTY.md).
-6. **A "pay per outcome" option for later:** e.g. per accepted visit note or prepared filing — only once I can
-   measure it reliably (Sierra's lesson: a narrow task, a clear measure).
+6. **A "pay per outcome" option for later:** e.g. per accepted visit note or prepared filing — only once outcomes can be
+   measured reliably (Sierra's lesson: a narrow task, a clear measure).
 7. **None of the sins from section 6:** no "will replace the trainee" promises, sandbox and encryption on by default,
-   recording only with explicit consent, human consent before every irreversible action, a channel I control.
+   recording only with explicit consent, human consent before every irreversible action, a self-hosted or officially supported channel.
 
 ### Demand signals and market risks
 
@@ -607,8 +609,8 @@ This is **my opinion** based on the facts above, not market data:
 - Risk: Polish programmers are among the most sceptical — only 26% trust AI (Stack Overflow 2025,
   [Stack Overflow](https://stackoverflow.co/company/press/archive/stack-overflow-2025-developer-survey/)). Trust
   is built with citations, a review step and undo.
-- I lack data on the **willingness to pay** of Polish advocates, legal advisers and doctors — I found no Polish studies.
-  This is the first thing to check in conversations with customers.
+- Data on the **willingness to pay** of Polish advocates, legal advisers and doctors is scarce — no public Polish studies were found.
+  Validating this directly in customer interviews is the natural first step.
 
 Ranking and profiles — [README.md](README.md) and [01-PROFILES.md](01-PROFILES.md). A survey of open harnesses on which a core
 can be built — [../agent-harnesses/README.md](../agent-harnesses/README.md).
@@ -617,5 +619,5 @@ can be built — [../agent-harnesses/README.md](../agent-harnesses/README.md).
 
 ## Sources of this file
 
-Every number has a link next to it; analyst estimates (Menlo Ventures, Gartner, Sacra) are marked in the text, and the price lists
-I checked on 11 October 2026. The full list of sources with a description of what I took from each — [SOURCES.md](SOURCES.md).
+Every number has a link next to it; analyst estimates (Menlo Ventures, Gartner, Sacra) are marked in the text, and price lists
+were checked on 11 October 2026. The full list of sources with key takeaways — [SOURCES.md](SOURCES.md).

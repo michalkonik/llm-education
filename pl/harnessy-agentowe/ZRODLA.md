@@ -1,12 +1,12 @@
 # Źródła — na czym stoi ten przegląd
 
-**Sprawdzone 11 października 2026.** Przy każdej pozycji: co z niej wziąłem i gdzie to jest w przeglądzie.
+**Stan na 11 października 2026.** Przy każdej pozycji: kluczowe wnioski i miejsce użycia w przeglądzie.
 Źródła pierwotne (dokumentacja, kod, notatki wydań, zgłoszenia na GitHubie, karty modeli) mają pierwszeństwo;
-blogi i materiały marketingowe oznaczam *(blog)* albo *(marketing)*. Każdy profil w [01-PROFILE.md](01-PROFILE.md)
+blogi i materiały marketingowe oznaczono *(blog)* albo *(marketing)*. Każdy profil w [01-PROFILE.md](01-PROFILE.md)
 ma też własne linki źródłowe.
 
-> ⚠️ **Wszystko tutaj starzeje się w tygodniach.** Liczbę z tej strony traktuj jako pomiar cudzy, z datą — do sprawdzenia
-> u siebie, zanim na niej oprzesz decyzję.
+> ⚠️ **Wszystko tutaj starzeje się w tygodniach.** Każdą liczbę z tej strony traktuj jako datowany punkt odniesienia —
+> zweryfikuj na własnym sprzęcie, zanim oprzesz na niej decyzję.
 
 ---
 
@@ -19,11 +19,11 @@ ma też własne linki źródłowe.
   i Open WebUI (158 w 2026).
 - `releases/latest` pomija wydania przedpremierowe, a w monorepozytoriach zwraca wydanie innego pakietu. Dla
   LangGraph (pakiet `langgraph`), Strands Agents (harness), Kilo Code (wtyczka JetBrains), DeepSeek Harness
-  i LibreChat wersję wziąłem ze stron wydań projektu.
+  i LibreChat wersje pobrano bezpośrednio ze stron wydań projektów.
 
 ## 2. Harnessy z czołówki
 
-| Harness | Źródła | Co wziąłem |
+| Harness | Źródła | Kluczowe wnioski |
 |---|---|---|
 | LangGraph | [modele](https://docs.langchain.com/oss/python/langchain/models), [trwałe wykonanie](https://docs.langchain.com/oss/python/langgraph/durable-execution), [wzorce wieloagentowe](https://docs.langchain.com/oss/python/langchain/multi-agent), [#40219](https://github.com/langchain-ai/langchain/issues/40219), [#35514](https://github.com/langchain-ai/langchain/issues/35514) | konfiguracja OpenAI-compatible, tryby trwałości, pięć wzorców, błędy `reasoning_content` i strumieniowania |
 | Goose | [zmienne środowiskowe](https://github.com/aaif-goose/goose/blob/main/documentation/docs/guides/environment-variables.md), [subagenci](https://github.com/aaif-goose/goose/blob/main/documentation/docs/guides/context-engineering/subagents.mdx), [tool shim](https://github.com/aaif-goose/goose/blob/main/documentation/docs/guides/tool-shim.md), [Adversary](https://github.com/aaif-goose/goose/blob/main/documentation/docs/guides/security/adversary-mode.md), [przejście do AAIF](https://github.com/aaif-goose/goose/blob/main/documentation/blog/2026-04-07-goose-moves-to-aaif/index.md), [#11142](https://github.com/aaif-goose/goose/issues/11142) | model subagentów, receptury i cron, tryby bezpieczeństwa, fundacja, znane błędy lokalnych dostawców |
@@ -46,9 +46,9 @@ ma też własne linki źródłowe.
 | LibreChat | [agenci](https://www.librechat.ai/docs/features/agents), [wydanie v0.8.8](https://www.librechat.ai/changelog/v0.8.8), [config v1.3.15](https://www.librechat.ai/changelog/config_v1.3.15), [wydania](https://github.com/LibreChat-AI/LibreChat/releases) | `endpoints.custom`, `includeReasoningContent`, zespoły subagentów, reguły zatwierdzeń, Scheduled Chats |
 | Kilo Code | [własni subagenci](https://kilo.ai/docs/customize/custom-subagents), [CLI](https://kilo.ai/docs/code-with-ai/platforms/cli), [licencja](https://github.com/Kilo-Org/kilocode/blob/main/LICENSE), [#12773](https://github.com/Kilo-Org/kilocode/issues/12773) | model per subagent, rdzeń OpenCode, niezgodność schematów z gramatyką llama.cpp |
 
-## 3. Zweryfikowane osobno w źródle pierwotnym
+## 3. Kluczowe twierdzenia zweryfikowane w źródłach pierwotnych
 
-Twierdzenia, które najbardziej zmieniały ranking, sprawdziłem sam, poza agentami badawczymi:
+Twierdzenia o największym wpływie na ocenę zostały zweryfikowane bezpośrednio w źródłach pierwotnych:
 
 | Twierdzenie | Źródło | Wynik |
 |---|---|---|
@@ -64,7 +64,7 @@ Twierdzenia, które najbardziej zmieniały ranking, sprawdziłem sam, poza agent
 
 ## 4. Klocki
 
-| Grupa | Najważniejsze źródła | Co wziąłem |
+| Grupa | Najważniejsze źródła | Kluczowe wnioski |
 |---|---|---|
 | bramki | [llama-swap](https://github.com/mostlygeek/llama-swap), [Bifrost — wydajność i współbieżność](https://docs.getbifrost.ai/providers/performance), [Datadog Security Labs o LiteLLM](https://securitylabs.datadoghq.com/articles/litellm-compromised-pypi-teampcp-supply-chain-campaign/) | `concurrency` z kolejką, przebieg kompromitacji |
 | wyszukiwanie | [SearXNG — settings.yml](https://raw.githubusercontent.com/searxng/searxng/master/searx/settings.yml), [Crawl4AI — CHANGELOG](https://raw.githubusercontent.com/unclecode/crawl4ai/main/CHANGELOG.md), [Trafilatura](https://github.com/adbar/trafilatura), [Scrapling](https://github.com/D4Vinci/Scrapling), [Playwright MCP](https://github.com/microsoft/playwright-mcp) | JSON domyślnie wyłączony, poprawki bezpieczeństwa serwera Docker, zalecenie CLI zamiast MCP |
@@ -80,7 +80,7 @@ Twierdzenia, które najbardziej zmieniały ranking, sprawdziłem sam, poza agent
 
 ## 5. Głos i obraz
 
-| Temat | Źródła | Co wziąłem |
+| Temat | Źródła | Kluczowe wnioski |
 |---|---|---|
 | Pipecat i polski | [Pipecat](https://github.com/pipecat-ai/pipecat), [Smart Turn](https://github.com/pipecat-ai/smart-turn), [LiveKit Agents](https://github.com/livekit/agents) | Smart Turn obsługuje polski (94,47% wg ogłoszenia v3.0 *(blog)*), detektory LiveKit — nie |
 | STT po polsku | [whisper.cpp](https://github.com/ggml-org/whisper.cpp), [Parakeet-TDT-0.6B-v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3), [Canary-1B-v2](https://huggingface.co/nvidia/canary-1b-v2), [Qwen3-ASR](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) | WER na FLEURS-pl: Whisper large-v3 4,74%, Canary 6,64%, Parakeet 7,31% (tabela NVIDII) |
@@ -92,7 +92,7 @@ Twierdzenia, które najbardziej zmieniały ranking, sprawdziłem sam, poza agent
 
 ## 6. Hybryda, routing i koszty
 
-| Temat | Źródła | Co wziąłem |
+| Temat | Źródła | Kluczowe wnioski |
 |---|---|---|
 | planista + wykonawca w kodowaniu | [Aider: architect/editor](https://aider.chat/2024/09/26/architect.html) | 80,5% i 78,9% z DeepSeekiem jako edytorem |
 | chmura dzieli, lokalny przerabia | [Minions — arXiv 2502.15964](https://arxiv.org/abs/2502.15964), [repozytorium](https://github.com/HazyResearch/minions) | 5,7× niższy koszt przy 97,9% jakości |
@@ -105,10 +105,10 @@ Twierdzenia, które najbardziej zmieniały ranking, sprawdziłem sam, poza agent
 | DeepSeek w llama.cpp | [#29008 — prompt cache w pętlach](https://github.com/ggml-org/llama.cpp/pull/29008), [#26398](https://github.com/ggml-org/llama.cpp/pull/26398), [#26269](https://github.com/ggml-org/llama.cpp/pull/26269), [b10217](https://github.com/ggml-org/llama.cpp/releases/tag/b10217) | parser wywołań DSML, poprawki cache |
 | ceny | [cennik Anthropic](https://platform.claude.com/docs/en/about-claude/pricing), [cennik DeepSeek](https://api-docs.deepseek.com/quick_start/pricing) | tabela w [03-ARCHITEKTURA.md](03-ARCHITEKTURA.md#5-koszty-czy-lokalnie-jest-taniej) |
 
-## 7. Pomiary tej maszyny
+## 7. Referencyjne wyniki benchmarków
 
-| Źródło | Co wziąłem |
+| Źródło | Kluczowe wnioski |
 |---|---|
-| [local-llm-bench-results — PARALLEL.md](https://github.com/michal-koniu/local-llm-bench-results/blob/main/PARALLEL.md) | 22,6 tok/s dla 1 agenta, 13,6 tok/s na agenta przy 4 (54,3 łącznie); czytanie promptu 1 186 tok/s (1 agent) i 1 694 tok/s łącznie (4); optimum 3 agentów; 44 s oczekiwania przy 4 agentach po 16 tys. tokenów; gpt-oss-20b 141 i 81 tok/s |
-| [local-llm-bench-results — RESULTS.md](https://github.com/michal-koniu/local-llm-bench-results/blob/main/RESULTS.md) | trudny zestaw zadań: DeepSeek-V4-Flash 92 / 93, gpt-oss-20b 47 / 52 |
-| konfiguracja llama-swap tej maszyny | kwantyzacja UD-IQ3_XXS (104,2 GB), kontekst 512k na 4 sloty, co najmniej 1,4 GB wolnego VRAM na kartę, limit mocy kart 250 W, wariant `gpt-oss-20b-cpu` |
+| [local-llm-bench-results — PARALLEL.md](https://github.com/michalkonik/local-llm-bench-results/blob/main/PARALLEL.md) | 22,6 tok/s dla 1 agenta, 13,6 tok/s na agenta przy 4 (54,3 łącznie); czytanie promptu 1 186 tok/s (1 agent) i 1 694 tok/s łącznie (4); optimum 3 agentów; 44 s oczekiwania przy 4 agentach po 16 tys. tokenów; gpt-oss-20b 141 i 81 tok/s |
+| [local-llm-bench-results — RESULTS.md](https://github.com/michalkonik/local-llm-bench-results/blob/main/RESULTS.md) | trudny zestaw zadań: DeepSeek-V4-Flash 92 / 93, gpt-oss-20b 47 / 52 |
+| referencyjna konfiguracja `llama-swap` | kwantyzacja UD-IQ3_XXS (104,2 GB), kontekst 512k na 4 sloty, ~1,4 GB wolnego VRAM na kartę, limit mocy kart 250 W, wariant `gpt-oss-20b-cpu` |

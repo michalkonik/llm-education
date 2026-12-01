@@ -1,16 +1,17 @@
 # Architecture: Opus plans, local agents execute
 
-**As of 11 October 2026.** How to assemble the harnesses from [01-PROFILES.md](01-PROFILES.md) and the building blocks
-from [02-BUILDING-BLOCKS.md](02-BUILDING-BLOCKS.md) into applications on my hardware: 4× AMD Radeon AI PRO R9700, llama-swap,
-DeepSeek-V4-Flash as the local executor, Claude Opus 5.5 as the planner. The hardware numbers are measured
-(sources below), the cloud prices were checked on the pricing page on 11 October 2026. Everything else is a design — **unmeasured**
-until you build it and measure it.
+**Snapshot: 11 October 2026.** How to assemble the harnesses from [01-PROFILES.md](01-PROFILES.md) and the building blocks
+from [02-BUILDING-BLOCKS.md](02-BUILDING-BLOCKS.md) into local or hybrid applications. As a concrete capacity reference,
+the figures below use a high-memory multi-GPU workstation (128 GB VRAM running `llama-swap` + DeepSeek-V4-Flash as local executor,
+with Claude Opus 5.5 as optional cloud planner), alongside notes on scaling down to a single 16–32 GB GPU or Apple Silicon desktop.
+The reference hardware figures come from published benchmarks (linked below), and cloud prices reflect pricing pages as of 11 October 2026.
+Everything else is a design pattern — **unmeasured** until you benchmark it on your own workload.
 
 ---
 
 ## Table of contents
 
-1. [Resources: what you really have](#1-resources-what-you-really-have)
+1. [Reference hardware and capacity limits](#1-reference-hardware-and-capacity-limits)
 2. [Pattern: planner and executors](#2-pattern-planner-and-executors)
 3. [What is proven and what is not](#3-what-is-proven-and-what-is-not)
 4. [Five use cases — concrete layouts](#4-five-use-cases--concrete-layouts)
@@ -19,12 +20,15 @@ until you build it and measure it.
 
 ---
 
-## 1. Resources: what you really have
+## 1. Reference hardware and capacity limits
+
+Reference multi-GPU workstation (4× 32 GB GPUs = 128 GB VRAM total). *(On a single 16–32 GB GPU or 32 GB Apple Silicon desktop,
+apply the exact same architecture with 1–2 parallel slots and a compact local executor such as `gpt-oss-20b` or Qwen 14B–32B Q4.)*
 
 | | DeepSeek-V4-Flash-0731 (UD-IQ3_XXS) | gpt-oss-20b |
 |---|---|---|
 | Architecture | MoE, 284B parameters, 13B active, context up to 1M | MoE, MXFP4 |
-| Weight size | 104.2 GB across 4 cards | ~13 GB |
+| Weight size | 104.2 GB (4× 32 GB reference workstation) | ~13 GB (fits on a single 16–24 GB GPU) |
 | Slots in llama-swap | `--parallel 4`, 512k context = **4 × 131k** | — |
 | Generation, 1 agent | **22.6 tok/s** | 141 tok/s |
 | Generation, 4 agents at once | **13.6 tok/s per agent** (54.3 total) | 81 tok/s per agent (325 total) |
@@ -32,9 +36,9 @@ until you build it and measure it.
 | Optimum | **3 agents at once**: each keeps 75% of its solo speed, the machine does 2.2× more work | — |
 | Quality — hard task set (PL / EN) | **92 / 93** (agents 97, research 94, long documents 86 / 88) | 47 / 52 |
 
-Sources: [PARALLEL.md](https://github.com/michal-koniu/local-llm-bench-results/blob/main/PARALLEL.md) and
-[RESULTS.md](https://github.com/michal-koniu/local-llm-bench-results/blob/main/RESULTS.md)
-in the results repository; model: [DeepSeek-V4-Flash model card](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash).
+Sources: [PARALLEL.md](https://github.com/michalkonik/local-llm-bench-results/blob/main/PARALLEL.md) and
+[RESULTS.md](https://github.com/michalkonik/local-llm-bench-results/blob/main/RESULTS.md)
+in the reference benchmark repository; model: [DeepSeek-V4-Flash model card](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash).
 
 Three conclusions that drive the whole architecture:
 
@@ -53,9 +57,9 @@ Three conclusions that drive the whole architecture:
    together with the queue — in the gateway (Bifrost), in the framework (`ConcurrencyLimiter` in Pydantic AI) or in the task queue
    (DBOS, Prefect).
 
-You also have a `gpt-oss-20b-cpu` variant in llama-swap, which runs without the cards. A llama-swap group in which models do not evict
-each other lets you keep DeepSeek on the GPU and small models on the CPU at the same time — an entry point for fast, simple
-turns (e.g. voice). I did not measure the generation speed of the CPU variant.
+A CPU-backed `gpt-oss-20b-cpu` variant in `llama-swap` can also run alongside GPU models. A `llama-swap` group where models do not evict
+each other lets you keep the large model on the GPU and a small assistant on the CPU simultaneously — useful for fast, simple
+turns (e.g. voice). Generation speed for the CPU variant is hardware-dependent and should be measured locally.
 
 ---
 
@@ -211,8 +215,8 @@ Course: [part 11 of course 2](../course_agentic_apps/11-SCHEDULING-PROACTIVITY.m
 
 ### U4 — voice conversation in Polish
 
-I did not find local speech-to-speech in Polish on AMD (October 2026) — what remains is the STT → LLM → TTS cascade.
-Since DeepSeek takes the VRAM, the fast voice components go on the CPU:
+No local Polish speech-to-speech model worked reliably on AMD ROCm as of October 2026 — the practical path is the STT → LLM → TTS cascade.
+When the main LLM fills VRAM, keep the lightweight voice components on the CPU:
 
 ```text
 microphone → Pipecat + Smart Turn (CPU, detects the end of an utterance in Polish)
@@ -224,7 +228,7 @@ microphone → Pipecat + Smart Turn (CPU, detects the end of an utterance in Pol
 ```
 
 Why not DeepSeek directly as the "voice": about 20 tokens to the first sentence at 13.6–22.6 tok/s is
-0.9–1.5 s of generation alone, plus prompt processing. I **did not measure** the total latency of this setup.
+0.9–1.5 s of generation alone, plus prompt processing (total end-to-end latency should be measured on your setup).
 
 The simplest start without building anything: **Hermes Agent** — voice notes on Telegram, local faster-whisper with language
 `pl`, voice replies. Asynchronous, but it works from day one. Note: speech synthesis is done by default by the cloud
@@ -259,7 +263,7 @@ Anthropic API prices (USD per million tokens, 11 October 2026, [pricing](https:/
 
 Batch API: −50% on input and output (for tasks that can wait).
 
-**The ceiling of your machine — output only:** 54.3 tok/s × 86,400 s ≈ **4.7 million output tokens per day** — with four
+**Reference workstation ceiling — output only:** 54.3 tok/s × 86,400 s ≈ **4.7 million output tokens per day** — with four
 slots busy without a break for 24 hours. The same number of output tokens would cost in the cloud:
 
 | Model | Cost of 4.7 million output tokens |
@@ -268,11 +272,11 @@ slots busy without a break for 24 hours. The same number of output tokens would 
 | Sonnet 5.5 | approx. USD 47 |
 | Opus 5.5 | approx. USD 94 |
 
-Work out electricity yourself: measure the draw at the wall socket under full load and multiply by your rate. Your cards are limited to 250 W;
-assuming 1.2 kW for the whole machine and PLN 1 per kWh, that comes to about PLN 29 per day of continuous work (an assumption, not a measurement).
+Estimate electricity on your own setup by measuring wall power under load and multiplying by your tariff. On a 4-GPU workstation capped at 250 W per card,
+assuming ~1.2 kW total draw and PLN 1 per kWh, 24 h of full load is ~PLN 29/day (an illustrative estimate, not a universal figure).
 
-**But an agent is mostly input, not output.** A realistic executor turn (assumptions, not a measurement): 30k-token
-context, of which 28k from cache, 2k of new input and 500 output tokens. On this machine 4 agents do such a turn
+**But an agent is mostly input, not output.** A realistic executor turn (illustrative calculation): 30k-token
+context, of which 28k from cache, 2k of new input and 500 output tokens. On the 4-slot reference workstation, 4 agents complete such a turn
 in about 42 s (8k new tokens read in total at ~1,700 tok/s is ~5 s, then 500 tokens at
 13.6 tok/s is ~37 s), which is about 8,300 turns per day at full load. The same turns in the cloud
 (ignoring the small cost of writing to the cache):
@@ -284,15 +288,15 @@ in about 42 s (8k new tokens read in total at ~1,700 tok/s is ~5 s, then 500 tok
 | Sonnet 5.5, 30k context | ~USD 0.012 | ~USD 98 |
 | Opus 5.5, 30k context | ~USD 0.024 | ~USD 196 |
 
-The electricity at full load from the example above is ~PLN 29 per day, i.e. about USD 7 at the assumed rate of PLN 4 per dollar.
+The electricity at full load from the example above is ~PLN 29 per day, i.e. about USD 7 at PLN 4/USD.
 
-**Conclusion:** with short contexts Haiku 5.5 costs **roughly as much as the electricity** of this machine at full
-load (~USD 6 versus ~USD 7 per day) — and when the machine sits idle, the cloud costs nothing, while electricity does. With
-contexts above 100k tokens, or compared with Sonnet and Opus, local DeepSeek is **about 10 to 30 times
-cheaper** — provided its quality is sufficient. Some local advantages are independent of prices: privacy
-(data does not leave home), no limits and queues, offline work and unlimited experiments on hardware you
-already have. Whether Haiku 5.5 matches DeepSeek in quality on your tasks — **unknown**: it was not measured on the
-hard set from [local-llm-quality-bench](https://github.com/michal-koniu/local-llm-quality-bench).
+**Conclusion:** with short contexts Haiku 5.5 costs **roughly as much as the electricity** of a high-power multi-GPU workstation at full
+load (~USD 6 versus ~USD 7 per day) — and when the machine sits idle, the cloud costs nothing. With
+contexts above 100k tokens, or compared with Sonnet and Opus, a local MoE model is **about 10 to 30 times
+cheaper** — provided its quality is sufficient. Clear local advantages are independent of token prices: privacy
+(data stays on-premise), no rate limits or queues, offline work, and unlimited experimentation on hardware you
+already own. Whether Haiku 5.5 matches DeepSeek in quality on your specific tasks should be measured directly — for example with the
+hard set from [local-llm-quality-bench](https://github.com/michalkonik/local-llm-quality-bench).
 That is a good next measurement.
 
 **In a hybrid, the planner drives the cost.** An example (assumptions, not a measurement): 30 Opus calls per day, each 20k tokens

@@ -5,9 +5,9 @@ asystentów. Ten plik wyciąga z nich to, co da się przenieść: dwadzieścia w
 działa i jak to zrobić u siebie. Potem uczciwa tabela offline, architektura referencyjna lokalnego asystenta dla
 polskich profesjonalistów i rozdział o ewaluacji i bezpieczeństwie.
 
-Czego tu **nie** powtarzam: konkretne narzędzia (wyszukiwarki, piaskownice, głos, obraz) są w
+Czego tu **nie** powtarzano: konkretne narzędzia (wyszukiwarki, piaskownice, głos, obraz) są w
 [klockach przeglądu harnessów](../harnessy-agentowe/02-KLOCKI.md), a wzorzec „Opus planuje, lokalni agenci wykonują"
-na moim sprzęcie (4× R9700, DeepSeek-V4-Flash, 4 sloty po 131k, ~13,6 tok/s na agenta) w
+na referencyjnej wielokartowej stacji roboczej (4× R9700, DeepSeek-V4-Flash, 4 sloty po 131k, ~13,6 tok/s na agenta) znajduje się w
 [03-ARCHITEKTURA.md](../harnessy-agentowe/03-ARCHITEKTURA.md). Prawo i ceny sprzętu:
 [04-POLSKA-I-SUWERENNOSC.md](04-POLSKA-I-SUWERENNOSC.md). Źródła: [ZRODLA.md](ZRODLA.md).
 
@@ -99,8 +99,8 @@ streszcza stare zdarzenia, zostawiając cel, postęp i listę zadań — koszt t
 rozwiązanych zadań *(dane projektu)* ([OpenHands](https://openhands.dev/blog/openhands-context-condensensation-for-more-efficient-ai-agents)).
 
 **Dlaczego działa.** Agent czyta dużo więcej, niż pisze. W chmurze odczyt z cache jest ~10× tańszy, lokalnie różnica
-jest w **czasie**: mój rig czyta prompt ~1 186 tok/s, więc 50 tys. tokenów bez cache to ~40 s do pierwszego tokenu
-([03-ARCHITEKTURA](../harnessy-agentowe/03-ARCHITEKTURA.md#1-zasoby-co-naprawdę-masz)).
+jest w **czasie**: na stacji referencyjnej prefill promptu idzie z prędkością ~1 186 tok/s, więc 50 tys. tokenów bez cache to ~40 s do pierwszego tokenu
+([03-ARCHITEKTURA](../harnessy-agentowe/03-ARCHITEKTURA.md#1-sprzęt-referencyjny-i-limity-pojemności)).
 
 **U siebie.** Data i zmienne dane w wiadomości użytkownika, nie w prompcie systemowym. Stała lista narzędzi na całą
 sesję — „wyłączasz" gramatyką albo walidacją. Ta sama sesja do tego samego slotu llama-server (Manus robi routing po
@@ -139,7 +139,7 @@ płatnością i wysłaniem wiadomości. Do tego klasyfikator injection równoleg
 **Dlaczego działa.** Krytyk jest tani, a odcięcie go od treści strony zamyka główny kanał ataku. Zbiory źródeł
 ograniczają szkody nawet po przejęciu agenta.
 
-**U siebie.** Krytyk to mały model na CPU (u mnie `gpt-oss-20b-cpu`): wejście `{cel, akcja, domena, klasa_akcji}`,
+**U siebie.** Krytyk to mały model na CPU (np. `gpt-oss-20b-cpu`): wejście `{cel, akcja, domena, klasa_akcji}`,
 wyjście `{zgoda, powód}`. Zbiory źródeł w konfiguracji zadania („ISAP i SAOS — odczyt; portal sądowy — zapis po
 zatwierdzeniu"). Wyzwalacze potwierdzeń w kodzie, nie w modelu.
 
@@ -332,7 +332,7 @@ konto Apple ID w pół dnia; firma przepisała kanał trzy razy i pilnuje stosun
 (to samo przy Telegramie w [klockach](../harnessy-agentowe/02-KLOCKI.md#powiadomienia-i-kanały)). Kanałem
 profesjonalisty jest aplikacja webowa w sieci biura, e-mail przez serwer kancelarii (wzorzec „DW do asystenta"),
 wtyczka Word — tam siedzą Spellbook i Noxtua ([Spellbook](https://www.spellbook.com/press), [Noxtua](https://www.noxtua.com/))
-— i Matrix na własnym serwerze. Mój osobisty asystent może używać Telegrama do spraw niewrażliwych. Kurs:
+— i Matrix na własnym serwerze. Osobisty asystent może używać Telegrama do spraw niewrażliwych. Kurs:
 [kurs 2, część 12](../kurs_aplikacje_agentowe/12-KANALY-INTERFEJSY.md).
 
 ### 2.13. Głos
@@ -348,7 +348,7 @@ nagrań medycznych i **nigdy nie wkleja surowej transkrypcji do dokumentacji**
 
 **Dlaczego działa.** Lekarz i adwokat mówią szybciej, niż piszą; nagranie to najbogatsze źródło faktów.
 
-**U siebie.** Kaskada STT → LLM → TTS — lokalnej mowy-do-mowy po polsku na AMD w październiku 2026 nie znalazłem
+**U siebie.** Kaskada STT → LLM → TTS — dojrzałej lokalnej mowy-do-mowy po polsku na AMD w październiku 2026 nie było
 ([03-ARCHITEKTURA, U4](../harnessy-agentowe/03-ARCHITEKTURA.md#u4--rozmowa-głosowa-po-polsku),
 [klocki](../harnessy-agentowe/02-KLOCKI.md#głos)). Transkrypcja to produkt pośredni: notatkę pisze LLM, każde zdanie
 wskazuje fragment nagrania (2.14). Zbuduj test polskich nazw leków i terminów prawniczych, zanim komuś to sprzedasz.
@@ -390,7 +390,7 @@ i równoległych slotów — a wynik jest arkuszem, którego profesjonalista i t
 
 **U siebie.** Kolejka komórek z limitem 4 slotów, kolejność „dokument po dokumencie": w jednym slocie dokument jako
 stały prefiks i kolejne pytania, więc cache czyta go raz. Komórka = JSON `{odpowiedź, cytat, strona, pewność}`
-walidowany w kodzie, eksport do XLSX z linkami do stron PDF. Przepustowości na moim rigu **nie mierzyłem** — dobry
+walidowany w kodzie, eksport do XLSX z linkami do stron PDF. Przepustowości end-to-end na stacji referencyjnej **nie zmierzono** — dobry
 pierwszy pomiar.
 
 ### 2.16. Procedury w języku naturalnym
@@ -420,7 +420,7 @@ z rzędu na tym samym zadaniu.
 spadł w handlu detalicznym do ~25% przy pass^8, o 60% względem pass^1 ([Sierra](https://sierra.ai/blog/benchmarking-ai-agents)).
 
 **Dlaczego działa.** Profesjonalista potrzebuje przewidywalności bardziej niż szczytowej jakości. DeepSeek-V4-Flash na
-moim trudnym zestawie ma 92/93, ale powtarzalność tylko 83 ([03-ARCHITEKTURA](../harnessy-agentowe/03-ARCHITEKTURA.md#tryb-w-pełni-lokalny)).
+referencyjnym trudnym zestawie ma 92/93, ale powtarzalność tylko 83 ([03-ARCHITEKTURA](../harnessy-agentowe/03-ARCHITEKTURA.md#tryb-w-pełni-lokalny)).
 
 **U siebie.** Symulator klienta na lokalnym modelu z personami per zawód, uruchamiany nocą: k = 8 przebiegów na
 zadanie, raport pass^1 i pass^8. Lokalnie nocne obliczenia są prawie darmowe.
@@ -445,7 +445,7 @@ największego. Własne wagi to też suwerenność.
 
 **U siebie.** Najpierw prompty i DSPy z Opusem jako nauczycielem
 ([klocki](../harnessy-agentowe/02-KLOCKI.md#niezawodność-wywołań-narzędzi-i-strojenie-promptów)), potem dotrenowanie
-**mniejszego** modelu (Bielik-11B, Qwen 27B) do jednej czynności. 284-miliardowego DeepSeeka na 4× R9700 nie dotrenujesz.
+**mniejszego** modelu (Bielik-11B, Qwen 27B) do jednej czynności. 284-miliardowego DeepSeeka nie dotrenujesz na stacji ze 128 GB pamięci.
 Dwie zasady z cudzych błędów: ujawniaj model bazowy (Cursor) i nie trenuj na danych klientów bez zgody (Harvey robi
 z tego argument).
 
@@ -511,7 +511,7 @@ gdy część wykonania jest lokalna. Szczegóły w [01-PROFILE.md](01-PROFILE.md
 | [OpenEvidence](01-PROFILE.md#12-openevidence) | zamknięty | Nie | nic | lokalny RAG nad polskimi wytycznymi towarzystw, ChPL i rekomendacjami AOTMiT |
 | [browser-use](01-PROFILE.md#13-browser-use) | otwarty (MIT) | Częściowo | biblioteka z lokalnym endpointem; strony w intranecie | internet wymaga sieci; BU 2.0, przeglądarki „stealth" i agenci V3 / V4 tylko w chmurze; małe modele psują schematy akcji |
 | [Noxtua](01-PROFILE.md#14-noxtua) | zamknięty | Nie | wtyczki Word i Outlook to klienci; modele w suwerennej chmurze UE (DE, CH) | „suwerenność" to tu chmura UE, nie biurko — otwarty model + RAG nad ISAP i SAOS |
-| [Perplexity](01-PROFILE.md#15-perplexity) | zamknięty | Częściowo (tylko Portable Computer; reszta produktu to chmura) | lokalny model 27B, harness i piaskownica na biurku (zob. profil); Comet wykonuje akcje lokalnie, ale rozumuje na serwerach | wymaga Nvidii (Apple Silicon i AMD nieobsługiwane); działania offline nie zweryfikowałem; świeże wyszukiwanie offline jest niemożliwe |
+| [Perplexity](01-PROFILE.md#15-perplexity) | zamknięty | Częściowo (tylko Portable Computer; reszta produktu to chmura) | lokalny model 27B, harness i piaskownica na biurku (zob. profil); Comet wykonuje akcje lokalnie, ale rozumuje na serwerach | wymaga Nvidii (Apple Silicon i AMD nieobsługiwane); pełne działanie offline niezweryfikowane; świeże wyszukiwanie offline jest niemożliwe |
 
 Źródła wierszy: profile w [01-PROFILE.md](01-PROFILE.md); Codex — [Decrypt](https://decrypt.co/379584/openai-ai-agents-computers-devday-2026-everything-announced);
 Gemini Spark poza EOG — [Google](https://support.google.com/gemini/answer/16596215); Cursor — [dane](https://cursor.com/data-use);
@@ -524,7 +524,7 @@ asystenta, który działa na biurku** — tę lukę wypełnia sekcja 4.
 
 | Funkcja | Lokalny zamiennik (otwarty) | Co jest słabe offline |
 |---|---|---|
-| LLM | mój rig: DeepSeek-V4-Flash (tylko tekst); na biurko: Qwen3.6-27B, Gemma-4-31B, gpt-oss-120b; Bielik-11B-v3 do polskiego stylu | najlepszy otwarty model w PLCC: 89,83 wobec 92–97 dla zamkniętych (8.10.2026); zamiana Opusa na mały model kosztowała w OpenJarvis 25–39 pp |
+| LLM | laboratorium wielokartowe: DeepSeek-V4-Flash (tylko tekst); na biurko: Qwen3.6-27B, Gemma-4-31B, gpt-oss-120b; Bielik-11B-v3 do polskiego stylu | najlepszy otwarty model w PLCC: 89,83 wobec 92–97 dla zamkniętych (8.10.2026); zamiana Opusa na mały model kosztowała w OpenJarvis 25–39 pp |
 | Embeddingi i RAG | llama-swap serwuje embeddingi; SQLite + BM25 + reranking ([kurs 1, część 4](../kurs_lokalne_modele/04-PAMIEC-RAG-I-KONTEKST.md)); FTS5 jak w Hermesie; Cognee bez klucza chmurowego | najlepsze wyszukiwanie przepisów na pytaniach z egzaminów na aplikacje: 72,3% top-1 (BM25: 61,7%) |
 | STT | whisper.cpp large-v3 (WER 4,74% FLEURS-pl), Parakeet-TDT-0.6B-v3 na CPU (7,31%), faster-whisper | polskie słownictwo medyczne i mikrofon w gabinecie — niezweryfikowane |
 | TTS | Piper pl_PL (CPU, robotyczny), Chatterbox Multilingual V3 (MIT, znak wodny), VoxCPM2 | jakość polskiego TTS; Kokoro tylko EN; brak lokalnej mowy-do-mowy po polsku na AMD |
@@ -608,7 +608,7 @@ BIURO (sieć lokalna)                                                 | INTERNET
 ### Rozmiar sprzętu
 
 Ceny, dostępność i pomiary pudełek: [04-POLSKA-I-SUWERENNOSC.md](04-POLSKA-I-SUWERENNOSC.md). Tu tylko, co musi się
-zmieścić w pamięci — mój szacunek z rozmiarów wag, nie pomiar:
+zmieścić w pamięci — szacunek z rozmiarów wag, nie pomiar:
 
 | Klasa pamięci | Co się mieści | Dla kogo |
 |---|---|---|
@@ -621,10 +621,10 @@ Dwie twarde reguły: **dla agentów co najmniej Q4** — w PolAgentBench Bielik-
 z licencją komercyjną** — modele PLLuM „-nc" odpadają. Rozmiary: [gpt-oss-20b](https://huggingface.co/openai/gpt-oss-20b),
 [Bielik-11B-v3](https://huggingface.co/speakleash/Bielik-11B-v3.0-Instruct), [klocki: obraz](../harnessy-agentowe/02-KLOCKI.md#obraz).
 
-### Wariant na moim rigu
+### Referencyjny układ wielokartowy (128 GB VRAM)
 
-4× R9700, DeepSeek-V4-Flash w 3 bitach (104,2 GB), `--parallel 4` po 131k, ~1,4 GB wolnego VRAM na kartę
-([03-ARCHITEKTURA](../harnessy-agentowe/03-ARCHITEKTURA.md#1-zasoby-co-naprawdę-masz)). Model jest **tylko tekstowy**,
+Przykładowa stacja robocza: 4× GPU 32 GB (np. R9700), DeepSeek-V4-Flash w 3 bitach (104,2 GB), `--parallel 4` po 131k, ~1,4 GB wolnego VRAM na kartę
+([03-ARCHITEKTURA](../harnessy-agentowe/03-ARCHITEKTURA.md#1-sprzęt-referencyjny-i-limity-pojemności)). Model jest **tylko tekstowy**,
 więc wszystko „zmysłowe" idzie obok:
 
 | Zasób | Rola |
@@ -729,7 +729,7 @@ model ukończył 20,6%, bo agenci „gubią ograniczenia, zgadują zamiast pyta�
 Każde zadanie ma wejście, oczekiwany wynik, wymagane cytaty i ukrytą specyfikację przebiegu (2.16). Mierzysz pass^1
 i pass^8 (2.17), a w produkcji — jak Spellbook — **odsetek przyjętych sugestii**
 ([LawNext](https://www.lawnext.com/2025/08/spellbook-becomes-one-of-the-first-legal-ai-platforms-to-launch-gpt-5.html)).
-Harvey ma własny BigLaw Bench; polskiego odpowiednika dla kancelarii nie znalazłem. Narzędzia:
+Harvey ma własny BigLaw Bench; publicznego polskiego odpowiednika dla kancelarii nie odnaleziono. Narzędzia:
 [klocki](../harnessy-agentowe/02-KLOCKI.md#obserwowalność-i-ewaluacja), [kurs 2, część 14](../kurs_aplikacje_agentowe/14-EWALUACJA.md).
 
 ### Dziennik zdarzeń
@@ -739,7 +739,7 @@ Harvey ma własny BigLaw Bench; polskiego odpowiednika dla kancelarii nie znalaz
 Manus Browser Operator loguje każdą akcję ([Manus](https://manus.im/blog/manus-browser-operator)). W sprawie
 *Amazon v. Perplexity* dzienniki agenta stały się materiałem dowodowym
 ([ComplexDiscovery](https://complexdiscovery.com/ninth-circuit-vacates-amazon-injunction-ai-agent-logs-emerge-as-ediscovery-issue/);
-znam tylko tytuł).
+odniesienie wyłącznie na podstawie nagłówka).
 
 **U siebie.**
 - Dziennik tylko do dopisywania: kto, kiedy, model i wersja, narzędzie, cytat, kto zatwierdził.
@@ -750,4 +750,4 @@ znam tylko tytuł).
   dziennik plus złoty zestaw to właśnie ten pomiar.
 - Kurs: [kurs 2, część 15](../kurs_aplikacje_agentowe/15-OBSERWOWALNOSC.md).
 
-To nie jest porada prawna — przepisy i obowiązki zawodowe omawiam w [04-POLSKA-I-SUWERENNOSC.md](04-POLSKA-I-SUWERENNOSC.md).
+To nie jest porada prawna — przepisy i obowiązki zawodowe omówiono w [04-POLSKA-I-SUWERENNOSC.md](04-POLSKA-I-SUWERENNOSC.md).

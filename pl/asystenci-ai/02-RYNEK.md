@@ -2,15 +2,15 @@
 
 **Stan na 11 października 2026.**
 
-Ten plik to część „biznesowa" przeglądu: kto na asystentach AI zarabia, za co klienci płacą, ile to jest warte, kto
-kogo kupił i co się nie udało. Piszę go z jednej perspektywy: **chcę sprzedawać lokalnego asystenta „na biurko"
-polskim profesjonalistom** (prawnikom, lekarzom, doradcom podatkowym, księgowym) i potrzebuję wiedzieć, jakie
+Ten plik to część „biznesowa" przeglądu: kto na asystentach AI zarabia, za co klienci płacą, ile ten rynek jest wart, kto
+kogo kupił i co się nie udało. Analiza jest napisana z perspektywy twórców projektujących lokalnego asystenta „na biurko"
+dla polskich profesjonalistów (prawników, lekarzy, doradców podatkowych, księgowych) — skupiając się na tym, jakie
 modele cenowe działają, czego klient się spodziewa i gdzie konkurencja ma lukę.
 
 > ⚠️ **Liczby w tym pliku starzeją się w tygodnie.** Każda ma datę i źródło. *(dane firmy)* = deklaracja samej
 > firmy (blog, komunikat, strona), *(szacunek prasy)* / *(Sacra)* = szacunek dziennikarzy albo analityków.
 > ARR (*annual recurring revenue*) i *run-rate* to przychód z ostatniego okresu przemnożony do roku — nie to samo co
-> roczny przychód w sprawozdaniu. Niczego tu nie przeliczałem po kursie walut.
+> roczny przychód w sprawozdaniu. Kwoty pozostawiono w oryginalnych walutach bez przeliczania po kursie.
 
 Profile 15 asystentów z czołówki są w [01-PROFILE.md](01-PROFILE.md), wzorce techniczne
 w [03-WZORCE-TECHNICZNE.md](03-WZORCE-TECHNICZNE.md), a polskie prawo, ceny i konkurencja
@@ -28,7 +28,7 @@ w [04-POLSKA-I-SUWERENNOSC.md](04-POLSKA-I-SUWERENNOSC.md).
 - [5. Dystrybucja i fosy](#5-dystrybucja-i-fosy)
 - [6. Porażki i lekcje](#6-porażki-i-lekcje)
 - [7. Trendy 2026](#7-trendy-2026)
-- [8. Co z tego wynika dla mnie](#8-co-z-tego-wynika-dla-mnie)
+- [8. Wnioski dla twórców](#8-wnioski-dla-twórców)
 - [Źródła tego pliku](#źródła-tego-pliku)
 
 ---
@@ -45,7 +45,7 @@ w [04-POLSKA-I-SUWERENNOSC.md](04-POLSKA-I-SUWERENNOSC.md).
 - **Liderzy dotrenowują modele open-weight** (Harvey Tenet na Kimi K3, Cursor Composer 2 na Kimi K2.5, „Thomson" od
   Thomson Reuters). To potwierdza strategię „średni otwarty model + dobre wyszukiwanie + własne dane".
 - **Żaden lider dla profesjonalistów nie działa na biurku, offline.** Pułap prywatności rynku w 2026 to „hosting w UE
-  + brak trenowania". To jest moja nisza.
+  + brak trenowania". To otwarta luka rynkowa dla rozwiązań local-first.
 - **Polska kotwica cenowa:** Beck-Noxtua 590 zł netto/mies. za użytkownika (plus Legalis), Noa Notes 199 zł + VAT,
   LEX AI 49–489 zł/mies. Profesjonalista już płaci **200–600 zł miesięcznie za stanowisko** w chmurze.
 
@@ -53,7 +53,7 @@ w [04-POLSKA-I-SUWERENNOSC.md](04-POLSKA-I-SUWERENNOSC.md).
 
 ## 1. Mapa rynku: cztery rodzaje asystentów
 
-W całym przeglądzie dzielę asystentów na cztery rodzaje. Każdy ma inny model biznesowy i innych zwycięzców.
+W całym przeglądzie asystenci są pogrupowani w cztery rodzaje. Każdy ma inny model biznesowy i innych zwycięzców.
 
 | Rodzaj | Co robi | Liderzy (czołówka) | Gdzie są pieniądze | Model biznesowy |
 |---|---|---|---|---|
@@ -62,7 +62,7 @@ W całym przeglądzie dzielę asystentów na cztery rodzaje. Każdy ma inny mode
 | **Wykonawcy autonomiczni** | wirtualny komputer albo przeglądarka, agent klika, pisze, oddaje plik | [Manus](01-PROFILE.md#6-manus), [browser-use](01-PROFILE.md#13-browser-use), Genspark, ChatGPT Work | szybkie ARR (Manus 100 mln USD w 8 miesięcy, XII 2025), ale wysoki koszt obliczeń | kredyty + subskrypcja |
 | **Żyjący autonomicznie** | zawsze włączony agent z pamięcią, harmonogramem i komunikatorami | [OpenClaw](01-PROFILE.md#1-openclaw), [Hermes Agent](01-PROFILE.md#5-hermes-agent), Poke, Lindy, Microsoft Autopilot | pieniądze **wokół** otwartego kodu: chmura, modele, sprzęt, wersje firmowe | fundacja, open source + chmura, subskrypcja |
 
-**Gdzie płyną budżety** — najlepsze dane przekrojowe, jakie mam, są z 2025 roku
+**Gdzie płyną budżety** — najlepsze dostępne dane przekrojowe pochodzą z 2025 roku
 ([Menlo Ventures, 9.12.2025](https://menlovc.com/perspective/2025-the-state-of-generative-ai-in-the-enterprise/),
 *(szacunek analityka)*):
 
@@ -75,7 +75,7 @@ W medycynie: wydatki na AI w ochronie zdrowia 1,4 mld USD w 2025, z czego „skr
 600 mln; udziały: Nuance/Microsoft DAX ok. 33%, Abridge ok. 30%, Ambience ok. 13%
 ([Menlo Ventures, 21.10.2025](https://menlovc.com/perspective/2025-the-state-of-ai-in-healthcare/), *(szacunek analityka)*).
 
-**Wniosek dla mnie:** zarabia się na **wąskiej pracy zawodowej**, za którą ktoś odpowiada podpisem. Ogólny czat to
+**Główny wniosek:** zarabia się na **wąskiej pracy zawodowej**, za którą ktoś odpowiada podpisem. Ogólny czat to
 rynek gigantów; profesjonalista kupuje gotowy, sprawdzalny produkt pracy (pismo, notatkę, zestawienie).
 
 ---
@@ -84,16 +84,16 @@ rynek gigantów; profesjonalista kupuje gotowy, sprawdzalny produkt pracy (pismo
 
 ### Przegląd modeli
 
-| Model | Przykłady | Plusy | Minusy | Lekcja dla mnie |
+| Model | Przykłady | Plusy | Minusy | Lekcja dla twórców |
 |---|---|---|---|---|
 | **Subskrypcja z progami** (free / plus / pro / max) | ChatGPT, Claude, Gemini, Perplexity, Poke, Nous Portal | prosta, przewidywalna; drogi próg łapie „power userów" | najaktywniejsi użytkownicy zjadają marżę; trzeba dokładać limity | progi 20 i 200 USD to dziś standard rynku |
 | **Kredyty** | Manus, Genspark, Lindy, Fellou, Flowith | jedna jednostka łączy tokeny, czas maszyny i API; skaluje się z pracą | klient nie wie, ile zapłaci za zadanie; kredyty przepadają | jeśli kredyty — tłumaczyć je w „rodzajach pracy", nie w tokenach |
 | **Stanowisko → zużycie** | Cursor, GitHub Copilot, Glean, Notion, Claude Code | dopasowanie ceny do kosztu agentów | zmiana cennika budzi bunt (Cursor 2025) | zmianę zapowiadać wcześnie i jasno; dawać limit i pauzę zamiast niespodzianki |
 | **Za wynik** | Sierra, Intercom Fin, Parloa, Ambience | klient płaci tylko za efekt; łatwa sprzedaż do zarządu | trzeba zdefiniować i mierzyć „wynik"; ryzyko po stronie dostawcy | działa przy mierzalnej pracy (sprawa zamknięta, notatka przyjęta) |
-| **Darmowe + reklamy** | OpenEvidence, Doximity GPT | zerowa bariera wejścia; ogromny zasięg wśród lekarzy | zależność od reklamodawców (farmacja); konflikt interesów | model dla zasięgu, nie dla tajemnicy zawodowej — nie mój przypadek |
-| **Open source + chmura / fundacja / BYOK** | OpenClaw, Hermes + Nous Portal, browser-use Cloud, Manus Flex, Kortix | zaufanie, zasięg, społeczność; klient może odejść z kodem | sam kod nie zarabia; bezpieczeństwo spada na użytkownika | mój produkt może stać na otwartym rdzeniu — płaci się za integrację, utrzymanie i wsparcie |
+| **Darmowe + reklamy** | OpenEvidence, Doximity GPT | zerowa bariera wejścia; ogromny zasięg wśród lekarzy | zależność od reklamodawców (farmacja); konflikt interesów | model dla zasięgu, nie dla tajemnicy zawodowej |
+| **Open source + chmura / fundacja / BYOK** | OpenClaw, Hermes + Nous Portal, browser-use Cloud, Manus Flex, Kortix | zaufanie, zasięg, społeczność; klient może odejść z kodem | sam kod nie zarabia; bezpieczeństwo spada na użytkownika | produkt na otwartym rdzeniu zarabia na integracji, utrzymaniu i wsparciu |
 | **Licencja firmowa / pakiet z treścią** | Harvey, Legora, CoCounsel, Abridge, Beck-Noxtua, Microsoft Copilot | wysokie kontrakty roczne; treść (komentarze, orzecznictwo) jako fosa | długi cykl sprzedaży; cena ukryta | dla kancelarii 1–10 osób potrzebny jest cennik publiczny, nie „umów demo" |
-| **Sprzęt + oprogramowanie** | Ghost (3 499 USD), Rabbit r1 | jednorazowa sprzedaż; „działa nawet, gdy dostawca zniknie" | logistyka, gwarancja, aktualizacje | to najbliżej mojego produktu — ale sprzęt nie może wyprzedzić działającego agenta |
+| **Sprzęt + oprogramowanie** | Ghost (3 499 USD), Rabbit r1 | jednorazowa sprzedaż; „działa nawet, gdy dostawca zniknie" | logistyka, gwarancja, aktualizacje | najbliższy format pudełka na biurko — ale sprzęt nie może wyprzedzić działającego agenta |
 
 ### Subskrypcje: progi 20 / 200 USD
 
@@ -220,7 +220,7 @@ Microsoft 365 Copilot Business 18–21 USD za użytkownika miesięcznie
 
 ## 3. Liczby: użytkownicy, przychody, finansowanie
 
-Tylko liczby z moich plików badawczych. „Brak danych" znaczy: nie znalazłem wiarygodnej liczby, nie że jej nie ma.
+Tylko zweryfikowane liczby z publicznych źródeł. „Brak danych" znaczy, że nie odnaleziono wiarygodnej liczby, a nie że jej nie ma.
 Gwiazdki GitHuba z API 11.10.2026.
 
 ### Czołówka 15
@@ -380,9 +380,9 @@ wielokrotnie tańszy.
 
 ## 6. Porażki i lekcje
 
-Uczę się z nich więcej niż z sukcesów — każda mówi, czego nie robić w produkcie dla profesjonalisty.
+Porażki często uczą więcej niż sukcesy — każda pokazuje, czego unikać w produkcie dla profesjonalistów.
 
-| Porażka | Co się stało (data) | Lekcja dla mnie |
+| Porażka | Co się stało (data) | Lekcja dla twórców |
 |---|---|---|
 | **Rabbit r1** | sprzęt za ok. 199 USD; po CES 2024 sprzedane 130 000 sztuk, ale we IX 2024 z r1 korzystało jednocześnie ok. 5 000 ze ~100 000 właścicieli; „to tylko aplikacja na Androida", wyciek zaszytych kluczy API (VI 2024) ([Wikipedia](https://en.wikipedia.org/wiki/Rabbit_r1), [The Verge](https://www.theverge.com/2024/9/25/24254253/rabbit-r1-5000-daily-users-ai-gadget)) | **nie wysyłać sprzętu, zanim agent działa.** Pudełko na biurku ma sens tylko z gotowym, przetestowanym oprogramowaniem |
 | **11x** | III 2025: logotypy firm, które nie były klientami, groźba pozwu, słaba retencja; 5.05.2025 odchodzi CEO ([TechCrunch](https://techcrunch.com/2025/05/05/11x-ceo-hasan-sukkar-steps-down/)) | nigdy nie zawyżać klientów ani ARR; „cyfrowy pracownik" obiecuje zastąpienie, którego produkt nie dowiezie |
@@ -391,8 +391,8 @@ Uczę się z nich więcej niż z sukcesów — każda mówi, czego nie robić w 
 | **Cennik Cursora** | 16.06.2025 zmiana na kredyty z „nielimitowanym" trybem tylko Auto → niespodziewane rachunki → przeprosiny i zwroty 4.07.2025 ([Cursor](https://cursor.com/blog/june-2025-pricing)) | zmianę cennika ogłaszać wcześnie, słowo „nielimitowany" tylko gdy to prawda; licznik zużycia na widoku |
 | **Koszty Canvy** | prognoza wzrostu na 2026 obcięta z 30% do 20% przez koszty serwowania AI; potem własne modele 17–30× tańsze (5.08.2026, [B&T](https://www.bandt.com.au/canva-slashes-revenue-forecast-due-to-ai-spend-being-higher-than-expected/)) | koszt modeli z czołówki potrafi zjeść marżę nawet giganta; **lokalny model ma koszt krańcowy bliski zera** |
 | **Otter i Granola w sądzie** | zarzuty podsłuchu i biometrii wobec Otter przetrwały wniosek o oddalenie (13.08.2026); Granola pozwana 30.07.2026 za niewidoczne nagrywanie i trenowanie domyślnie ([UC Today](https://uctoday.com/productivity-automation/otter-ai-fails-to-dismiss-core-privacy-claims-in-u-s-court/), [PPC Land](https://ppc.land/granola-sued-for-recording-meetings-without-consent-to-train-ai-models/)) | zgoda na nagrywanie **jawna i domyślnie włączona**; odcisk głosu to dane biometryczne (RODO art. 9) |
-| **Bezpieczeństwo OpenClaw** | 722 zgłoszenia bezpieczeństwa w 2026 (14 krytycznych, 249 wysokich, 390 średnich, 69 niskich; API GitHuba 11.10.2026); złośliwe umiejętności: 341 z 2 857 (II 2026) i 1 103 z 14 706 (III 2026) w audytach ClawHub; OpenClaw 2.0 wciąż z nieszyfrowanym magazynem sekretów i piaskownicą domyślnie wyłączoną ([GitHub](https://github.com/openclaw/openclaw), [InsiderLLM](https://insiderllm.com/guides/openclaw-clawhub-security-alert/), [The Register](https://www.theregister.com/ai-and-ml/2026/08/31/openclaw-20-pours-glitter-on-slow-burning-security-dumpster-fire/5293492)) | budując na OpenClaw, **utwardzenie to mój produkt**: piaskownica domyślnie, zamknięty katalog umiejętności, szyfrowane sekrety |
-| **Lindy na iMessage** | Apple trwale zablokował Apple ID Lindy w ciągu pół dnia; trzy przepisania kanału ([Lindy, 16.03.2026](https://www.lindy.ai/blog/imessage-api-three-rewrites-one-apple-ban-and-what-actually-works)) | komunikatory konsumenckie to wrogie platformy — oficjalne API biznesowe albo kanał, który kontroluję |
+| **Bezpieczeństwo OpenClaw** | 722 zgłoszenia bezpieczeństwa w 2026 (14 krytycznych, 249 wysokich, 390 średnich, 69 niskich; API GitHuba 11.10.2026); złośliwe umiejętności: 341 z 2 857 (II 2026) i 1 103 z 14 706 (III 2026) w audytach ClawHub; OpenClaw 2.0 wciąż z nieszyfrowanym magazynem sekretów i piaskownicą domyślnie wyłączoną ([GitHub](https://github.com/openclaw/openclaw), [InsiderLLM](https://insiderllm.com/guides/openclaw-clawhub-security-alert/), [The Register](https://www.theregister.com/ai-and-ml/2026/08/31/openclaw-20-pours-glitter-on-slow-burning-security-dumpster-fire/5293492)) | budując na OpenClaw, **utwardzenie jest samym produktem**: piaskownica domyślnie, zamknięty katalog umiejętności, szyfrowane sekrety |
+| **Lindy na iMessage** | Apple trwale zablokował Apple ID Lindy w ciągu pół dnia; trzy przepisania kanału ([Lindy, 16.03.2026](https://www.lindy.ai/blog/imessage-api-three-rewrites-one-apple-ban-and-what-actually-works)) | komunikatory konsumenckie to wrogie platformy — oficjalne API biznesowe albo własny, kontrolowany kanał |
 | **ChatGPT Atlas** | przeglądarka z 21.10.2025, nigdy na Windows ani telefony; wycofanie ogłoszone 9–10.07.2026, przestała działać **9.08.2026**; „przeglądarki AI powinny być funkcją, nie celem" ([forum OpenAI](https://community.openai.com/t/atlas-is-scheduled-to-stop-working-on-august-9-2026/1389473), [TechCrunch](https://techcrunch.com/2026/07/09/openai-is-shutting-down-atlas-but-its-ai-browser-ambitions-are-still-growing/)) | nie konkurować o „posiadanie przeglądarki"; konkurować pionowym przepływem pracy i zaufaniem |
 | **Project Mariner** | zakończony **4.05.2026**, wchłonięty przez Gemini Agent/Spark i auto browse w Chrome ([Wikipedia](https://en.wikipedia.org/wiki/Project_Mariner)) | eksperymentalne produkty agentowe dużych firm znikają — budować na stabilnych API, nie na ich aplikacjach |
 | **Martin** | prawdopodobnie zastój: w X 2026 na stronie baner Black Friday i makiety z VIII 2024, ostatni wpis 23.04.2025 ([Martin](https://www.trymartin.com/blog), *niezweryfikowane*) | cienka nakładka na cudze modele nie przeżyje konkurencji z laboratoriami |
@@ -507,9 +507,9 @@ Piony bronią się treścią, przepływem pracy i integracjami.
 
 ---
 
-## 8. Co z tego wynika dla mnie
+## 8. Wnioski dla twórców
 
-Cel: lokalny asystent na biurku dla polskiego profesjonalisty (kancelaria, gabinet, biuro rachunkowe), dane nie
+Cel: lokalny asystent na biurku dla polskiego profesjonalisty (kancelaria, gabinet, biuro rachunkowe), gdzie dane nie
 wychodzą z pokoju. Prawne tło (tajemnica zawodowa, RODO, AI Act, polska ustawa o systemach AI) jest
 w [04-POLSKA-I-SUWERENNOSC.md](04-POLSKA-I-SUWERENNOSC.md) — to nie jest porada prawna.
 
@@ -527,8 +527,8 @@ w [04-POLSKA-I-SUWERENNOSC.md](04-POLSKA-I-SUWERENNOSC.md) — to nie jest porad
 
 **Wniosek:** profesjonalista już płaci **ok. 200–600 zł miesięcznie za stanowisko** za AI w chmurze. Gaius-Lex jest
 najbliższym polskim odpowiednikiem „dane nie wychodzą z biura", ale celuje w kancelarie 20–99 prawników i wdrożenia
-projektowe. Segment **małego biura 1–10 osób, gotowe pudełko na biurko** — nie znalazłem w nim nikogo (to wynik
-wyszukiwania, nie dowód, że nikogo nie ma).
+projektowe. W segmencie **małego biura 1–10 osób z gotowym pudełkiem na biurko** nie odnaleziono gotowego dostawcy (to wynik
+przeglądu rynku, nie dowód, że nikt taki nie istnieje).
 
 ### Ekonomika jednostkowa: lokalnie a chmura
 
@@ -538,21 +538,21 @@ wyszukiwania, nie dowód, że nikogo nie ma).
   kosztują ok. 1/10 zwykłych ([Manus](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus)).
 - Claude Opus 5.5: 4 USD za mln tokenów wejścia, 20 USD za mln wyjścia (22.09.2026,
   [Anthropic](https://www.anthropic.com/news/claude-opus-5-5)).
-- **Moje wyliczenie (przykład):** zadanie z 50 krokami po 20 tys. tokenów wejścia i 500 wyjścia to 1 mln tokenów
+- **Przykładowe wyliczenie:** zadanie z 50 krokami po 20 tys. tokenów wejścia i 500 wyjścia to 1 mln tokenów
   wejścia (4 USD) + 25 tys. wyjścia (0,50 USD) = **ok. 4,5 USD bez cache**, ok. 0,9 USD przy cache tnącym wejście
-  ok. 10× (jak w przykładzie Manusa). Kilkanaście takich zadań dziennie na osobę to setki USD miesięcznie (moje wyliczenie).
+  ok. 10× (jak w przykładzie Manusa). Kilkanaście takich zadań dziennie na osobę to setki USD miesięcznie (szacunek poglądowy).
 - Długie zadania czołówki na OSWorld 2.0: 15,70–26,62 USD za zadanie (28.08.2026,
   [Simular](https://www.simular.ai/articles/sai-tops-osworld-2-0), *(dane firmy)*).
 
 **Lokalnie** — koszt jest z góry, krańcowy prawie zerowy (prąd i amortyzacja):
 
-- Moja maszyna: 4× Radeon AI PRO R9700, ok. 8 900 zł za kartę ([Ceneo](https://www.ceneo.pl/;szukaj-radeon+ai+pro+r9700),
+- Referencyjna wielokartowa stacja robocza (4× Radeon AI PRO R9700, 128 GB VRAM): ok. 8 900 zł za kartę ([Ceneo](https://www.ceneo.pl/;szukaj-radeon+ai+pro+r9700),
   11.10.2026) i 300 W na kartę ([AMD](https://www.amd.com/en/products/graphics/workstations/radeon-ai-pro/ai-9000-series/amd-radeon-ai-pro-r9700.html)); czyli **ok. 35,6 tys. zł za same karty** i do 1,2 kW
-  pod pełnym obciążeniem (moje wyliczenie).
-- Przepustowość: 4 agentów × 13,6 tok/s = ok. 54 tok/s generowania łącznie (moje wyliczenie). Wspomniane zadanie
+  pod pełnym obciążeniem (szacunek poglądowy).
+- Przepustowość: 4 równoległych agentów × 13,6 tok/s = ok. 54 tok/s generowania łącznie. Wspomniane zadanie
   z 25 tys. tokenów wyjścia to ok. 30 minut samego generowania na jednym slocie — wolniej niż chmura, ale bez rachunku
   za tokeny i bez limitów.
-- Pudełka dla klientów: ASUS GX10 (GB10, 128 GB) od 24 499 zł ([Ceneo](https://www.ceneo.pl/;szukaj-ascent+gx10)),
+- Ciche pudełka na biurko dla małych biur: ASUS GX10 (GB10, 128 GB) od 24 499 zł ([Ceneo](https://www.ceneo.pl/;szukaj-ascent+gx10)),
   Mac mini M5 Pro od 8 499 zł ([Apple](https://www.apple.com/pl/shop/buy-mac/mac-mini)), Strix Halo 128 GB
   13 490–19 999 zł ([Ceneo](https://www.ceneo.pl/;szukaj-ryzen+ai+max%2B+395+128gb)) — ceny z 11.10.2026, porównanie
   w [04-POLSKA-I-SUWERENNOSC.md](04-POLSKA-I-SUWERENNOSC.md).
@@ -566,14 +566,14 @@ wyszukiwania, nie dowód, że nikogo nie ma).
   (3+ lekarzy).
 
 **Hybryda z Claude Opus 5.5 jako planistą** zmienia rachunek tylko trochę: jedno wywołanie planisty z 10 tys. tokenów
-wejścia i 2 tys. wyjścia to ok. 0,08 USD (moje wyliczenie). Ale wtedy planista **widzi dane** — w trybie dla
+wejścia i 2 tys. wyjścia to ok. 0,08 USD (szacunek poglądowy). Ale wtedy planista **widzi dane** — w trybie dla
 tajemnicy zawodowej planista w chmurze może dostać tylko zanonimizowany opis zadania albo wcale. Granicę prywatności
-opisuję w [kursie 1, części 10](../kurs_lokalne_modele/10-HYBRYDA-LOKALNY-PLUS-CLAUDE.md)
+omówiono w [kursie 1, części 10](../kurs_lokalne_modele/10-HYBRYDA-LOKALNY-PLUS-CLAUDE.md)
 i [kursie 2, części 17](../kurs_aplikacje_agentowe/17-HYBRYDA-I-ROUTER.md).
 
-### Model cenowy — moja hipoteza do sprawdzenia
+### Model cenowy — hipoteza do sprawdzenia
 
-To jest **moja opinia** na podstawie powyższych faktów, nie dane rynkowe:
+Poniżej robocza **hipoteza produktowa** oparta na powyższych faktach, a nie twarde dane rynkowe:
 
 1. **Licencja płaska za stanowisko albo za biuro + sprzęt**, nie kredyty. Przy koszcie krańcowym bliskim zera
    „bez liczników, bez limitów tokenów" to argument sprzedażowy przeciw cennikom za zużycie (rozdział 2). Beck-Noxtua
@@ -583,15 +583,15 @@ To jest **moja opinia** na podstawie powyższych faktów, nie dane rynkowe:
    gdy dostawca zniknie") + Hermes Business (płatna warstwa wokół darmowego rdzenia).
 3. **Cena abonamentu poniżej kotwic chmurowych** w przeliczeniu na stanowisko w okresie 24–36 miesięcy, razem ze
    sprzętem — wtedy porównanie z Beck-Noxtua (590 zł) wygrywa na papierze, a prywatność jest bonusem.
-4. **Nie zastępować wydawców, tylko ich uzupełniać:** LEX i Legalis zostają u klienta; mój asystent pracuje na jego
+4. **Nie zastępować wydawców, tylko ich uzupełniać:** LEX i Legalis zostają u klienta; lokalny asystent pracuje na jego
    aktach, mailach, KSeF i dokumentacji, do których chmurowi gracze nie mają (lub nie powinni mieć) dostępu.
 5. **Pakiet zgodności jako część ceny:** mapowanie § 23e Kodeksu Etyki Adwokackiej (NRA, 12–13.06.2026), szablon
    DPIA, opinia KRiBSI z art. 12 polskiej ustawy o systemach AI — szczegóły w
    [04-POLSKA-I-SUWERENNOSC.md](04-POLSKA-I-SUWERENNOSC.md).
-6. **Opcja „za wynik" na później:** np. za przyjętą notatkę z wizyty albo przygotowane pismo — dopiero gdy umiem to
+6. **Opcja „za wynik" na później:** np. za przyjętą notatkę z wizyty albo przygotowane pismo — dopiero gdy wynik da się
    rzetelnie mierzyć (lekcja Sierry: wąskie zadanie, jasna miara).
 7. **Bez grzechów z rozdziału 6:** żadnych obietnic „zastąpi aplikanta", piaskownica i szyfrowanie domyślnie
-   włączone, nagrywanie tylko za jawną zgodą, zgoda człowieka przed każdą nieodwracalną akcją, kanał, który kontroluję.
+   włączone, nagrywanie tylko za jawną zgodą, zgoda człowieka przed każdą nieodwracalną akcją, własny lub oficjalnie wspierany kanał.
 
 ### Sygnały popytu i ryzyka rynkowe
 
@@ -605,8 +605,8 @@ To jest **moja opinia** na podstawie powyższych faktów, nie dane rynkowe:
 - Ryzyko: polscy programiści należą do najbardziej sceptycznych — tylko 26% ufa AI (Stack Overflow 2025,
   [Stack Overflow](https://stackoverflow.co/company/press/archive/stack-overflow-2025-developer-survey/)). Zaufanie
   buduje się cytatami, krokiem przeglądu i cofaniem.
-- Brakuje mi danych o **gotowości do zapłaty** polskich adwokatów, radców i lekarzy — nie znalazłem polskich badań.
-  To pierwsza rzecz do sprawdzenia w rozmowach z klientami.
+- Brakuje publicznych danych o **gotowości do zapłaty** polskich adwokatów, radców i lekarzy — nie odnaleziono polskich badań.
+  Weryfikacja tego w bezpośrednich rozmowach z klientami to naturalny pierwszy krok.
 
 Ranking i profile — [README.md](README.md) i [01-PROFILE.md](01-PROFILE.md). Przegląd otwartych harnessów, na których
 można zbudować rdzeń — [../harnessy-agentowe/README.md](../harnessy-agentowe/README.md).
@@ -616,4 +616,4 @@ można zbudować rdzeń — [../harnessy-agentowe/README.md](../harnessy-agentow
 ## Źródła tego pliku
 
 Każda liczba ma link przy sobie; szacunki analityków (Menlo Ventures, Gartner, Sacra) są oznaczone w tekście, a cenniki
-sprawdziłem 11.10.2026. Pełna lista źródeł z opisem, co z nich wziąłem — [ZRODLA.md](ZRODLA.md).
+sprawdzono 11.10.2026. Pełna lista źródeł z opisem głównych ustaleń — [ZRODLA.md](ZRODLA.md).

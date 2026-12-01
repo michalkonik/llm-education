@@ -1,9 +1,9 @@
 # Harness profiles — the top 20 and the rest of the field
 
-**As of 11 October 2026.** GitHub numbers (stars, releases) pulled from the API on that day.
-All facts come from documentation, code, release notes and issues — sources are given with each profile
-and in [SOURCES.md](SOURCES.md). **I have not tested any of these harnesses on my machine** — this is a review
-of documentation, not a measurement. Ranking and weights: [README.md](README.md#how-i-computed-the-ranking).
+**Snapshot: 11 October 2026.** GitHub metrics (stars, releases) were pulled from the API on that day.
+All facts come from documentation, code, release notes, and issues — sources are linked in each profile
+and collected in [SOURCES.md](SOURCES.md). **Methodology note:** this is a documentation and source-code review,
+not a hands-on runtime benchmark of every harness. Ranking and weights: [README.md](README.md#ranking-methodology).
 
 Score legend: A — multiple agents and hybrid (25%), B — quality of local model support (20%),
 C — coverage of the five use cases (20%), D — maturity (15%), E — value for learning (10%),
@@ -36,10 +36,10 @@ before you conclude that "harness X does not work with a local model".
 |---|---|---|---|
 | H1 | **Responses API instead of Chat Completions.** More and more tools call `/v1/responses` by default (OpenAI Agents SDK, Microsoft Agent Framework — `OpenAIChatClient`, n8n — a switch in the node, Windmill — the OpenAI provider). Since February 2026 Codex CLI supports **only** the Responses API. | 400/404 error, "type must be output_text" | pick the `chat_completions` mode / the "OpenAI-compatible" provider; for Codex CLI — a different harness |
 | H2 | **DeepSeek's `reasoning_content` in tool calls.** In thinking mode DeepSeek V4 requires the reasoning content to be sent back in turns with tools. It was dropped by LangChain (#40219, open), Microsoft Agent Framework (fixed in September 2026), Pydantic AI (fixed in v2). | 400 error on the second turn with a tool | a current framework version; in LibreChat `includeReasoningContent: true`; or turn thinking off for executors |
-| H3 | **Context window guessed from the model name.** The harness takes the limit from the cloud catalogue or defaults to 128K/200K instead of asking the server (with llama.cpp: QwenPaw #7979, LibreChat #14228; with a custom OpenAI-compatible provider: Goose #12048; with Ollama: Strands #4620; default 128K in Hermes). | compaction does not fire or fires too early, truncated answers | set `131072` (your slot) explicitly in the model configuration |
+| H3 | **Context window guessed from the model name.** The harness takes the limit from the cloud catalogue or defaults to 128K/200K instead of asking the server (with llama.cpp: QwenPaw #7979, LibreChat #14228; with a custom OpenAI-compatible provider: Goose #12048; with Ollama: Strands #4620; default 128K in Hermes). | compaction does not fire or fires too early, truncated answers | set your server's exact context size (e.g. `32768` or `131072`) explicitly in the model configuration |
 | H4 | **A changing start of the prompt kills the prompt cache.** A timestamp or a random tool order in the system prompt invalidates the server cache on every turn (with llama.cpp: OpenClaw, LibreChat #16877; with Ollama and other local servers: nanobot #4867). | every turn reads the whole context from scratch — at about 1,200 tok/s of prompt reading that is tens of seconds per turn | a stable prefix: the date in the user message, not in the system prompt; check `cache_n` in the llama-server logs |
 | H5 | **Too many tools at once.** Local models lose quality with long tool lists and MCP schemas. | picking the wrong tool, loops | 5–15 tools per executor; 2–3 MCP servers, not ten |
-| H6 | **No per-endpoint concurrency limit.** You have 4 slots. Almost all frameworks limit parallelism within a single run, not globally (exception: Pydantic AI). | the queue in llama-server grows, timeouts | one limit of 4 in one place, with a queue: a gateway (Bifrost), `ConcurrencyLimiter` or a task queue. Note: `concurrencyLimit` in llama-swap does not queue — an excess request gets 429 immediately |
+| H6 | **No per-endpoint concurrency limit.** A local server has a fixed number of slots (for example 2–4). Almost all frameworks limit parallelism within a single run, not globally (exception: Pydantic AI). | the queue in llama-server grows, timeouts | enforce one global slot limit in one place, with a queue: a gateway (Bifrost), `ConcurrencyLimiter` or a task queue. Note: `concurrencyLimit` in llama-swap does not queue — an excess request gets 429 immediately |
 | H7 | **Tool schemas that the llama.cpp grammar does not accept.** E.g. `pattern` without `^…$` (Kilo #12773, llama-server), schema regressions in Qwen Code (#10435 and subsequent). A related case with Ollama: the tool syntax change in Cline 4.1 (#13008). | "Unable to generate parser for this template" (Kilo #12408) | pin harness versions, test after updating (promptfoo — see [02-BUILDING-BLOCKS.md](02-BUILDING-BLOCKS.md)) |
 
 ---
@@ -202,7 +202,7 @@ model:
   default: deepseek-v4-flash
   context_length: 131072      # set explicitly — autodetection falls back to 128K
 ```
-The built-in AMD runtime picks Vulkan — on the R9700 stay with your own llama-swap.
+The built-in AMD runtime picks Vulkan — on AMD ROCm setups, stay with your own `llama-swap` / `llama-server` build.
 
 **Multiple agents and hybrid.** The main model on Anthropic (Opus 5.5 is in the catalogue), executors via
 `delegation: {provider, model, base_url}`. `delegation.max_concurrent_children` defaults to 10 — reduce it to 4.
@@ -937,7 +937,7 @@ officially discontinued).
 
 ## Outside the ranking
 
-Great, but not harnesses — I describe them in [02-BUILDING-BLOCKS.md](02-BUILDING-BLOCKS.md):
+Great, but not harnesses — covered in [02-BUILDING-BLOCKS.md](02-BUILDING-BLOCKS.md):
 
 - **DSPy** — compiling LLM programs for a specific (also weak, local) model; Claude as the teacher in GEPA.
 - **forge** — a tool-call reliability layer for local models and a slot queue.

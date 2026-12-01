@@ -2,13 +2,13 @@
 
 **Stan na 11 października 2026.**
 
-> ⚖️ **To nie jest porada prawna.** To materiał edukacyjny: streszczam przepisy, wytyczne samorządów zawodowych
+> ⚖️ **To nie jest porada prawna.** To materiał edukacyjny podsumowujący przepisy, wytyczne samorządów zawodowych
 > i komentarze, zawsze ze wskazaniem aktu i artykułu albo dokumentu. Przepisy i ich interpretacje zmieniają się
 > szybko (AI Act po Omnibusie, nowa polska ustawa, odwołanie w sprawie DPF). Zanim oprzesz na tym produkt, umowę
 > albo decyzję zawodową — zapytaj radcę prawnego lub adwokata. Ceny i liczby mają datę i źródło; sprzęt i modele
-> nie były mierzone na mojej maszynie — to liczby z benchmarków społeczności i stron producentów.
+> nie były tu mierzone laboratoryjnie — to liczby z benchmarków społeczności i stron producentów.
 
-Ta część odpowiada na pytanie, które stawiam sobie przy każdym asystencie dla adwokata, lekarza czy doradcy
+Ta część odpowiada na kluczowe pytanie dla każdego asystenta budowanego dla adwokata, lekarza czy doradcy
 podatkowego: **co musi się stać, żeby dane klienta nie wyszły z gabinetu — i czy ktoś za to zapłaci?** Najpierw
 prawo (dlaczego „nie do USA" to nie fanaberia), potem tajemnice zawodowe, AI Act i polska ustawa, konkurencja,
 rynek, modele, sprzęt i na końcu szanse oraz ryzyka. Profile produktów są w [01-PROFILE.md](01-PROFILE.md),
@@ -143,7 +143,7 @@ w X 2026 **wciąż projekt**) definiuje 4 poziomy suwerenności dla zamówień p
 - **L4** — pełna kontrola łańcucha dostaw, „no interference from a third country".
 
 „Region UE" to L1. Asystent na otwartych wagach, działający na sprzęcie klienta, może opisywać się w kategoriach
-L3/L4 (moja ocena — sprawdź ostateczny tekst CADA, gdy zostanie przyjęty). Polski przykład, że etykieta sprzedaje:
+L3/L4 (wstępna ocena — sprawdź ostateczny tekst CADA, gdy zostanie przyjęty). Polski przykład, że etykieta sprzedaje:
 Operator Chmury Krajowej reklamuje „100% polskie rozwiązanie chmurowe", a jednocześnie odsprzedaje Gemini i Azure
 OpenAI ([OChK](https://ochk.cloud/pl/), *dane firmy*).
 
@@ -336,7 +336,7 @@ opisuje [kurs, część 16](../kurs_aplikacje_agentowe/16-BEZPIECZENSTWO-OWASP-A
 [STAT o Nabla](https://www.statnews.com/2025/06/17/nabla-raises-70-million-ambient-market-heats-up/),
 [Copilot cennik](https://www.microsoft.com/en-us/microsoft-365-copilot/pricing),
 [Microsoft FY26 Q4](https://www.microsoft.com/en-us/investor/earnings/fy-2026-q4/press-release-webcast).
-Różnica w kwocie serii B Noxtua: ok. 80,7 mln EUR (CMS) i 92,2 mln USD / 81,2 mln EUR (TechCrunch) — podaję zaokrąglenie.
+Różnica w kwocie serii B Noxtua: ok. 80,7 mln EUR (CMS) i 92,2 mln USD / 81,2 mln EUR (TechCrunch) — zastosowano zaokrąglenie.
 
 Więcej o liderach z USA: [Harvey](01-PROFILE.md#4-harvey) (post-trening otwartego modelu, Tenet) i
 [Abridge](01-PROFILE.md#3-abridge) (scribe medyczny).
@@ -492,7 +492,7 @@ musisz dać sam.
 
 ### Który model do czego (rekomendacja)
 
-| Zadanie | Polecam | Dlaczego |
+| Zadanie | Rekomendacja | Dlaczego |
 |---|---|---|
 | Rozumowanie, analiza akt, pisma (pudełko 32–64 GB) | Qwen3.5-27B albo Gemma-4-31B (Q4–Q8); Qwen3.6-27B po sprawdzeniu licencji | Czołówka CPTUB, Apache-2.0, długi kontekst |
 | To samo na pudełku 128 GB | Qwen3.5-122B-A10B lub gpt-oss-120b | MoE — szybki dekod przy dużej pamięci; Qwen3.5-122B najlepszy otwarty na egzaminach lekarskich |
@@ -502,9 +502,9 @@ musisz dać sam.
 | Mowa na tekst (wizyta, dyktowanie) | Whisper large-v3-turbo (whisper.cpp) | 30 s audio w ok. 618 ms na M1 Ultra ([whisper.cpp](https://github.com/ggml-org/whisper.cpp/issues/89)); polskiego słownictwa medycznego nie zweryfikowano — pilotaż z nagraniami za zgodą |
 | Czego unikać w płatnym produkcie | PLLuM „-nc" i pllum-1.x; Q2 dla agentów | Licencja i jakość |
 
-**Mój zestaw (4× R9700, DeepSeek-V4-Flash, 4 sloty po 131k, ok. 13,6 tok/s na agenta, tylko tekst):**
-DeepSeek-V4-Flash nie występuje w danych PLCC ani CPTUB, które tu cytuję — w tabelach jest tylko V4-Pro (PLCC 89,83)
-i V3.2 (CPTUB 4,14). Dlatego traktuję tę maszynę jako **laboratorium**: uruchamiam na niej PLCC, CPTUB i własne
+**Referencyjna konfiguracja laboratoryjna (4× R9700, DeepSeek-V4-Flash, 4 sloty po 131k, ok. 13,6 tok/s na agenta, tylko tekst):**
+DeepSeek-V4-Flash nie występuje w cytowanych tu danych PLCC ani CPTUB — w tabelach jest tylko V4-Pro (PLCC 89,83)
+i V3.2 (CPTUB 4,14). Dlatego taka stacja najlepiej sprawdza się jako **laboratorium**: pozwala uruchamiać PLCC, CPTUB i własne
 zestawy prawne oraz medyczne dla każdego kandydata, zanim trafi do pudełka klienta. Licencji V4-Flash nie
 weryfikowano w tym przeglądzie — sprawdź ją przed użyciem komercyjnym. Model jest tekstowy, więc mowę obsługuje
 osobny Whisper. Hybryda z [Claude](01-PROFILE.md#2-claude) jako planistą ma sens tylko dla spraw, które klient
@@ -516,7 +516,7 @@ i [03-WZORCE-TECHNICZNE.md](03-WZORCE-TECHNICZNE.md). Ewaluację opisuje [kurs, 
 ## 7. Sprzęt na biurko
 
 Ceny z apple.com/pl i ceneo.pl, **sprawdzone 11.10.2026**; prędkości z benchmarków społeczności (llama.cpp, LMSYS)
-i blogów — nie z własnego pomiaru. Ceny sprzętu z dużą pamięcią rosną: DGX Spark +17,5% (z 3 999 do 4 699 USD,
+i blogów — nie z własnego pomiaru laboratoryjnego. Ceny sprzętu z dużą pamięcią rosną: DGX Spark +17,5% (z 3 999 do 4 699 USD,
 II 2026), RTX PRO 6000 ok. +87% od premiery — **wyceny dla klienta dawaj z terminem ważności**
 ([NVIDIA forum](https://forums.developer.nvidia.com/t/2-23-2026-price-change-announcement/361713),
 [tech-insider](https://tech-insider.org/nvidia-rtx-pro-6000-blackwell-price-2026/)).
@@ -555,7 +555,7 @@ II 2026), RTX PRO 6000 ok. +87% od premiery — **wyceny dla klienta dawaj z ter
 - **Energia (orientacyjnie, bez ceny prądu):** Strix Halo pod obciążeniem ok. 110 W × 8 h × 21 dni ≈ 18,5 kWh
   miesięcznie; sama karta RTX PRO 6000 Workstation pobiera do 600 W, a Mac Studio M5 Max w spoczynku 7 W.
 
-**Mój zestaw dla porównania:** 4× R9700 to 128 GB VRAM za ok. 35,6 tys. zł (same karty, 4 × ok. 8 900 zł, ceneo
+**Referencyjna stacja wielokartowa dla porównania:** 4× R9700 to 128 GB VRAM za ok. 35,6 tys. zł (same karty, 4 × ok. 8 900 zł, ceneo
 11.10.2026), do 1 200 W TBP na kartach. Świetny do testów i wielu agentów naraz, **ale to nie jest produkt na biurko
 klienta**: głośny, gorący i wymaga opieki nad ROCm. Szczegóły układu: [harnessy — koszty](../harnessy-agentowe/03-ARCHITEKTURA.md#5-koszty-czy-lokalnie-jest-taniej).
 

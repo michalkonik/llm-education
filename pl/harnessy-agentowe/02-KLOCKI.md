@@ -1,20 +1,19 @@
 # Klocki — wszystko, czego harness nie daje sam
 
-**Stan na 11 października 2026.** Harness to pętla, narzędzia i kontekst. Żeby agent szukał okazji, pilnował cen,
-gadał po polsku albo oglądał zdjęcia, potrzebuje klocków: wyszukiwarki, crawlera, kolejki, powiadomień, modelu
-mowy, modelu wizji. Tu są najlepsze z nich, wybrane pod Twój sprzęt. Źródła: [ZRODLA.md](ZRODLA.md).
+**Stan na 11 października 2026.** Harness to pętla, narzędzia i kontekst. Żeby agent prowadził research,
+monitorował strony, rozmawiał głosem albo analizował obrazy i PDF-y, potrzebuje klocków: wyszukiwarki, crawlera,
+kolejki, powiadomień, modelu mowy i modelu wizji. Poniżej zebrano najlepsze opcje do samodzielnego hostowania. Źródła: [ZRODLA.md](ZRODLA.md).
 
-**Zasady doboru** (te same w każdej sekcji):
+**Kryteria doboru** (stosowane w każdej sekcji):
 
-- **Bez Dockera na start.** Na maszynie nie ma dziś Dockera, więc preferuję `pip`, `npx` / `uvx` albo pojedynczy plik
-  binarny. Narzędzia „tylko Docker" oznaczam.
+- **Minimalny narzut uruchomieniowy.** Preferowane są lekkie narzędzia (`pip`, `npx` / `uvx` albo pojedynczy plik binarny), które działają bez ciężkiej infrastruktury; narzędzia „tylko Docker" są wyraźnie oznaczone.
 - **Lokalni wykonawcy dostają małe zestawy narzędzi tylko do odczytu.** Narzędzia, które piszą i zmieniają świat,
-  trzyma planista (Opus) albo człowiek.
-- **Jedna bramka przed Anthropic i llama-swap** — koszt i współbieżność widać w jednym miejscu.
-- **Licencja ma znaczenie** dla zastosowań zarobkowych (U2): modele i narzędzia „tylko niekomercyjnie" oznaczam ⚠️.
+  trzyma planista (model frontier) albo człowiek.
+- **Jedna bramka przed API chmurowym i `llama-swap`** — koszt i współbieżność widać w jednym miejscu.
+- **Jasna licencja** dla zastosowań komercyjnych (U2): modele i narzędzia „tylko niekomercyjnie" oznaczono ⚠️.
 
-Skróty zastosowań: **U1** DevOps, **U2** dochód pasywny (złożone przepływy), **U3** rynki i okazje (wyszukiwanie +
-alerty), **U4** głos, **U5** obrazy.
+Skróty zastosowań: **U1** DevOps i kodowanie, **U2** przepływy autonomiczne, **U3** research i monitoring
+(wyszukiwanie + alerty), **U4** głos, **U5** wizja i obrazy.
 
 ---
 
@@ -43,14 +42,14 @@ alerty), **U4** głos, **U5** obrazy.
 
 | Narzędzie | Do czego | Licencja | Lokalnie | Uwagi (2026) |
 |---|---|---|---|---|
-| [llama-swap](https://github.com/mostlygeek/llama-swap) ⭐ | podmiana modeli lokalnych, jeden adres dla czatu, embeddingów, audio i obrazów; mówi też API Anthropic `/v1/messages` | MIT | jeden plik binarny | już go masz; brak budżetów i rozliczeń; przekroczenie `concurrencyLimit` daje od razu 429 |
-| [Bifrost](https://github.com/maximhq/bifrost) ⭐ | bramka przed Anthropic + llama-swap: fallbacki, wirtualne klucze z budżetami, kolejka | Apache-2.0 (rdzeń) | jeden plik binarny (Go) | `concurrency: 4` per dostawca z kolejką — dokładnie Twoje sloty; od v2.2.6 uwierzytelnianie domyślnie włączone |
+| [llama-swap](https://github.com/mostlygeek/llama-swap) ⭐ | podmiana modeli lokalnych, jeden adres dla czatu, embeddingów, audio i obrazów; mówi też API Anthropic `/v1/messages` | MIT | jeden plik binarny | omówiony w kursie 1; brak budżetów i rozliczeń; przekroczenie `concurrencyLimit` daje od razu 429 |
+| [Bifrost](https://github.com/maximhq/bifrost) ⭐ | bramka przed API chmurowymi + llama-swap: fallbacki, wirtualne klucze z budżetami, kolejka | Apache-2.0 (rdzeń) | jeden plik binarny (Go) | `concurrency: N` per dostawca z kolejką — pasuje do stałych lokalnych slotów; od v2.2.6 uwierzytelnianie domyślnie włączone |
 | [LiteLLM](https://github.com/BerriAI/litellm) ⚠️ | najbogatsze budżety i rozliczenia per klucz / zespół | MIT + `enterprise/` | pip | **24.03.2026 skradzione poświadczenia PyPI → złośliwe wersje 1.82.7 i 1.82.8**; w 2026 kolejne porady bezpieczeństwa proxy. Jeśli używasz — przypinaj dokładne wersje z hashami |
 | TensorZero | — | — | — | ⛔ zarchiwizowany 12.06.2026 |
 | RouteLLM | — | — | — | ⛔ brak commitów od 2024 |
 
-> 💡 **Uwaga do kursu 1.** [Część 9, §2.1](../kurs_lokalne_modele/09-KRAJOBRAZ-NARZEDZI.md) poleca LiteLLM — powstała
-> przed incydentem z marca 2026. Dziś jako domyślną bramkę wybrałbym Bifrost, a LiteLLM tylko z przypiętymi wersjami.
+> 💡 **Uwaga do kursu 1.** [Część 9, §2.1](../kurs_lokalne_modele/09-KRAJOBRAZ-NARZEDZI.md) wspomina LiteLLM — powstała
+> przed incydentem z marca 2026. Dziś bezpieczniejszym domyślnym wyborem jest Bifrost, a LiteLLM wyłącznie z przypiętymi hashami wersji.
 
 ---
 
@@ -162,11 +161,11 @@ alerty), **U4** głos, **U5** obrazy.
 |---|---|---|---|---|
 | [Arize Phoenix](https://github.com/Arize-ai/phoenix) ⭐ | ślady OpenTelemetry, ewaluacje, wbudowany serwer MCP — Opus może sam czytać ślady | ⚠️ Elastic License 2.0 | `pip install` + SQLite | najlżejsza pełna opcja; ELv2 OK do użytku własnego, nie jako usługa |
 | [Langfuse](https://github.com/langfuse/langfuse) | najpełniejsza platforma: ślady, koszty, prompty, monitory z alertami | MIT (rdzeń) | Postgres + ClickHouse + Redis + S3 | ciężka do samodzielnego hostowania |
-| [OpenLIT](https://github.com/openlit/openlit) | ślady + **monitoring GPU AMD** (użycie, pamięć, moc) skorelowany ze śladami; wykrywanie zapętlonych agentów | Apache-2.0 | ClickHouse | ciekawe dla 4× R9700 |
-| [promptfoo](https://github.com/promptfoo/promptfoo) ⭐ | testy regresji promptów i wywołań narzędzi: DeepSeek kontra Opus na Twoich zadaniach, red teaming | MIT | dostawca llama.cpp | **przejęty przez OpenAI 9.03.2026**, nadal MIT; 0.124.0 przeniósł wiele SDK do instalacji opcjonalnej |
+| [OpenLIT](https://github.com/openlit/openlit) | ślady + **monitoring GPU (NVIDIA i AMD)** (użycie, pamięć, moc) skorelowany ze śladami; wykrywanie zapętlonych agentów | Apache-2.0 | ClickHouse | świetne dla stacji wielokartowych |
+| [promptfoo](https://github.com/promptfoo/promptfoo) ⭐ | testy regresji promptów i wywołań narzędzi: modele lokalne kontra chmurowe na Twoich zadaniach, red teaming | MIT | dostawca llama.cpp | **przejęty przez OpenAI 9.03.2026**, nadal MIT; 0.124.0 przeniósł wiele SDK do instalacji opcjonalnej |
 
 Kursy mają już własne narzędzia do ewaluacji — [kurs 2, część 14](../kurs_aplikacje_agentowe/14-EWALUACJA.md) i
-[local-llm-quality-bench](https://github.com/michal-koniu/local-llm-quality-bench).
+[local-llm-quality-bench](https://github.com/michalkonik/local-llm-quality-bench).
 
 ---
 
@@ -220,7 +219,7 @@ całe 128 GB VRAM. Każdy model mowy na GPU musi albo działać na CPU, albo dos
 | TTS angielski | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | Apache-2.0 | ❌ | mały i dobry — tylko EN |
 | ⚠️ do omijania przy U2 | XTTS-v2, F5-TTS, Higgs Audio v3, Fish Audio S2 | niekomercyjne wagi | — | licencja blokuje użycie zarobkowe |
 
-**Mowa-do-mowy (speech-to-speech) po polsku lokalnie na AMD — w październiku 2026 nie znalazłem działającego modelu.** Moshi to EN i CUDA,
+**Natywna lokalna mowa-do-mowy po polsku (zwłaszcza na AMD ROCm) nie miała działającego otwartego modelu na październik 2026.** Moshi to EN i CUDA,
 Qwen3-Omni nie mówi po polsku, Unmute to EN/FR i CUDA. Działa tylko kaskada STT → LLM → TTS
 (szczegóły i opóźnienia: [03-ARCHITEKTURA.md](03-ARCHITEKTURA.md#u4--rozmowa-głosowa-po-polsku)).
 
@@ -231,7 +230,7 @@ Qwen3-Omni nie mówi po polsku, Unmute to EN/FR i CUDA. Działa tylko kaskada ST
 | Potrzeba | Wybór | Licencja | Uwagi |
 |---|---|---|---|
 | Czy główny wykonawca widzi? | **DeepSeek-V4-Flash jest tylko tekstowy.** Do testu: [DeepSeek-V4-Flash-Vision-Exp](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-Vision-Exp) — ten sam rozmiar + ~0,93 GB mmproj | MIT | eksperymentalny, nietestowany na ROCm; wymaga llama.cpp ≥ b10766; obrazy + wywołania narzędzi naraz niezweryfikowane — trzymaj tekstowy GGUF jako zapas |
-| Osobny wykonawca wizyjny (zrzuty ekranu, zdjęcia, wykresy) | [Qwen3.6-35B-A3B](https://huggingface.co/Qwen/Qwen3.6-35B-A3B) (Q4 ~23 GB, 3B aktywnych) albo [Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) (Q4 ~18,5 GB) | Apache-2.0 | mieści się na jednej R9700; zastępuje Qwen2.5-VL-7B z [kursu 1, części 5](../kurs_lokalne_modele/05-MULTIMODALNOSC.md); potrzebuje wolnej karty |
+| Osobny wykonawca wizyjny (zrzuty ekranu, zdjęcia, wykresy) | [Qwen3.6-35B-A3B](https://huggingface.co/Qwen/Qwen3.6-35B-A3B) (Q4 ~23 GB, 3B aktywnych) albo [Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) (Q4 ~18,5 GB) | Apache-2.0 | mieści się na jednej karcie 24–32 GB (lub 32 GB Apple Silicon); rozwija Qwen2.5-VL-7B z [kursu 1, części 5](../kurs_lokalne_modele/05-MULTIMODALNOSC.md) |
 | Agent GUI (computer use) | [Holo4-35B-A3B](https://huggingface.co/Hcompany/Holo4-35B-A3B) | Apache-2.0 | ⚠️ omijaj Holo4-27B (CC-BY-NC) |
 | Dokumenty i OCR | [Docling](https://github.com/docling-project/docling) + [PaddleOCR-VL-1.5](https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.5) | MIT / Apache-2.0 | oficjalne wsparcie llama.cpp, mało VRAM; Docling ma serwer MCP |
 | Generowanie i edycja obrazów | [ComfyUI](https://github.com/comfyanonymous/ComfyUI) na kołach PyTorch ROCm + [Qwen-Image-Edit-2511](https://huggingface.co/Qwen/Qwen-Image-Edit-2511), [Z-Image-Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo), [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) | ComfyUI GPL-3.0; modele Apache-2.0 | lżej: [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) `sd-server` za llama-swap; ⚠️ omijaj FLUX dev, Qwen-Image-2.1 (niekomercyjne) i modele Hunyuan (licencja wyklucza UE) |
